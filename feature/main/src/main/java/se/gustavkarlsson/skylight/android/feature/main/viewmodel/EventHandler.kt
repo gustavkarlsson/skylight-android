@@ -6,6 +6,7 @@ import se.gustavkarlsson.conveyor.Store
 import se.gustavkarlsson.conveyor.issue
 import se.gustavkarlsson.skylight.android.core.logging.logError
 import se.gustavkarlsson.skylight.android.feature.main.state.Search
+import se.gustavkarlsson.skylight.android.feature.main.state.SetSelectedTime
 import se.gustavkarlsson.skylight.android.feature.main.state.State
 import se.gustavkarlsson.skylight.android.lib.location.LocationSettingsResolver
 import se.gustavkarlsson.skylight.android.lib.location.Resolution
@@ -63,6 +64,11 @@ internal class EventHandler(
             Event.CancelPlaceDeletion -> {
                 onCancelPlaceDeletion()
             }
+
+            is Event.SelectTime -> {
+                store.issue(SetSelectedTime(event.time))
+            }
+
             Event.Noop -> Unit
         }
     }

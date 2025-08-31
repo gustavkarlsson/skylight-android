@@ -9,8 +9,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.ioki.textref.TextRef
 import se.gustavkarlsson.skylight.android.core.R
-import se.gustavkarlsson.skylight.android.core.entities.Chance
-import se.gustavkarlsson.skylight.android.feature.main.state.TimeSpan
 import se.gustavkarlsson.skylight.android.lib.location.Location
 import se.gustavkarlsson.skylight.android.lib.places.Place
 import se.gustavkarlsson.skylight.android.lib.places.PlaceId
@@ -40,27 +38,33 @@ internal sealed interface ViewState {
 }
 
 internal sealed interface AppBarState {
-    data class PlaceVisible(
-        val title: TextRef,
-        val tabs: List<TabItem>,
-        val tabsVisible: Boolean,
-    ) : AppBarState
+    data class PlaceVisible(val title: TextRef) : AppBarState
 
     data class Searching(val query: String) : AppBarState
 }
 
-internal data class TabItem(
-    val timeSpan: TimeSpan,
-    val text: TextRef,
-)
-
 internal sealed interface ContentState {
     val dialog: DialogData?
 
-    data class PlaceVisible(
-        val placeData: List<PlaceData>,
-    ) : ContentState {
-        override val dialog: Nothing? = null
+    sealed interface PlaceVisible : ContentState {
+        data object Loading : PlaceVisible {
+            override val dialog: Nothing? = null
+        }
+
+        data object Retry : PlaceVisible {
+            override val dialog: Nothing? = null
+        }
+
+        data class Success(
+            val chanceLevelText: TextRef,
+            val notificationsButtonState: ToggleButtonState,
+            val factorItems: List<FactorItem>,
+            val onNotificationClickedEvent: Event,
+            val timeText: TextRef,
+            val timeSliderData: TimeSliderData,
+        ) : ContentState {
+            override val dialog: Nothing? = null
+        }
     }
 
     sealed interface Searching : ContentState {
@@ -86,16 +90,10 @@ internal sealed interface ContentState {
     }
 }
 
-internal sealed interface PlaceData {
-    data class Current(
-        val chanceLevelText: TextRef,
-        val notificationsButtonState: ToggleButtonState,
-        val factorItems: List<FactorItem>,
-        val onNotificationClickedEvent: Event,
-    ) : PlaceData
-
-    data class Forecast(val chancesByTime: Map<Instant, Chance>) : PlaceData
-}
+internal data class TimeSliderData(
+    val range: ClosedRange<Instant>,
+    val value: Instant,
+)
 
 internal data class BannerData(
     val message: TextRef,
@@ -209,6 +207,7 @@ internal sealed interface Event {
     data class DeletePlace(val place: Place.Saved) : Event
     data class ResolveLocationSettings(val activity: Activity) : Event
     data class SelectPlace(val placeId: PlaceId) : Event
+    data class SelectTime(val time: Instant) : Event
     object CancelPlaceDeletion : Event
     object RefreshLocationPermission : Event
     object TurnOffCurrentLocationNotifications : Event

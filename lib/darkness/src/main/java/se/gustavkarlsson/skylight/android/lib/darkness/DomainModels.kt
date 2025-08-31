@@ -14,4 +14,11 @@ data class DarknessForecast(private val darknesses: List<Darkness>) : List<Darkn
         @Suppress("DEPRECATION")
         return super.toArray(generator)
     }
+
+    companion object {
+        fun sorted(darknesses: List<Darkness>): DarknessForecast =
+            DarknessForecast(darknesses.sortedBy { it.timestamp })
+    }
+
+    operator fun plus(darkness: Darkness): DarknessForecast = sorted(darknesses + darkness)
 }

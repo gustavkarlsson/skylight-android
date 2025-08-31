@@ -11,8 +11,9 @@ import se.gustavkarlsson.skylight.android.feature.background.notifications.Notif
 import se.gustavkarlsson.skylight.android.feature.background.notifications.NotificationEvaluator
 import se.gustavkarlsson.skylight.android.feature.background.notifications.Notifier
 import se.gustavkarlsson.skylight.android.feature.background.notifications.PlaceWithChance
-import se.gustavkarlsson.skylight.android.lib.aurora.AuroraReport
+import se.gustavkarlsson.skylight.android.lib.aurora.AuroraData
 import se.gustavkarlsson.skylight.android.lib.aurora.AuroraReportProvider
+import se.gustavkarlsson.skylight.android.lib.aurora.toDataOrNull
 import se.gustavkarlsson.skylight.android.lib.location.Location
 import se.gustavkarlsson.skylight.android.lib.location.LocationProvider
 import se.gustavkarlsson.skylight.android.lib.places.Place
@@ -29,7 +30,7 @@ internal class BackgroundWorkImpl(
     private val locationProvider: LocationProvider,
     private val reportProvider: AuroraReportProvider,
     private val notificationEvaluator: NotificationEvaluator,
-    private val chanceEvaluator: ChanceEvaluator<AuroraReport>,
+    private val chanceEvaluator: ChanceEvaluator<AuroraData>,
     private val notifier: Notifier,
     private val time: Time,
 ) : BackgroundWork {
@@ -62,8 +63,8 @@ internal class BackgroundWorkImpl(
         val places = placesRepository.stream().firstOrNull() ?: return null
         val place = places.find { place -> place.id == placeId } ?: return null
         val location = getLocation(place) ?: return null
-        val report = reportProvider.get(location)
-        val chance = chanceEvaluator.evaluate(report)
+        val data = reportProvider.get(location).toDataOrNull() ?: return null
+        val chance = chanceEvaluator.evaluate(data)
         val chanceLevel = ChanceLevel.fromChance(chance)
         return PlaceWithChance(place, chanceLevel)
     }

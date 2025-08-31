@@ -8,10 +8,17 @@ data class Weather(
     val timestamp: Instant,
 )
 
-data class WeatherForecast(private val weathers: List<Weather>) : List<Weather> by weathers {
+@ConsistentCopyVisibility
+data class WeatherForecast private constructor(private val weathers: List<Weather>) : List<Weather> by weathers {
     @Suppress("OVERRIDE_DEPRECATION")
     override fun <T : Any?> toArray(generator: IntFunction<Array<out T>>): Array<out T> {
         @Suppress("DEPRECATION")
         return super.toArray(generator)
     }
+
+    companion object {
+        fun sorted(weathers: List<Weather>): WeatherForecast = WeatherForecast(weathers.sortedBy { it.timestamp })
+    }
+
+    operator fun plus(weather: Weather): WeatherForecast = sorted(weathers + weather)
 }

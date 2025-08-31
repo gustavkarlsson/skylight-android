@@ -1,28 +1,27 @@
 package se.gustavkarlsson.skylight.android.feature.main.view
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.ButtonDefaults
+import androidx.compose.foundation.layout.safeGestures
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.Card
-import androidx.compose.material.ContentAlpha
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.Icon
 import androidx.compose.material.IconToggleButton
+import androidx.compose.material.Slider
 import androidx.compose.material.Text
-import androidx.compose.material.TextButton
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.runtime.Composable
@@ -32,30 +31,31 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import com.ioki.textref.TextRef
-import se.gustavkarlsson.skylight.android.feature.main.viewmodel.BannerData
+import se.gustavkarlsson.skylight.android.feature.main.viewmodel.ContentState
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.Event
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.FactorItem
-import se.gustavkarlsson.skylight.android.feature.main.viewmodel.PlaceData
-import se.gustavkarlsson.skylight.android.lib.ui.compose.Banner
+import se.gustavkarlsson.skylight.android.feature.main.viewmodel.TimeSliderData
 import se.gustavkarlsson.skylight.android.lib.ui.compose.Colors
 import se.gustavkarlsson.skylight.android.lib.ui.compose.Icons
 import se.gustavkarlsson.skylight.android.lib.ui.compose.MultiColorLinearProgressIndicator
 import se.gustavkarlsson.skylight.android.lib.ui.compose.ToggleButtonState
 import se.gustavkarlsson.skylight.android.lib.ui.compose.Typography
 import se.gustavkarlsson.skylight.android.lib.ui.compose.textRef
-import java.util.Locale
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 
 @Preview
 @Composable
 private fun PreviewCurrent() {
-    Current(
+    Success(
         modifier = Modifier.fillMaxSize(),
-        state = PlaceData.Current(
+        state = ContentState.PlaceVisible.Success(
             chanceLevelText = TextRef.string("What chance?"),
             notificationsButtonState = ToggleButtonState.Enabled(checked = false),
             factorItems = listOf(
@@ -69,19 +69,26 @@ private fun PreviewCurrent() {
                 ),
             ),
             onNotificationClickedEvent = Event.Noop,
+            timeText = TextRef.string("Tonight"),
+            timeSliderData = run {
+                val start = Instant.fromEpochSeconds(0)
+                val end = start.plus(3.days)
+                val value = start.plus(1.days)
+                TimeSliderData(start..end, value)
+            },
         ),
         onEvent = {},
     )
 }
 
 @Composable
-internal fun Current(
+internal fun Success(
     modifier: Modifier,
-    state: PlaceData.Current,
+    state: ContentState.PlaceVisible.Success,
     onEvent: (Event) -> Unit,
 ) {
     ConstraintLayout(modifier = modifier) {
-        val (placeButtons, centerText, cards) = createRefs()
+        val (placeButtons, centerText, cards, timeText, slider) = createRefs()
 
         PlaceButtons(
             modifier = Modifier
@@ -107,65 +114,48 @@ internal fun Current(
             modifier = Modifier
                 .padding(16.dp, 8.dp, 16.dp, 16.dp)
                 .constrainAs(cards) {
-                    linkTo(parent.start, centerText.bottom, parent.end, parent.bottom)
+                    linkTo(parent.start, centerText.bottom, parent.end, timeText.top)
                     width = Dimension.fillToConstraints
                     height = Dimension.wrapContent
                 },
             items = state.factorItems,
         )
-    }
-}
 
-@Composable
-private fun ErrorBanner(
-    modifier: Modifier,
-    errorBannerData: BannerData?,
-    onEvent: (Event) -> Unit,
-) {
-    Box(modifier = modifier) {
-        AnimatedVisibility(
-            visible = errorBannerData != null,
-            enter = slideInVertically(initialOffsetY = { y -> -y }),
-            exit = slideOutVertically(targetOffsetY = { y -> -y }),
-        ) {
-            if (errorBannerData != null) {
-                Banner(
-                    backgroundColor = Colors.error,
-                    icon = {
-                        Crossfade(targetState = errorBannerData.icon) { icon ->
-                            Icon(
-                                modifier = Modifier.size(40.dp),
-                                imageVector = icon,
-                                contentDescription = null,
-                            )
-                        }
-                    },
-                    actions = {
-                        TextButton(
-                            colors = ButtonDefaults.textButtonColors(
-                                contentColor = Colors.onError,
-                                disabledContentColor = Colors.onError
-                                    .copy(alpha = ContentAlpha.disabled),
-                            ),
-                            onClick = {
-                                onEvent(errorBannerData.buttonEvent)
-                            },
-                        ) {
-                            Crossfade(targetState = errorBannerData.buttonText) { text ->
-                                Text(
-                                    text = textRef(text).uppercase(Locale.ROOT),
-                                )
-                            }
-                        }
-                    },
-                ) {
-                    Text(
-                        modifier = Modifier.animateContentSize(spring(stiffness = Spring.StiffnessLow)),
-                        text = textRef(errorBannerData.message),
-                    )
-                }
-            }
-        }
+        Text(
+            modifier = Modifier
+                .padding(16.dp, 8.dp, 16.dp, 16.dp)
+                .constrainAs(timeText) {
+                    linkTo(parent.start, cards.bottom, parent.end, slider.top)
+                    width = Dimension.fillToConstraints
+                    height = Dimension.wrapContent
+                },
+            text = textRef(state.timeText),
+            textAlign = TextAlign.Center,
+            style = Typography.h6,
+        )
+
+        Slider(
+            modifier = Modifier
+                .windowInsetsPadding(
+                    WindowInsets.safeGestures.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                )
+                .padding(top = 8.dp)
+                .constrainAs(slider) {
+                    linkTo(parent.start, timeText.bottom, parent.end, parent.bottom)
+                    width = Dimension.fillToConstraints
+                    height = Dimension.wrapContent
+                },
+            value = state.timeSliderData.value.epochSeconds.toFloat(),
+            onValueChange = {
+                val time = Instant.fromEpochSeconds(it.toLong())
+                onEvent(Event.SelectTime(time))
+            },
+            valueRange = state.timeSliderData.range.let {
+                val start = it.start.epochSeconds.toFloat()
+                val end = it.endInclusive.epochSeconds.toFloat()
+                start..end
+            },
+        )
     }
 }
 

@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import me.tatarka.inject.annotations.Inject
-import se.gustavkarlsson.skylight.android.core.entities.Loaded
+import se.gustavkarlsson.skylight.android.core.entities.Loadable
 import se.gustavkarlsson.skylight.android.core.entities.Loading
 import se.gustavkarlsson.skylight.android.core.logging.logInfo
 import se.gustavkarlsson.skylight.android.lib.darkness.DarknessProvider
@@ -41,31 +41,25 @@ internal class CombiningAuroraReportProvider(
             report
         }
 
-    override fun stream(location: Location?): Flow<LoadableAuroraReport> {
-        val stream = if (location != null) {
-            streamWithLocation(location)
-        } else {
-            streamWithoutLocation()
-        }
+    override fun stream(location: Location): Flow<Loadable<AuroraReport>> {
+        val stream = streamWithLocation(location)
         return stream
             .distinctUntilChanged()
             .onEach { logInfo { "Streamed aurora report: $it" } }
     }
 
-    private fun streamWithLocation(location: Location): Flow<LoadableAuroraReport> {
-        val geomagLocation = Loaded(geomagLocationProvider.get(location))
+    private fun streamWithLocation(location: Location): Flow<Loadable<AuroraReport>> {
+        val geomagLocation = geomagLocationProvider.get(location)
         return combine(
-            kpIndexProvider.stream(),
+            kpIndexProvider.stream().map { it.getOrNull() },
             darknessProvider.stream(location),
-            weatherProvider.stream(location),
+            weatherProvider.stream(location).map { it.getOrNull() },
         ) { kpIndex, darkness, weather ->
-            LoadableAuroraReport(location, kpIndex, geomagLocation, Loaded(darkness), weather)
-        }
-    }
-
-    private fun streamWithoutLocation(): Flow<LoadableAuroraReport> {
-        return kpIndexProvider.stream().map { kpIndex ->
-            LoadableAuroraReport(null, kpIndex, Loading, Loading, Loading)
+            if (kpIndex != null && weather != null) {
+                Loadable(AuroraReport(location, kpIndex, geomagLocation, darkness, weather))
+            } else {
+                Loading
+            }
         }
     }
 }

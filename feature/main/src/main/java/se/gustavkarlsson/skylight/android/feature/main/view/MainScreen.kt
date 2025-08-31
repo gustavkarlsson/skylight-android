@@ -16,13 +16,13 @@ import androidx.lifecycle.lifecycleScope
 import com.ioki.textref.TextRef
 import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
-import se.gustavkarlsson.skylight.android.feature.main.state.TimeSpan
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.AppBarState
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.ContentState
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.Event
+import se.gustavkarlsson.skylight.android.feature.main.viewmodel.FactorItem
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.MainViewModel
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.MainViewModelComponent
-import se.gustavkarlsson.skylight.android.feature.main.viewmodel.TabItem
+import se.gustavkarlsson.skylight.android.feature.main.viewmodel.TimeSliderData
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.ViewState
 import se.gustavkarlsson.skylight.android.lib.navigation.Screen
 import se.gustavkarlsson.skylight.android.lib.navigation.navigator
@@ -32,9 +32,12 @@ import se.gustavkarlsson.skylight.android.lib.permissions.PermissionsComponent
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceId
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceTag
 import se.gustavkarlsson.skylight.android.lib.ui.compose.ScreenBackground
+import se.gustavkarlsson.skylight.android.lib.ui.compose.ToggleButtonState
 import se.gustavkarlsson.skylight.android.lib.ui.compose.collectAsLifecycleAwareState
 import se.gustavkarlsson.skylight.android.lib.ui.getOrRegisterService
 import se.gustavkarlsson.skylight.android.lib.ui.getService
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 
 private val VIEW_MODEL_ID = ServiceId("mainViewModel")
 
@@ -105,20 +108,28 @@ private fun PreviewContent() {
         state = ViewState.Ready(
             appBar = AppBarState.PlaceVisible(
                 title = TextRef.string("Some Place"),
-                tabs = listOf(
-                    TabItem(
-                        timeSpan = TimeSpan.Current,
-                        text = TextRef.string("Now"),
-                    ),
-                    TabItem(
-                        timeSpan = TimeSpan.Forecast,
-                        text = TextRef.string("Forecast"),
+            ),
+            content = ContentState.PlaceVisible.Success(
+                chanceLevelText = TextRef.string("What chance?"),
+                notificationsButtonState = ToggleButtonState.Enabled(checked = false),
+                factorItems = listOf(
+                    FactorItem(
+                        title = TextRef.string("Factor 1"),
+                        valueText = TextRef.string("High"),
+                        descriptionText = TextRef.string("Description..."),
+                        valueTextColor = { primary },
+                        progress = 0.7,
+                        errorText = null,
                     ),
                 ),
-                tabsVisible = true,
-            ),
-            content = ContentState.PlaceVisible(
-                placeData = emptyList(),
+                onNotificationClickedEvent = Event.Noop,
+                timeText = TextRef.string("Some time"),
+                timeSliderData = run {
+                    val start = Instant.fromEpochSeconds(0)
+                    val end = start.plus(3.days)
+                    val value = start.plus(1.days)
+                    TimeSliderData(start..end, value)
+                },
             ),
         ),
         onClickGrantLocationPermission = {},

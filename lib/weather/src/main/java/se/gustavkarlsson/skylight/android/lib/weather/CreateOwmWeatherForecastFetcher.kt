@@ -42,10 +42,8 @@ internal fun createOwmWeatherForecastFetcher(
 }
 
 private fun OpenWeatherMapWeatherForecast.toWeatherForecast(): WeatherForecast {
-    val weathers = list
-        .sortedBy { it.dt }
-        .map { Weather(it.clouds.all, Instant.fromEpochSeconds(it.dt)) }
-    return WeatherForecast(weathers)
+    val weathers = list.map { Weather(it.clouds.all, Instant.fromEpochSeconds(it.dt)) }
+    return WeatherForecast.sorted(weathers)
 }
 
 private suspend fun OpenWeatherMapApi.requestWeatherForecast(

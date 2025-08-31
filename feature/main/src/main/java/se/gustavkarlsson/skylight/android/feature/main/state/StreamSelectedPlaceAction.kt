@@ -6,7 +6,6 @@ import me.tatarka.inject.annotations.Inject
 import se.gustavkarlsson.conveyor.Action
 import se.gustavkarlsson.conveyor.AtomicStateFlow
 import se.gustavkarlsson.skylight.android.core.entities.Loading
-import se.gustavkarlsson.skylight.android.lib.aurora.LoadableAuroraReport
 import se.gustavkarlsson.skylight.android.lib.places.SelectedPlaceRepository
 import se.gustavkarlsson.skylight.android.lib.places.savedLocation
 
@@ -22,25 +21,25 @@ internal class StreamSelectedPlaceAction(
                     // TODO Get from cache?
                     // TODO Do we need to update these?
                     val newReport = if (selectedPlace.savedLocation == this.selectedPlace?.savedLocation) {
-                        selectedAuroraReport
+                        selectedPlaceAuroraReport
                     } else {
-                        LoadableAuroraReport.LOADING // TODO Get from cache?
+                        Loading // TODO Get from cache?
                     }
                     val newForecast = if (selectedPlace.savedLocation == this.selectedPlace?.savedLocation) {
-                        selectedAuroraForecastReport
+                        selectedPlaceAuroraForecastReport
                     } else {
                         Loading
                     }
                     when (this) {
                         is State.Loading -> copy(
                             selectedPlace = selectedPlace,
-                            selectedAuroraReport = newReport,
-                            selectedAuroraForecastReport = newForecast,
+                            selectedPlaceAuroraReport = newReport,
+                            selectedPlaceAuroraForecastReport = newForecast,
                         )
                         is State.Ready -> copy(
                             selectedPlace = selectedPlace,
-                            selectedAuroraReport = newReport,
-                            selectedAuroraForecastReport = newForecast,
+                            selectedPlaceAuroraReport = newReport,
+                            selectedPlaceAuroraForecastReport = newForecast,
                         )
                     }
                 }

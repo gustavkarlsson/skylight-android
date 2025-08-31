@@ -59,7 +59,6 @@ private suspend fun KpIndexApi.requestKpIndexForecast(): KpIndexForecastBody {
 
 private fun KpIndexForecastBody.toKpIndexForecast(): KpIndexForecast {
     val kpIndexes = kpIndexes
-        .sortedBy { it.timestamp }
         .map { KpIndex(it.value, Instant.fromEpochMilliseconds(it.timestamp)) }
-    return KpIndexForecast(kpIndexes)
+    return KpIndexForecast.sorted(kpIndexes)
 }

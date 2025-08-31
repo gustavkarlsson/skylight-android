@@ -3,10 +3,7 @@
 package se.gustavkarlsson.skylight.android.feature.main.view
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,31 +20,21 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.pager.PagerState
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.AppBarDefaults
 import androidx.compose.material.ContentAlpha
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
-import androidx.compose.material.LeadingIconTab
 import androidx.compose.material.LocalContentAlpha
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.ProvideTextStyle
 import androidx.compose.material.Surface
-import androidx.compose.material.TabRow
-import androidx.compose.material.TabRowDefaults
-import androidx.compose.material.TabRowDefaults.tabIndicatorOffset
-import androidx.compose.material.Text
 import androidx.compose.material.contentColorFor
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CalendarViewMonth
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Today
 import androidx.compose.material.primarySurface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -58,9 +45,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.ioki.textref.TextRef
-import kotlinx.coroutines.launch
 import se.gustavkarlsson.skylight.android.feature.main.R
-import se.gustavkarlsson.skylight.android.feature.main.state.TimeSpan
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.AppBarState
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.Event
 import se.gustavkarlsson.skylight.android.lib.ui.compose.AutoMirroredIcons
@@ -76,7 +61,6 @@ import se.gustavkarlsson.skylight.android.core.R as CoreR
 private fun PreviewTopAppBar() {
     TopAppBar(
         state = AppBarState.Searching("I'm searchi"),
-        pagerState = rememberPagerState { 2 },
         onSettingsClicked = {},
         onEvent = {},
     )
@@ -85,7 +69,6 @@ private fun PreviewTopAppBar() {
 @Composable
 internal fun TopAppBar(
     state: AppBarState,
-    pagerState: PagerState,
     onSettingsClicked: () -> Unit,
     onEvent: (Event) -> Unit,
 ) {
@@ -135,56 +118,7 @@ internal fun TopAppBar(
                 Icon(Icons.Settings, contentDescription = stringResource(CoreR.string.settings))
             }
         },
-        bottomRow = {
-            if (state is AppBarState.PlaceVisible) {
-                Tabs(state, pagerState)
-            }
-        },
     )
-}
-
-@Composable
-private fun Tabs(
-    state: AppBarState.PlaceVisible,
-    pagerState: PagerState,
-) {
-    AnimatedVisibility(
-        visible = state.tabsVisible,
-        enter = expandVertically(expandFrom = Alignment.Top),
-        exit = shrinkVertically(shrinkTowards = Alignment.Top),
-    ) {
-        TabRow(
-            selectedTabIndex = pagerState.currentPage,
-            indicator = { tabPositions ->
-                TabRowDefaults.Indicator(
-                    Modifier.tabIndicatorOffset(tabPositions[pagerState.currentPage]),
-                )
-            },
-            backgroundColor = Color.Transparent,
-        ) {
-            val scope = rememberCoroutineScope()
-            state.tabs.forEachIndexed { index, tab ->
-                LeadingIconTab(
-                    selected = pagerState.currentPage == index,
-                    onClick = {
-                        scope.launch {
-                            pagerState.animateScrollToPage(index)
-                        }
-                    },
-                    text = {
-                        Text(textRef(tab.text))
-                    },
-                    icon = {
-                        val icon = when (tab.timeSpan) { // FIXME better icons
-                            TimeSpan.Current -> Icons.Today
-                            TimeSpan.Forecast -> Icons.CalendarViewMonth
-                        }
-                        Icon(icon, contentDescription = null)
-                    },
-                )
-            }
-        }
-    }
 }
 
 private fun AppBarState.toSearchFieldState(): SearchFieldState {
@@ -202,7 +136,6 @@ private fun TopAppBar(
     contentPadding: PaddingValues = PaddingValues(0.dp),
     navigationIcon: @Composable (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
-    bottomRow: @Composable () -> Unit = {},
     backgroundColor: Color = MaterialTheme.colors.primarySurface,
     contentColor: Color = contentColorFor(backgroundColor),
     elevation: Dp = AppBarDefaults.TopAppBarElevation,
@@ -258,7 +191,6 @@ private fun TopAppBar(
             content = {
                 Column(Modifier.fillMaxWidth()) {
                     topRow()
-                    bottomRow()
                 }
             },
         )

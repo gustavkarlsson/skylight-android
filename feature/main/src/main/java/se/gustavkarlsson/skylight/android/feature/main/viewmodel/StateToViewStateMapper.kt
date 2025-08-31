@@ -1,26 +1,24 @@
 package se.gustavkarlsson.skylight.android.feature.main.viewmodel
 
 import androidx.annotation.StringRes
-import arrow.core.Either
-import arrow.core.getOrElse
-import arrow.core.right
 import com.ioki.textref.TextRef
 import me.tatarka.inject.annotations.Inject
-import se.gustavkarlsson.skylight.android.core.entities.Chance
 import se.gustavkarlsson.skylight.android.core.entities.ChanceLevel
-import se.gustavkarlsson.skylight.android.core.entities.Loadable
 import se.gustavkarlsson.skylight.android.core.services.ChanceEvaluator
 import se.gustavkarlsson.skylight.android.core.services.Formatter
 import se.gustavkarlsson.skylight.android.feature.main.R
 import se.gustavkarlsson.skylight.android.feature.main.state.Search
 import se.gustavkarlsson.skylight.android.feature.main.state.State
-import se.gustavkarlsson.skylight.android.feature.main.state.TimeSpan
+import se.gustavkarlsson.skylight.android.feature.main.util.DateUtilsRelativeTimeFormatter
+import se.gustavkarlsson.skylight.android.lib.aurora.AuroraData
+import se.gustavkarlsson.skylight.android.lib.aurora.AuroraForecastData
+import se.gustavkarlsson.skylight.android.lib.aurora.AuroraForecastReport
 import se.gustavkarlsson.skylight.android.lib.aurora.AuroraReport
+import se.gustavkarlsson.skylight.android.lib.aurora.toDataOrNull
 import se.gustavkarlsson.skylight.android.lib.darkness.Darkness
 import se.gustavkarlsson.skylight.android.lib.geocoder.PlaceSuggestion
 import se.gustavkarlsson.skylight.android.lib.geomaglocation.GeomagLocation
 import se.gustavkarlsson.skylight.android.lib.kpindex.KpIndex
-import se.gustavkarlsson.skylight.android.lib.kpindex.KpIndexError
 import se.gustavkarlsson.skylight.android.lib.location.LocationServiceStatus
 import se.gustavkarlsson.skylight.android.lib.permissions.Access
 import se.gustavkarlsson.skylight.android.lib.permissions.Permission
@@ -28,14 +26,14 @@ import se.gustavkarlsson.skylight.android.lib.places.Place
 import se.gustavkarlsson.skylight.android.lib.places.PlaceId
 import se.gustavkarlsson.skylight.android.lib.ui.compose.ToggleButtonState
 import se.gustavkarlsson.skylight.android.lib.weather.Weather
-import se.gustavkarlsson.skylight.android.lib.weather.WeatherError
+import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import se.gustavkarlsson.skylight.android.core.R as CoreR
 
 @Inject
 internal class StateToViewStateMapper(
-    private val auroraChanceEvaluator: ChanceEvaluator<AuroraReport>,
+    private val auroraChanceEvaluator: ChanceEvaluator<AuroraData>,
     private val chanceLevelFormatter: Formatter<ChanceLevel>,
     private val darknessChanceEvaluator: ChanceEvaluator<Darkness>,
     private val darknessFormatter: Formatter<Darkness>,
@@ -75,16 +73,14 @@ internal class StateToViewStateMapper(
                 ViewState.RequiresBackgroundLocationPermission.UseDialog(description)
             }
         } else {
-            val content = createContent(state)
-            val tabsVisible = content is ContentState.PlaceVisible
             ViewState.Ready(
-                appBar = createToolbarState(state, tabsVisible),
-                content = content,
+                appBar = createToolbarState(state),
+                content = createContent(state),
             )
         }
     }
 
-    private fun createToolbarState(state: State.Ready, tabsVisible: Boolean): AppBarState {
+    private fun createToolbarState(state: State.Ready): AppBarState {
         return when (state.search) {
             is Search.Inactive -> {
                 val title = when (val selectedPlace = state.selectedPlace) {
@@ -96,28 +92,15 @@ internal class StateToViewStateMapper(
                             TextRef.stringRes(CoreR.string.your_location)
                         }
                     }
+
                     is Place.Saved -> TextRef.string(selectedPlace.name)
                 }
-                AppBarState.PlaceVisible(
-                    title = title,
-                    tabs = createTabItems(state),
-                    tabsVisible = tabsVisible,
-                )
+                AppBarState.PlaceVisible(title = title)
             }
+
             is Search.Active -> AppBarState.Searching(state.search.query)
         }
     }
-
-    private fun createTabItems(state: State.Ready): List<TabItem> = listOf(
-        TabItem(
-            timeSpan = TimeSpan.Current,
-            text = TextRef.string("Now"), // FIXME string res
-        ),
-        TabItem(
-            timeSpan = TimeSpan.Forecast,
-            text = TextRef.string("Forecast"), // FIXME string res
-        ),
-    )
 
     private fun createContent(state: State.Ready): ContentState {
         val deletePlaceDialog = state.placeToDelete?.let(::createDeletePlaceDialog)
@@ -130,6 +113,7 @@ internal class StateToViewStateMapper(
                     dialog = deletePlaceDialog,
                 )
             }
+
             is Search.Active.Filled -> {
                 val searchResults = createPlacesSearchResults(state, filter = search.query.trim())
                     .plus(createGeocodedSearchResults(search))
@@ -140,6 +124,7 @@ internal class StateToViewStateMapper(
                     dialog = deletePlaceDialog,
                 )
             }
+
             is Search.Active.Error -> ContentState.Searching.Error(search.text)
             Search.Inactive -> {
                 val currentSelected = state.selectedPlace == Place.Current
@@ -149,14 +134,28 @@ internal class StateToViewStateMapper(
                     currentSelected && !locationServiceEnabled -> {
                         ContentState.RequiresLocationService
                     }
+
                     currentSelected && locationAccess == Access.Denied -> {
                         ContentState.RequiresLocationPermission.UseDialog
                     }
+
                     currentSelected && locationAccess == Access.DeniedForever -> {
                         ContentState.RequiresLocationPermission.UseAppSettings
                     }
+
                     else -> {
-                        createPlaceVisibleContent(state)
+                        val auroraReport = state.selectedPlaceAuroraReport.getOrNull()
+                        val auroraForecastReport = state.selectedPlaceAuroraForecastReport.getOrNull()
+                        if (auroraReport != null && auroraForecastReport != null) {
+                            val forecast = tryCombineToCompleteForecast(auroraReport, auroraForecastReport)
+                            if (forecast != null) {
+                                createSuccessContent(state, forecast)
+                            } else {
+                                ContentState.PlaceVisible.Retry
+                            }
+                        } else {
+                            ContentState.PlaceVisible.Loading
+                        }
                     }
                 }
             }
@@ -172,28 +171,103 @@ internal class StateToViewStateMapper(
         )
     }
 
-    private fun createPlaceVisibleContent(state: State.Ready): ContentState.PlaceVisible {
-        return ContentState.PlaceVisible(
-            placeData = listOf(
-                createCurrentPlaceData(state),
-                createForecastPlaceData(state),
-            ),
+    private fun tryCombineToCompleteForecast(
+        auroraReport: AuroraReport,
+        auroraForecastReport: AuroraForecastReport,
+    ): AuroraForecastData? {
+        check(auroraReport.location == auroraForecastReport.location) {
+            "Location mismatch between reports"
+        }
+        check(auroraReport.geomagLocation == auroraForecastReport.geomagLocation) {
+            "GeomagLocation mismatch between reports"
+        }
+
+        val auroraData = auroraReport.toDataOrNull() ?: return null
+        val auroraForecastData = auroraForecastReport.toDataOrNull() ?: return null
+        return auroraForecastData.copy(
+            kpIndex = auroraForecastData.kpIndex + auroraData.kpIndex,
+            darkness = auroraForecastData.darkness + auroraData.darkness,
+            weather = auroraForecastData.weather + auroraData.weather,
         )
     }
 
-    private fun createCurrentPlaceData(state: State.Ready): PlaceData.Current {
-        return PlaceData.Current(
-            chanceLevelText = createChangeLevelText(state),
+    private fun createSuccessContent(
+        state: State.Ready,
+        forecast: AuroraForecastData,
+    ): ContentState.PlaceVisible.Success {
+        val timeSliderData = createTimeSliderData(state.currentTime, state.selectedTime, forecast)
+        val dataAtTime = forecast.atTime(timeSliderData.value)
+        return ContentState.PlaceVisible.Success(
+            chanceLevelText = createChangeLevelText(dataAtTime),
             notificationsButtonState = createNotificationButtonState(state),
-            factorItems = createFactorItems(state),
+            factorItems = createFactorItems(dataAtTime),
             onNotificationClickedEvent = createOnNotificationClickedEvent(state),
+            timeText = DateUtilsRelativeTimeFormatter.format(
+                state.selectedTime ?: state.currentTime,
+                state.currentTime,
+                1.minutes,
+            ), // FIXME inject and improve implementation
+            timeSliderData = timeSliderData,
         )
     }
 
-    private fun createChangeLevelText(state: State): TextRef {
-        val chance = state.selectedAuroraReport.toAuroraReport()
-            ?.let(auroraChanceEvaluator::evaluate)
-            ?: Chance.UNKNOWN
+    private fun createTimeSliderData(
+        currentTime: Instant,
+        selectedTime: Instant?,
+        forecast: AuroraForecastData,
+    ): TimeSliderData {
+        val range = findTimeSliderRange(
+            currentTime = currentTime,
+            forecast = forecast,
+        )
+        val value = findTimeSliderValue(currentTime = currentTime, selectedTime = selectedTime, range = range)
+        return TimeSliderData(range, value)
+    }
+
+    private fun findTimeSliderRange(
+        currentTime: Instant,
+        forecast: AuroraForecastData,
+    ): ClosedRange<Instant> {
+        val lastKpIndexTimestamp = forecast.kpIndex.last().timestamp
+        val lastDarknessTimestamp = forecast.darkness.last().timestamp
+        val lastWeatherTimestamp = forecast.weather.last().timestamp
+        val end = listOf(lastKpIndexTimestamp, lastDarknessTimestamp, lastWeatherTimestamp).min()
+        return currentTime..end
+    }
+
+    private fun findTimeSliderValue(
+        currentTime: Instant,
+        selectedTime: Instant?,
+        range: ClosedRange<Instant>,
+    ): Instant {
+        val time = selectedTime ?: currentTime
+        return time.coerceIn(range)
+    }
+
+    private fun AuroraForecastData.atTime(time: Instant): AuroraData {
+        val kpIndex = kpIndex.getInterpolatedValueAt(
+            time = time,
+            getTimestamp = KpIndex::timestamp,
+            toDouble = KpIndex::value,
+            fromDouble = { KpIndex(it, time) },
+        )
+        val darkness = darkness.getInterpolatedValueAt(
+            time = time,
+            getTimestamp = Darkness::timestamp,
+            toDouble = Darkness::sunZenithAngle,
+            fromDouble = { Darkness(it, time) },
+        )
+        val weather = weather.getInterpolatedValueAt(
+            time = time,
+            getTimestamp = Weather::timestamp,
+            toDouble = { it.cloudPercentage.toDouble() },
+            fromDouble = { Weather(it.roundToInt(), time) },
+        )
+        return AuroraData(location, kpIndex, geomagLocation, darkness, weather)
+    }
+
+    private fun createChangeLevelText(data: AuroraData): TextRef {
+        val chance = auroraChanceEvaluator.evaluate(data)
         val level = ChanceLevel.fromChance(chance)
         return chanceLevelFormatter.format(level)
     }
@@ -203,65 +277,45 @@ internal class StateToViewStateMapper(
         return ToggleButtonState.Enabled(notificationChecked)
     }
 
-    private fun createFactorItems(state: State): List<FactorItem> {
+    private fun createFactorItems(data: AuroraData): List<FactorItem> {
         return listOf(
-            createKpIndexItem(state),
-            createGeomagLocationItem(state),
-            createDarknessItem(state),
-            createWeatherItem(state),
+            createKpIndexItem(data.kpIndex),
+            createGeomagLocationItem(data.geomagLocation),
+            createDarknessItem(data.darkness),
+            createWeatherItem(data.weather),
         )
     }
 
-    private fun createKpIndexItem(state: State): FactorItem {
-        return state.selectedAuroraReport.kpIndex
-            .resultToFactorItem(
-                texts = ItemTexts.KP_INDEX,
-                evaluator = kpIndexChanceEvaluator,
-                formatter = kpIndexFormatter,
-                errorFormatter = { error ->
-                    val text = when (error) {
-                        KpIndexError.Connectivity -> R.string.cause_connectivity
-                        KpIndexError.ServerResponse -> R.string.cause_server_response
-                        KpIndexError.Unknown -> R.string.cause_unknown
-                    }
-                    TextRef.stringRes(text)
-                },
-            )
+    private fun createKpIndexItem(kpIndex: KpIndex): FactorItem {
+        return kpIndex.toFactorItem(
+            texts = ItemTexts.KP_INDEX,
+            evaluator = kpIndexChanceEvaluator,
+            formatter = kpIndexFormatter,
+        )
     }
 
-    private fun createGeomagLocationItem(state: State): FactorItem {
-        return state.selectedAuroraReport.geomagLocation
-            .toFactorItem(
-                texts = ItemTexts.GEOMAG_LOCATION,
-                evaluator = geomagLocationChanceEvaluator,
-                formatter = geomagLocationFormatter,
-            )
+    private fun createGeomagLocationItem(geomagLocation: GeomagLocation): FactorItem {
+        return geomagLocation.toFactorItem(
+            texts = ItemTexts.GEOMAG_LOCATION,
+            evaluator = geomagLocationChanceEvaluator,
+            formatter = geomagLocationFormatter,
+        )
     }
 
-    private fun createDarknessItem(state: State): FactorItem {
-        return state.selectedAuroraReport.darkness
-            .toFactorItem(
-                texts = ItemTexts.DARKNESS,
-                evaluator = darknessChanceEvaluator,
-                formatter = darknessFormatter,
-            )
+    private fun createDarknessItem(darkness: Darkness): FactorItem {
+        return darkness.toFactorItem(
+            texts = ItemTexts.DARKNESS,
+            evaluator = darknessChanceEvaluator,
+            formatter = darknessFormatter,
+        )
     }
 
-    private fun createWeatherItem(state: State): FactorItem {
-        return state.selectedAuroraReport.weather
-            .resultToFactorItem(
-                texts = ItemTexts.WEATHER,
-                evaluator = weatherChanceEvaluator,
-                formatter = weatherFormatter,
-                errorFormatter = { error ->
-                    val text = when (error) {
-                        WeatherError.Connectivity -> R.string.cause_connectivity
-                        WeatherError.ServerResponse -> R.string.cause_server_response
-                        WeatherError.Unknown -> R.string.cause_unknown
-                    }
-                    TextRef.stringRes(text)
-                },
-            )
+    private fun createWeatherItem(weather: Weather): FactorItem {
+        return weather.toFactorItem(
+            texts = ItemTexts.WEATHER,
+            evaluator = weatherChanceEvaluator,
+            formatter = weatherFormatter,
+        )
     }
 
     private fun createPlacesSearchResults(state: State.Ready, filter: String?): List<SearchResult.Known> {
@@ -284,6 +338,7 @@ internal class StateToViewStateMapper(
                         val name = createCurrentLocationDisplayName(state)
                         SearchResult.Known.Current(name, selected, notifications)
                     }
+
                     is Place.Saved -> SearchResult.Known.Saved(place, selected, notifications)
                 }
             }
@@ -309,122 +364,65 @@ internal class StateToViewStateMapper(
         return Event.SetNotifications(selectedPlace, !enabled)
     }
 
-    // FIXME pass presentable data
-    private fun createForecastPlaceData(state: State.Ready): PlaceData.Forecast {
-        val chancesByTime = state.selectedAuroraForecastReport.map { report ->
-            val kpIndexes = report.kpIndex.getOrElse { emptyList() }
-            val weathers = report.weather.getOrElse { emptyList() }
-            val darknesses = report.darkness
-
-            val startTime = listOfNotNull(
-                kpIndexes.firstOrNull()?.timestamp,
-                weathers.firstOrNull()?.timestamp,
-                darknesses.firstOrNull()?.timestamp,
-            ).maxOrNull() ?: return@map emptyMap()
-            val endTime = listOfNotNull(
-                kpIndexes.lastOrNull()?.timestamp,
-                weathers.lastOrNull()?.timestamp,
-                darknesses.lastOrNull()?.timestamp,
-            ).minOrNull() ?: return@map emptyMap()
-
-            val timestamps = generateSequence(startTime) { prev ->
-                val next = prev + 15.minutes
-                if (next < endTime) {
-                    next
-                } else {
-                    null
-                }
-            }
-
-            timestamps.associateWith { time ->
-                val kp = kpIndexes.getInterpolatedValueAt(time) { it.timestamp }
-                val weather = weathers.getInterpolatedValueAt(time) { it.timestamp }
-                val darkness = darknesses.getInterpolatedValueAt(time) { it.timestamp }
-                val r = AuroraReport(report.location, kp.right(), report.geomagLocation, darkness, weather.right())
-                auroraChanceEvaluator.evaluate(r)
-            }
-        }.getOrElse { emptyMap() }
-        return PlaceData.Forecast(chancesByTime)
-    }
-
-    // TODO avoid duplication with similar function below
-    private fun <L, R> Loadable<Either<L, R>>.resultToFactorItem(
-        texts: ItemTexts,
-        evaluator: ChanceEvaluator<R>,
-        formatter: Formatter<R>,
-        errorFormatter: Formatter<L>,
-    ): FactorItem = fold(
-        ifEmpty = {
-            FactorItem(
-                title = TextRef.stringRes(texts.shortTitle),
-                valueText = TextRef.string("…"),
-                descriptionText = TextRef.stringRes(texts.description),
-                valueTextColor = { onSurface.copy(alpha = 0.7F) },
-                progress = null,
-                errorText = null,
-            )
-        },
-        ifSome = { result ->
-            result.fold(
-                ifLeft = { error ->
-                    FactorItem(
-                        title = TextRef.stringRes(texts.shortTitle),
-                        valueText = TextRef.string("?"),
-                        descriptionText = TextRef.stringRes(texts.description),
-                        valueTextColor = { this.error },
-                        progress = null,
-                        errorText = errorFormatter.format(error),
-                    )
-                },
-                ifRight = { value ->
-                    val valueText = formatter.format(value)
-                    val chance = evaluator.evaluate(value).value
-                    FactorItem(
-                        title = TextRef.stringRes(texts.shortTitle),
-                        valueText = valueText,
-                        descriptionText = TextRef.stringRes(texts.description),
-                        valueTextColor = { onSurface },
-                        progress = chance,
-                        errorText = null,
-                    )
-                },
-            )
-        },
-    )
-
-    // TODO avoid duplication with similar function above
-    private fun <T : Any> Loadable<T>.toFactorItem(
+    private fun <T> T.toFactorItem(
         texts: ItemTexts,
         evaluator: ChanceEvaluator<T>,
         formatter: Formatter<T>,
-    ): FactorItem = fold(
-        ifEmpty = {
-            FactorItem(
-                title = TextRef.stringRes(texts.shortTitle),
-                valueText = TextRef.string("…"),
-                descriptionText = TextRef.stringRes(texts.description),
-                valueTextColor = { onSurface.copy(alpha = 0.7F) },
-                progress = null,
-                errorText = null,
-            )
-        },
-        ifSome = { value ->
-            val valueText = formatter.format(value)
-            val chance = evaluator.evaluate(value).value
-            FactorItem(
-                title = TextRef.stringRes(texts.shortTitle),
-                valueText = valueText,
-                descriptionText = TextRef.stringRes(texts.description),
-                valueTextColor = { onSurface },
-                progress = chance,
-                errorText = null,
-            )
-        },
-    )
+    ): FactorItem {
+        val valueText = formatter.format(this)
+        val chance = evaluator.evaluate(this).value
+        return FactorItem(
+            title = TextRef.stringRes(texts.shortTitle),
+            valueText = valueText,
+            descriptionText = TextRef.stringRes(texts.description),
+            valueTextColor = { onSurface },
+            progress = chance,
+            errorText = null,
+        )
+    }
 }
 
-private fun <T> List<T>.getInterpolatedValueAt(time: Instant, getTimestamp: (T) -> Instant): T {
-    return first { getTimestamp(it) > time }
+private fun <T> List<T>.getInterpolatedValueAt(
+    time: Instant,
+    getTimestamp: (T) -> Instant,
+    toDouble: (T) -> Double,
+    fromDouble: (Double) -> T,
+): T {
+    require(isNotEmpty()) {
+        "Cannot interpolate an empty list"
+    }
+    if (size == 1) return this[0]
+
+    // Fast-path edges
+    val first = this.first()
+    val last = this.last()
+    val firstTime = getTimestamp(first)
+    val lastTime = getTimestamp(last)
+    if (time <= firstTime) return first
+    if (time >= lastTime) return last
+
+    // Find first element with timestamp >= time
+    val idxAfter = indexOfFirst { getTimestamp(it) >= time }
+    if (idxAfter <= 0) return first // Fallback safety (shouldn’t happen due to edge checks)
+
+    val after = this[idxAfter]
+    val before = this[idxAfter - 1]
+
+    val t0 = getTimestamp(before)
+    val t1 = getTimestamp(after)
+
+    // If same timestamp (or zero span), just return one of them
+    val spanMs = (t1 - t0).inWholeMilliseconds
+    if (spanMs <= 0L) return after
+
+    // Linear interpolation factor in [0, 1]
+    val elapsedMs = (time - t0).inWholeMilliseconds
+    val fraction = elapsedMs.toDouble() / spanMs.toDouble()
+
+    val v0 = toDouble(before)
+    val v1 = toDouble(after)
+    val v = v0 + (v1 - v0) * fraction
+    return fromDouble(v)
 }
 
 private val searchResultOrderComparator: Comparator<SearchResult>

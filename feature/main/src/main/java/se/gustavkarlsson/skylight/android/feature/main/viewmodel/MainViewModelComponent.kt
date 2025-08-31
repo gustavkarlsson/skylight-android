@@ -19,6 +19,7 @@ import se.gustavkarlsson.skylight.android.feature.main.state.FinishLoadingAction
 import se.gustavkarlsson.skylight.android.feature.main.state.LocationServiceStatusAction
 import se.gustavkarlsson.skylight.android.feature.main.state.PermissionsAction
 import se.gustavkarlsson.skylight.android.feature.main.state.Search
+import se.gustavkarlsson.skylight.android.feature.main.state.SetCurrentTime
 import se.gustavkarlsson.skylight.android.feature.main.state.State
 import se.gustavkarlsson.skylight.android.feature.main.state.StreamCurrentLocationAction
 import se.gustavkarlsson.skylight.android.feature.main.state.StreamCurrentLocationNameAction
@@ -27,7 +28,6 @@ import se.gustavkarlsson.skylight.android.feature.main.state.StreamReportsLiveAc
 import se.gustavkarlsson.skylight.android.feature.main.state.StreamSelectedPlaceAction
 import se.gustavkarlsson.skylight.android.feature.main.state.StreamTriggerLevelsAction
 import se.gustavkarlsson.skylight.android.lib.aurora.AuroraComponent
-import se.gustavkarlsson.skylight.android.lib.aurora.LoadableAuroraReport
 import se.gustavkarlsson.skylight.android.lib.darkness.DarknessComponent
 import se.gustavkarlsson.skylight.android.lib.geocoder.GeocoderComponent
 import se.gustavkarlsson.skylight.android.lib.geomaglocation.GeomagLocationComponent
@@ -38,12 +38,15 @@ import se.gustavkarlsson.skylight.android.lib.permissions.PermissionsComponent
 import se.gustavkarlsson.skylight.android.lib.places.PlacesComponent
 import se.gustavkarlsson.skylight.android.lib.reversegeocoder.ReverseGeocoderComponent
 import se.gustavkarlsson.skylight.android.lib.settings.SettingsComponent
+import se.gustavkarlsson.skylight.android.lib.time.Time
+import se.gustavkarlsson.skylight.android.lib.time.TimeComponent
 import se.gustavkarlsson.skylight.android.lib.ui.compose.SearchFieldState
 import se.gustavkarlsson.skylight.android.lib.weather.WeatherComponent
 
 @Component
 @ViewModelScope
 internal abstract class MainViewModelComponent(
+    @Component val timeComponent: TimeComponent,
     @Component val coreComponent: CoreComponent,
     @Component val darknessComponent: DarknessComponent,
     @Component val kpIndexComponent: KpIndexComponent,
@@ -85,6 +88,7 @@ internal abstract class MainViewModelComponent(
         streamReportsAction: StreamReportsLiveAction,
         streamCurrentLocationNameAction: StreamCurrentLocationNameAction,
         finishLoadingAction: FinishLoadingAction,
+        setCurrentTime: SetCurrentTime,
     ): List<Action<State>> = listOf(
         permissionsAction,
         locationServiceStatusAction,
@@ -96,19 +100,23 @@ internal abstract class MainViewModelComponent(
         continuouslySearchAction,
         streamCurrentLocationNameAction,
         finishLoadingAction,
+        setCurrentTime,
     )
 
     @Provides
     internal fun initialState(
         permissionChecker: PermissionChecker,
+        time: Time,
     ): State = State.Loading(
         permissions = permissionChecker.permissions.value,
         locationServiceStatus = null,
         currentLocation = Loading,
         currentLocationName = Loading,
+        currentTime = time.now(),
+        selectedTime = null,
         selectedPlace = null,
-        selectedAuroraReport = LoadableAuroraReport.LOADING,
-        selectedAuroraForecastReport = Loading,
+        selectedPlaceAuroraReport = Loading,
+        selectedPlaceAuroraForecastReport = Loading,
         search = Search.Inactive,
         places = null,
         settings = null,
@@ -133,6 +141,7 @@ internal abstract class MainViewModelComponent(
 
     companion object {
         fun build(): MainViewModelComponent = MainViewModelComponent::class.create(
+            timeComponent = TimeComponent.instance,
             coreComponent = CoreComponent.instance,
             weatherComponent = WeatherComponent.instance,
             locationComponent = LocationComponent.instance,

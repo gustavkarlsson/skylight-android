@@ -29,14 +29,15 @@ private fun State.Loading.updateLoading(): State {
             locationServiceStatus = locationServiceStatus,
             currentLocation = currentLocation,
             currentLocationName = currentLocationName,
+            currentTime = currentTime,
+            selectedTime = selectedTime,
             selectedPlace = selectedPlace,
-            selectedAuroraReport = selectedAuroraReport,
-            selectedAuroraForecastReport = selectedAuroraForecastReport,
+            selectedPlaceAuroraReport = selectedPlaceAuroraReport,
+            selectedPlaceAuroraForecastReport = selectedPlaceAuroraForecastReport,
             search = search,
             places = places,
             settings = settings,
             placeToDelete = null,
-            timeSpan = TimeSpan.Current,
         )
     } else {
         this

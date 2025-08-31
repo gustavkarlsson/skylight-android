@@ -59,7 +59,7 @@ internal class NotifierImpl(
             ChanceLevel.HIGH -> NotificationCompat.PRIORITY_HIGH
             ChanceLevel.MEDIUM -> NotificationCompat.PRIORITY_DEFAULT
             ChanceLevel.LOW -> NotificationCompat.PRIORITY_LOW
-            ChanceLevel.NONE, ChanceLevel.UNKNOWN, null -> NotificationCompat.PRIORITY_MIN
+            ChanceLevel.NONE, null -> NotificationCompat.PRIORITY_MIN
         }
 
     private fun createColor(): Int = context.theme.resolveColor(AndroidR.attr.colorPrimary)

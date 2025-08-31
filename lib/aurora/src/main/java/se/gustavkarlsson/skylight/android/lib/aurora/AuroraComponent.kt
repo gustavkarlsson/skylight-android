@@ -25,7 +25,7 @@ abstract class AuroraComponent internal constructor(
     @get:Provides
     val chanceLevelFormatter: Formatter<ChanceLevel> = ChanceLevelFormatter
 
-    abstract val auroraReportChanceEvaluator: ChanceEvaluator<AuroraReport>
+    abstract val auroraReportChanceEvaluator: ChanceEvaluator<AuroraData>
 
     @Provides
     internal fun auroraReportProvider(
@@ -33,9 +33,9 @@ abstract class AuroraComponent internal constructor(
     ): AuroraReportProvider = impl
 
     @Provides
-    internal fun completeAuroraReportChanceEvaluator(
-        impl: AuroraReportEvaluator,
-    ): ChanceEvaluator<AuroraReport> = impl
+    internal fun completeAuroraDataChanceEvaluator(
+        impl: AuroraDataEvaluator,
+    ): ChanceEvaluator<AuroraData> = impl
 
     @Provides
     internal fun auroraForecastReportProvider(

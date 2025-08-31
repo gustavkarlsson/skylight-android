@@ -19,8 +19,8 @@ import se.gustavkarlsson.skylight.android.core.entities.Loading
 import se.gustavkarlsson.skylight.android.core.utils.throttleLatest
 import se.gustavkarlsson.skylight.android.lib.aurora.AuroraForecastReport
 import se.gustavkarlsson.skylight.android.lib.aurora.AuroraForecastReportProvider
+import se.gustavkarlsson.skylight.android.lib.aurora.AuroraReport
 import se.gustavkarlsson.skylight.android.lib.aurora.AuroraReportProvider
-import se.gustavkarlsson.skylight.android.lib.aurora.LoadableAuroraReport
 import se.gustavkarlsson.skylight.android.lib.location.Location
 import se.gustavkarlsson.skylight.android.lib.places.Place
 import kotlin.time.Duration
@@ -72,16 +72,16 @@ internal class StreamReportsLiveAction(
             }
             .distinctUntilChanged()
 
-    private fun Flow<State>.reports(): Flow<Pair<LoadableAuroraReport, Loadable<AuroraForecastReport>>> =
+    private fun Flow<State>.reports(): Flow<Pair<Loadable<AuroraReport>, Loadable<AuroraForecastReport>>> =
         selectedPlaceLocations()
             .flatMapLatest { location ->
-                val reports = auroraReportProvider.stream(location)
-                val forecasts = if (location != null) {
-                    auroraForecastReportProvider.stream(location)
+                if (location != null) {
+                    val reports = auroraReportProvider.stream(location)
+                    val forecasts = auroraForecastReportProvider.stream(location)
+                    combine(reports, forecasts) { a, b -> a to b }
                 } else {
-                    flowOf(Loading)
+                    flowOf(Loading to Loading)
                 }
-                combine(reports, forecasts) { a, b -> a to b }
             }
 
     private fun Flow<State>.selectedPlaceLocations(): Flow<Location?> =
@@ -94,13 +94,16 @@ internal class StreamReportsLiveAction(
         }.distinctUntilChanged()
 
     private suspend fun AtomicStateFlow<State>.update(
-        report: LoadableAuroraReport,
+        report: Loadable<AuroraReport>,
         forecast: Loadable<AuroraForecastReport>,
     ) {
         update {
             when (this) {
-                is State.Loading -> copy(selectedAuroraReport = report, selectedAuroraForecastReport = forecast)
-                is State.Ready -> copy(selectedAuroraReport = report, selectedAuroraForecastReport = forecast)
+                is State.Loading -> copy(
+                    selectedPlaceAuroraReport = report,
+                    selectedPlaceAuroraForecastReport = forecast,
+                )
+                is State.Ready -> copy(selectedPlaceAuroraReport = report, selectedPlaceAuroraForecastReport = forecast)
             }
         }
     }
