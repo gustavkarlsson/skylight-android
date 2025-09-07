@@ -8,9 +8,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Surface
-import androidx.compose.material.lightColors
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -226,7 +226,7 @@ private fun ChartScope.drawYLabels(maxSizePx: Float) {
 @Preview
 @Composable
 fun PreviewAnimatedLineChart() {
-    MaterialTheme(colors = lightColors()) {
+    MaterialTheme(colorScheme = lightColorScheme()) {
         Surface {
             LineChart(
                 modifier = Modifier.size(480.dp, 240.dp),
@@ -293,7 +293,7 @@ private fun animateRandomViewport(): ViewportFactory {
 @Preview
 @Composable
 fun PreviewEmptyLineChart() {
-    MaterialTheme(colors = lightColors()) {
+    MaterialTheme(colorScheme = lightColorScheme()) {
         Surface {
             LineChart(
                 modifier = Modifier.size(480.dp, 240.dp),

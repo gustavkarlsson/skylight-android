@@ -10,19 +10,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.AlertDialog
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.ListItem
-import androidx.compose.material.RadioButton
-import androidx.compose.material.Scaffold
-import androidx.compose.material.Text
-import androidx.compose.material.TopAppBar
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PrivacyTip
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -85,6 +85,7 @@ private fun PreviewContent() {
     ) {}
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Content(
     notificationLevelText: String,
@@ -127,7 +128,7 @@ private fun Content(
     }
 }
 
-@OptIn(ExperimentalMaterialApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TriggerLevelItem(
     triggerLevelText: String,
@@ -145,18 +146,19 @@ private fun TriggerLevelItem(
     }
     ListItem(
         modifier = Modifier.clickable { showDialog = true },
-        icon = {
+        leadingContent = {
             Icon(imageVector = Icons.Notifications, contentDescription = null)
         },
-        secondaryText = {
+        headlineContent = {
+            Text(text = stringResource(R.string.notify_title))
+        },
+        supportingContent = {
             Text(placesWithTriggerLevelText)
         },
-        trailing = {
+        trailingContent = {
             Text(triggerLevelText)
         },
-    ) {
-        Text(text = stringResource(R.string.notify_title))
-    }
+    )
 }
 
 @Composable
@@ -196,28 +198,30 @@ private fun SetTriggerLevelAlertDialog(
     )
 }
 
-@OptIn(ExperimentalMaterialApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AboutItem(onClick: () -> Unit) {
     ListItem(
         modifier = Modifier.clickable(onClick = onClick),
-        icon = {
+        headlineContent = {
+            Text(text = stringResource(CoreR.string.about))
+        },
+        leadingContent = {
             Icon(imageVector = Icons.Info, contentDescription = null)
         },
-    ) {
-        Text(text = stringResource(CoreR.string.about))
-    }
+    )
 }
 
-@OptIn(ExperimentalMaterialApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PrivacyPolicyItem(onClick: () -> Unit) {
     ListItem(
         modifier = Modifier.clickable(onClick = onClick),
-        icon = {
+        headlineContent = {
+            Text(text = stringResource(CoreR.string.privacy_policy))
+        },
+        leadingContent = {
             Icon(imageVector = Icons.PrivacyTip, contentDescription = null)
         },
-    ) {
-        Text(text = stringResource(CoreR.string.privacy_policy))
-    }
+    )
 }

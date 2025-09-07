@@ -20,29 +20,20 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.AppBarDefaults
-import androidx.compose.material.ContentAlpha
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.LocalContentAlpha
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.ProvideTextStyle
-import androidx.compose.material.Surface
-import androidx.compose.material.contentColorFor
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.primarySurface
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.Surface
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.ioki.textref.TextRef
 import se.gustavkarlsson.skylight.android.feature.main.R
@@ -109,7 +100,7 @@ internal fun TopAppBar(
                 state = state.toSearchFieldState(),
                 inactiveText = textRef(textRef = (state as? AppBarState.PlaceVisible)?.title ?: TextRef.EMPTY),
                 placeholderText = stringResource(id = R.string.place_search),
-                textStyle = Typography.h6,
+                textStyle = Typography.displaySmall,
                 onStateChanged = { state -> onEvent(Event.SearchChanged(state)) },
             )
         },
@@ -129,6 +120,7 @@ private fun AppBarState.toSearchFieldState(): SearchFieldState {
 }
 
 // Everything is copied and modified from androidx.compose.material.TextFieldKt
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TopAppBar(
     title: @Composable () -> Unit,
@@ -136,13 +128,8 @@ private fun TopAppBar(
     contentPadding: PaddingValues = PaddingValues(0.dp),
     navigationIcon: @Composable (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
-    backgroundColor: Color = MaterialTheme.colors.primarySurface,
-    contentColor: Color = contentColorFor(backgroundColor),
-    elevation: Dp = AppBarDefaults.TopAppBarElevation,
 ) {
     Surface(
-        color = backgroundColor,
-        elevation = elevation,
         modifier = modifier,
     ) {
         val topRow: @Composable () -> Unit = {
@@ -151,10 +138,7 @@ private fun TopAppBar(
                     Spacer(TitleInsetWithoutIcon)
                 } else {
                     Row(TitleIconModifier, verticalAlignment = Alignment.CenterVertically) {
-                        CompositionLocalProvider(
-                            LocalContentAlpha provides ContentAlpha.high,
-                            content = navigationIcon,
-                        )
+                        navigationIcon()
                     }
                 }
 
@@ -164,81 +148,27 @@ private fun TopAppBar(
                         .weight(1f),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    ProvideTextStyle(value = MaterialTheme.typography.h6) {
-                        CompositionLocalProvider(
-                            LocalContentAlpha provides ContentAlpha.high,
-                            content = title,
-                        )
+                    ProvideTextStyle(value = Typography.displaySmall) {
+                        title()
                     }
                 }
-
-                CompositionLocalProvider(LocalContentAlpha provides ContentAlpha.medium) {
-                    Row(
-                        Modifier.fillMaxHeight(),
-                        horizontalArrangement = Arrangement.End,
-                        verticalAlignment = Alignment.CenterVertically,
-                        content = actions,
-                    )
-                }
+                Row(
+                    Modifier.fillMaxHeight(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                    content = actions,
+                )
             }
         }
         TopAppBar(
-            backgroundColor = Color.Transparent,
-            contentColor = contentColor,
-            elevation = 0.dp,
-            modifier = modifier,
-            contentPadding = contentPadding,
-            content = {
+            modifier = modifier.padding(contentPadding),
+            title = {
                 Column(Modifier.fillMaxWidth()) {
                     topRow()
                 }
             },
         )
     }
-}
-
-// Stolen from androidx.compose.material.AppBarKt and tweaked to support more than a row
-@Composable
-fun TopAppBar(
-    modifier: Modifier = Modifier,
-    backgroundColor: Color = MaterialTheme.colors.primarySurface,
-    contentColor: Color = contentColorFor(backgroundColor),
-    elevation: Dp = AppBarDefaults.TopAppBarElevation,
-    contentPadding: PaddingValues = AppBarDefaults.ContentPadding,
-    content: @Composable () -> Unit,
-) {
-    AppBar(
-        backgroundColor,
-        contentColor,
-        elevation,
-        contentPadding,
-        RectangleShape,
-        modifier = modifier,
-        content = content,
-    )
-}
-
-// Stolen from androidx.compose.material.AppBarKt and tweaked to support more than a row
-@Composable
-private fun AppBar(
-    backgroundColor: Color,
-    contentColor: Color,
-    elevation: Dp,
-    contentPadding: PaddingValues,
-    shape: Shape,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
-    Surface(
-        color = backgroundColor,
-        contentColor = contentColor,
-        elevation = elevation,
-        shape = shape,
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(contentPadding),
-        content = content,
-    )
 }
 
 // These are stolen from androidx.compose.material.AppBarKt

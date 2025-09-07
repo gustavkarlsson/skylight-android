@@ -16,14 +16,14 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeGestures
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material.Card
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.Icon
-import androidx.compose.material.IconToggleButton
-import androidx.compose.material.Slider
-import androidx.compose.material.Text
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.NotificationsNone
+import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconToggleButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -131,7 +131,7 @@ internal fun Success(
                 },
             text = textRef(state.timeText),
             textAlign = TextAlign.Center,
-            style = Typography.h6,
+            style = Typography.displaySmall,
         )
 
         Slider(
@@ -197,7 +197,7 @@ private fun CenterText(
         ) {
             Text(
                 text = title,
-                style = Typography.h4,
+                style = Typography.displayLarge,
             )
         }
     }
@@ -230,7 +230,7 @@ private fun Cards(
     }
 }
 
-@OptIn(ExperimentalMaterialApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Card(
     item: FactorItem,
@@ -254,7 +254,7 @@ private fun Card(
                     width = Dimension.percent(0.35f)
                 },
                 text = textRef(item.title),
-                style = Typography.body1,
+                style = Typography.bodyLarge,
             )
 
             val getValueTextColor = item.valueTextColor
@@ -266,7 +266,7 @@ private fun Card(
                 },
                 text = textRef(item.valueText),
                 color = Colors.getValueTextColor(),
-                style = Typography.body1,
+                style = Typography.bodyLarge,
             )
 
             val actualProgress = item.progress?.toFloat()
@@ -295,7 +295,7 @@ private fun Card(
                     Text(
                         modifier = Modifier.padding(top = 8.dp),
                         text = textRef(item.descriptionText),
-                        style = Typography.body2,
+                        style = Typography.bodyMedium,
                     )
                 }
             }
@@ -310,7 +310,7 @@ private fun Card(
                     Text(
                         modifier = Modifier.padding(top = 8.dp),
                         text = textRef(item.errorText),
-                        style = Typography.body2,
+                        style = Typography.bodyMedium,
                         color = Colors.error,
                     )
                 }

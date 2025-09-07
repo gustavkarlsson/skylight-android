@@ -12,14 +12,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.AlertDialog
-import androidx.compose.material.AppBarDefaults
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.Icon
-import androidx.compose.material.ListItem
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
-import androidx.compose.material.TextButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,8 +78,7 @@ internal fun SearchResults(
 ) {
     Surface(
         modifier = modifier,
-        elevation = AppBarDefaults.TopAppBarElevation / 2,
-        color = Colors.primarySurface,
+        tonalElevation = 4.dp,
     ) {
         when (state) {
             is ContentState.Searching.Error -> {
@@ -138,7 +136,7 @@ internal fun SearchResults(
     }
 }
 
-@OptIn(ExperimentalMaterialApi::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 private fun ListItem(
     item: SearchResult,
@@ -154,13 +152,20 @@ private fun ListItem(
             onLongClick = item.longClickEvent?.let { { onEvent(it) } },
             onClick = { onEvent(item.clickEvent) },
         ),
-        icon = {
+        leadingContent = {
             Icon(
                 imageVector = item.icon,
                 contentDescription = null,
             )
         },
-        secondaryText = item.subtitle?.let { subtitle ->
+        headlineContent = {
+            Text(
+                text = textRef(item.title),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        supportingContent = item.subtitle?.let { subtitle ->
             {
                 Text(
                     text = textRef(subtitle),
@@ -169,20 +174,13 @@ private fun ListItem(
                 )
             }
         },
-        trailing = item.trailingIcon?.let { icon ->
+        trailingContent = item.trailingIcon?.let { icon ->
             {
                 Icon(
                     imageVector = icon,
-                    tint = Colors.onSurfaceWeaker,
                     contentDescription = null,
                 )
             }
         },
-    ) {
-        Text(
-            text = textRef(item.title),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
+    )
 }

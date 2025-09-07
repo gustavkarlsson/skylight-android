@@ -5,6 +5,7 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.ioki.textref.TextRef
@@ -14,7 +15,6 @@ import se.gustavkarlsson.skylight.android.lib.places.Place
 import se.gustavkarlsson.skylight.android.lib.places.PlaceId
 import se.gustavkarlsson.skylight.android.lib.ui.compose.Icons
 import se.gustavkarlsson.skylight.android.lib.ui.compose.SearchFieldState
-import se.gustavkarlsson.skylight.android.lib.ui.compose.SkylightColors
 import se.gustavkarlsson.skylight.android.lib.ui.compose.ToggleButtonState
 import kotlin.time.Instant
 
@@ -118,7 +118,7 @@ internal data class FactorItem(
     val title: TextRef,
     val valueText: TextRef,
     val descriptionText: TextRef,
-    val valueTextColor: SkylightColors.() -> Color,
+    val valueTextColor: ColorScheme.() -> Color,
     val progress: Double?,
     val errorText: TextRef?,
 )

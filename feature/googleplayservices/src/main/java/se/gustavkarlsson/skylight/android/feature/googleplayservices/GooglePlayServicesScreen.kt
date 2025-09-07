@@ -10,11 +10,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
-import androidx.compose.material.ExtendedFloatingActionButton
-import androidx.compose.material.SnackbarDuration
-import androidx.compose.material.SnackbarHost
-import androidx.compose.material.SnackbarHostState
-import androidx.compose.material.Text
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -97,7 +97,7 @@ private fun Content(
         ) {
             Spacer(modifier = Modifier.height(64.dp))
             Image(
-                modifier = Modifier.fillMaxSize(0.6f),
+                modifier = Modifier.fillMaxSize(0.4f),
                 painter = painterResource(R.drawable.ic_google_play_store),
                 contentScale = ContentScale.FillWidth,
                 contentDescription = null,
@@ -106,20 +106,20 @@ private fun Content(
             Spacer(modifier = Modifier.height(32.dp))
             Text(
                 text = stringResource(R.string.google_play_services_title),
-                style = Typography.h5,
+                style = Typography.displayMedium,
             )
             Spacer(modifier = Modifier.height(32.dp))
             Text(
                 text = stringResource(R.string.google_play_services_desc),
-                style = Typography.body1,
+                style = Typography.bodyLarge,
             )
             Spacer(modifier = Modifier.weight(1f))
-            ErrorSnackbar(errorSnackbarVisible, onErrorSnackbarDismissed)
             ExtendedFloatingActionButton(
-                backgroundColor = Colors.primary,
-                text = { Text(stringResource(id = R.string.google_play_services_install)) },
                 onClick = onInstallClicked,
-            )
+            ) {
+                Text(stringResource(id = R.string.google_play_services_install))
+            }
+            ErrorSnackbar(errorSnackbarVisible, onErrorSnackbarDismissed)
         }
     }
 }
