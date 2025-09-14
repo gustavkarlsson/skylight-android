@@ -49,6 +49,7 @@ include(
     ":feature:background",
     ":feature:googleplayservices",
     ":feature:intro",
+    ":feature:placeselect",
     ":feature:main",
     ":feature:settings",
     ":feature:privacypolicy",

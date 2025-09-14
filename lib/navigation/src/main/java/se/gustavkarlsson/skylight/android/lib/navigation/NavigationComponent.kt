@@ -20,7 +20,7 @@ abstract class NavigationComponent internal constructor(
     internal fun provideNavigator(impl: DefaultNavigator): Navigator = impl
 
     @Provides
-    internal fun provideDefaultScreen(screens: Screens): Screen = screens.main
+    internal fun provideDefaultScreen(screens: Screens): Screen = screens.placeSelect
 
     companion object {
         lateinit var instance: NavigationComponent

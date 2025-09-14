@@ -15,6 +15,7 @@ interface Screen : Parcelable {
     enum class Type {
         Intro,
         GooglePlayServices,
+        PlaceSelect,
         Main,
         About,
         Settings,
