@@ -184,6 +184,7 @@ dependencies {
     implementation(project(":feature:intro"))
     implementation(project(":feature:background"))
     implementation(project(":feature:placeselect"))
+    implementation(project(":feature:placesearch"))
     implementation(project(":feature:main"))
     implementation(project(":feature:privacypolicy"))
     implementation(project(":feature:settings"))

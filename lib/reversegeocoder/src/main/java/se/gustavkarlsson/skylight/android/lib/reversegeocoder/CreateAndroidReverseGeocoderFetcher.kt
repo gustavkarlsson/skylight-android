@@ -59,4 +59,6 @@ private suspend fun Geocoder.getFromLocation(location: ApproximatedLocation, max
     }
 }
 
-private fun List<Address>.getBestName() = firstNotNullOfOrNull { it.locality ?: it.subAdminArea ?: it.adminArea }
+private fun List<Address>.getBestName() = firstNotNullOfOrNull {
+    it.locality ?: it.subLocality ?: it.subAdminArea ?: it.adminArea
+}

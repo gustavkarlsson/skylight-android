@@ -129,4 +129,5 @@ val Typography: Typography
     get() = MaterialTheme.typography
 
 val Icons: Icons.Filled = Icons.Default
+val IconsMirrored: Icons.AutoMirrored.Filled = Icons.AutoMirrored.Default
 val AutoMirroredIcons: Icons.AutoMirrored.Filled = Icons.AutoMirrored.Default

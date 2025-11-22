@@ -115,7 +115,7 @@ internal class PlaceSelectViewModel(
                 )
             },
             onClickSearchFab = {
-                TODO("Navigate to search screen")
+                navigator.goTo(screens.placeSearch)
             },
         )
     }

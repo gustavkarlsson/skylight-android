@@ -16,6 +16,7 @@ interface Screen : Parcelable {
         Intro,
         GooglePlayServices,
         PlaceSelect,
+        PlaceSearch,
         Main,
         About,
         Settings,

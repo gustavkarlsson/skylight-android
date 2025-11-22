@@ -24,6 +24,7 @@ firebaseBom = "34.2.0"
 crashlyticsGradle = "3.0.6" # Make sure this matches the bom: https://firebase.google.com/support/release-notes/android
 dataStore = "1.1.7"
 googleServices = "4.4.3"
+googleMapsCompose = "6.7.1"
 kotlinDateTime = "0.7.1"
 ksp = "2.2.10-2.0.2" # Must match Kotlin version
 kotlinInject = "0.7.2"
@@ -78,6 +79,7 @@ constraintlayout-compose = { module = "androidx.constraintlayout:constraintlayou
 conveyor-core = { module = "com.github.gustavkarlsson.conveyor:conveyor-core", version.ref = "conveyor" }
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
+google-maps-compose = { module = "com.google.maps.android:maps-compose", version.ref = "googleMapsCompose" }
 junit = { module = "junit:junit", version.ref = "junit" }
 kotlin-inject-compiler = { module = "me.tatarka.inject:kotlin-inject-compiler-ksp", version.ref = "kotlinInject" }
 kotlin-inject-runtime = { module = "me.tatarka.inject:kotlin-inject-runtime", version.ref = "kotlinInject" }

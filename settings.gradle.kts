@@ -50,6 +50,7 @@ include(
     ":feature:googleplayservices",
     ":feature:intro",
     ":feature:placeselect",
+    ":feature:placesearch",
     ":feature:main",
     ":feature:settings",
     ":feature:privacypolicy",
