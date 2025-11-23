@@ -31,11 +31,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -70,12 +70,10 @@ import se.gustavkarlsson.skylight.android.lib.location.Location
 import se.gustavkarlsson.skylight.android.lib.navigation.Screen
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceId
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceTag
-import se.gustavkarlsson.skylight.android.lib.ui.compose.Colors
-import se.gustavkarlsson.skylight.android.lib.ui.compose.Icons
-import se.gustavkarlsson.skylight.android.lib.ui.compose.IconsMirrored
+import se.gustavkarlsson.skylight.android.lib.ui.compose.AutoMirroredIcons
 import se.gustavkarlsson.skylight.android.lib.ui.compose.ScreenBackground
+import se.gustavkarlsson.skylight.android.lib.ui.compose.coerceAtLeast
 import se.gustavkarlsson.skylight.android.lib.ui.compose.collectAsLifecycleAwareState
-import se.gustavkarlsson.skylight.android.lib.ui.compose.plus
 import se.gustavkarlsson.skylight.android.lib.ui.getOrRegisterService
 import android.location.Location as AndroidLocation
 
@@ -107,7 +105,7 @@ private fun Content(state: ViewState, cameraMoves: Flow<Location>) {
                 focusManager = focusManager,
                 contentPadding = WindowInsets.safeDrawing
                     .only(WindowInsetsSides.Top + WindowInsetsSides.Start + WindowInsetsSides.End)
-                    .asPaddingValues().plus(PaddingValues(16.dp)),
+                    .asPaddingValues().coerceAtLeast(PaddingValues(16.dp)),
             )
             Box {
                 Map(
@@ -161,32 +159,27 @@ private fun TopBar(
                 state.onFocusSearchField()
             }
         }
-
         OutlinedTextField(
             modifier = Modifier
                 .padding(contentPadding)
                 .fillMaxWidth(),
             value = state.searchTextFieldValue,
             onValueChange = state.onSearchTextFieldValueChange,
+            leadingIcon = {
+                IconButton(
+                    onClick = {
+                        focusManager.clearFocus()
+                        state.onBack()
+                    },
+                ) {
+                    Icon(AutoMirroredIcons.ArrowBack, contentDescription = null)
+                }
+            },
             label = {
                 Text("Search for a place") // FIXME string resource
             },
             placeholder = {
                 Text("Umeå") // FIXME string resource
-            },
-            leadingIcon = {
-                if (state.showSearch) {
-                    Icon(
-                        modifier = Modifier.clickable {
-                            state.onCloseSearchView()
-                            focusManager.clearFocus()
-                        },
-                        imageVector = IconsMirrored.ArrowBack,
-                        contentDescription = null,
-                    )
-                } else {
-                    Icon(imageVector = Icons.LocationOn, contentDescription = null)
-                }
             },
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Sentences,
@@ -271,8 +264,8 @@ private fun SearchResults(
     modifier: Modifier = Modifier,
 ) {
     BackHandler(enabled = state.showSearch) {
-        state.onCloseSearchView()
         focusManager.clearFocus()
+        state.onBack()
     }
     val animationSpec = spring(
         stiffness = Spring.StiffnessHigh,
@@ -308,7 +301,6 @@ private fun SaveDialog(dialog: SaveDialog) {
     AlertDialog(
         onDismissRequest = dialog.onDismiss,
         confirmButton = {
-            val containerColor = Colors.primaryContainer
             Button(
                 onClick = { dialog.onClickSave?.invoke() },
                 enabled = dialog.onClickSave != null,

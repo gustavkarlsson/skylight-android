@@ -247,12 +247,16 @@ internal class PlaceSearchViewModel(
                     }
                 }
             },
-            onCloseSearchView = {
-                store.issue { stateFlow ->
-                    stateFlow.update {
-                        copy(showSearch = false)
+            onBack = if (state.showSearch) {
+                {
+                    store.issue { stateFlow ->
+                        stateFlow.update {
+                            copy(showSearch = false)
+                        }
                     }
                 }
+            } else {
+                navigator::closeScreen
             },
         )
     }
@@ -288,7 +292,7 @@ internal data class ViewState(
     val onCameraMoving: () -> Unit,
     val onClickMapLocation: (Location) -> Unit,
     val onClickMyLocationButton: (() -> Unit)?,
-    val onCloseSearchView: () -> Unit,
+    val onBack: () -> Unit,
     val onClickSave: (() -> Unit)?,
 )
 
