@@ -96,7 +96,10 @@ internal class PlaceSelectViewModel(
     val state: StateFlow<ViewState> = store.state.mapState { state ->
         ViewState(
             currentPlaceItem = createCurrentPlaceItem(state),
-            savedItems = state.places.map { it.filterIsInstance<Place.Saved>() }.getOrElse { emptyList() }
+            savedItems = state.places
+                .map { it.filterIsInstance<Place.Saved>() }
+                .getOrElse { emptyList() }
+                .sortedByDescending { it.lastChanged }
                 .map { savedPlace ->
                     savedPlace.toPlaceItem(state)
                 },
