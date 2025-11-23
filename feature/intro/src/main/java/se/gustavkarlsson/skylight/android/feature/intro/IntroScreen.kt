@@ -2,8 +2,13 @@ package se.gustavkarlsson.skylight.android.feature.intro
 
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -65,6 +70,7 @@ private fun Content(
 ) {
     ScreenBackground {
         LargeDialog(
+            modifier = Modifier,
             image = {
                 Image(
                     modifier = Modifier
@@ -75,12 +81,23 @@ private fun Content(
                     contentDescription = null,
                 )
             },
-            title = stringResource(R.string.intro_title),
-            description = stringResource(R.string.intro_desc),
-            primaryActionText = stringResource(R.string.intro_continue),
-            onClickPrimaryAction = onContinueClicked,
-            secondaryActionText = stringResource(CoreR.string.privacy_policy),
-            onClickSecondaryAction = onPrivacyPolicyClicked,
+            title = {
+                Text(text = stringResource(R.string.intro_title))
+            },
+            body = {
+                Text(text = stringResource(R.string.intro_desc))
+            },
+            actions = {
+                ExtendedFloatingActionButton(onClick = onContinueClicked) {
+                    Text(text = stringResource(R.string.intro_continue))
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+                TextButton(
+                    onClick = onPrivacyPolicyClicked,
+                ) {
+                    Text(text = stringResource(CoreR.string.privacy_policy))
+                }
+            },
         )
     }
 }

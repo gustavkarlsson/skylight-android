@@ -2,17 +2,22 @@ package se.gustavkarlsson.skylight.android.feature.main.view
 
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -79,12 +84,23 @@ internal fun Ready(
                 LargeDialog(
                     modifier = Modifier.padding(paddingValues),
                     image = { LocationIcon() },
-                    title = stringResource(R.string.location_permission_title),
-                    description = stringResource(R.string.location_permission_message),
-                    primaryActionText = stringResource(R.string.grant_permission),
-                    onClickPrimaryAction = onClickGrantLocationPermission,
-                    secondaryActionText = stringResource(R.string.location_permission_select_manually),
-                    onClickSecondaryAction = { onEvent(Event.SearchChanged(SearchFieldState.Active(""))) },
+                    title = {
+                        Text(text = stringResource(R.string.location_permission_title))
+                    },
+                    body = {
+                        Text(text = stringResource(R.string.location_permission_message))
+                    },
+                    actions = {
+                        ExtendedFloatingActionButton(onClick = onClickGrantLocationPermission) {
+                            Text(text = stringResource(R.string.grant_permission))
+                        }
+                        Spacer(modifier = Modifier.height(16.dp))
+                        TextButton(
+                            onClick = { onEvent(Event.SearchChanged(SearchFieldState.Active(""))) },
+                        ) {
+                            Text(text = stringResource(R.string.location_permission_select_manually))
+                        }
+                    },
                 )
             }
 
@@ -92,12 +108,23 @@ internal fun Ready(
                 LargeDialog(
                     modifier = Modifier.padding(paddingValues),
                     image = { LocationIcon() },
-                    title = stringResource(R.string.location_permission_denied_forever_title),
-                    description = stringResource(R.string.location_permission_denied_forever_message),
-                    primaryActionText = stringResource(R.string.open_settings),
-                    onClickPrimaryAction = onClickOpenSettings,
-                    secondaryActionText = stringResource(R.string.location_permission_select_manually),
-                    onClickSecondaryAction = { onEvent(Event.SearchChanged(SearchFieldState.Active(""))) },
+                    title = {
+                        Text(text = stringResource(R.string.location_permission_denied_forever_title))
+                    },
+                    body = {
+                        Text(text = stringResource(R.string.location_permission_denied_forever_message))
+                    },
+                    actions = {
+                        ExtendedFloatingActionButton(onClick = onClickOpenSettings) {
+                            Text(text = stringResource(R.string.open_settings))
+                        }
+                        Spacer(modifier = Modifier.height(16.dp))
+                        TextButton(
+                            onClick = { onEvent(Event.SearchChanged(SearchFieldState.Active(""))) },
+                        ) {
+                            Text(text = stringResource(R.string.location_permission_select_manually))
+                        }
+                    },
                 )
             }
 
@@ -106,12 +133,23 @@ internal fun Ready(
                 LargeDialog(
                     modifier = Modifier.padding(paddingValues),
                     image = { LocationIcon() },
-                    title = stringResource(R.string.location_service_disabled_title),
-                    description = stringResource(R.string.location_service_disabled_message),
-                    primaryActionText = stringResource(CoreR.string.enable),
-                    onClickPrimaryAction = { onEvent(Event.ResolveLocationSettings(activity)) },
-                    secondaryActionText = stringResource(R.string.location_permission_select_manually),
-                    onClickSecondaryAction = { onEvent(Event.SearchChanged(SearchFieldState.Active(""))) },
+                    title = {
+                        Text(text = stringResource(R.string.location_service_disabled_title))
+                    },
+                    body = {
+                        Text(text = stringResource(R.string.location_service_disabled_message))
+                    },
+                    actions = {
+                        ExtendedFloatingActionButton(onClick = { onEvent(Event.ResolveLocationSettings(activity)) }) {
+                            Text(text = stringResource(CoreR.string.enable))
+                        }
+                        Spacer(modifier = Modifier.height(16.dp))
+                        TextButton(
+                            onClick = { onEvent(Event.SearchChanged(SearchFieldState.Active(""))) },
+                        ) {
+                            Text(text = stringResource(R.string.location_permission_select_manually))
+                        }
+                    },
                 )
             }
         }

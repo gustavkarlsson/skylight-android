@@ -16,9 +16,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -41,25 +43,33 @@ private fun PreviewLargeDialog() {
                 tint = Colors.onBackground,
             )
         },
-        title = "Title",
-        description = "Lorem ipsum dolor sit amet consectetur adipiscing elit. Vestibulum ante ipsum primis.",
-        primaryActionText = "Primary action",
-        onClickPrimaryAction = {},
-        secondaryActionText = "Secondary action",
-        onClickSecondaryAction = {},
+        title = {
+            Text(text = "Title")
+        },
+        body = {
+            Text(text = "Lorem ipsum dolor sit amet consectetur adipiscing elit. Vestibulum ante ipsum primis.")
+        },
+        actions = {
+            ExtendedFloatingActionButton(onClick = {}) {
+                Text(text = "Primary action")
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+            TextButton(
+                onClick = {},
+            ) {
+                Text(text = "Secondary action")
+            }
+        },
     )
 }
 
 @Composable
 fun LargeDialog(
     modifier: Modifier = Modifier,
-    image: @Composable ColumnScope.() -> Unit,
-    title: String,
-    description: String,
-    primaryActionText: String,
-    onClickPrimaryAction: () -> Unit,
-    secondaryActionText: String,
-    onClickSecondaryAction: () -> Unit,
+    image: @Composable () -> Unit,
+    title: @Composable () -> Unit,
+    body: @Composable () -> Unit,
+    actions: @Composable ColumnScope.() -> Unit = {},
 ) {
     Column(
         modifier = modifier
@@ -76,32 +86,17 @@ fun LargeDialog(
         Spacer(modifier = Modifier.weight(0.25f))
         Spacer(modifier = Modifier.height(16.dp))
 
-        Text(
-            text = title,
-            style = Typography.displaySmall,
-            textAlign = TextAlign.Center,
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text(description)
-
-        Spacer(modifier = Modifier.weight(1f))
-        Spacer(modifier = Modifier.height(16.dp))
-
-        ExtendedFloatingActionButton(
-            modifier = Modifier.align(Alignment.CenterHorizontally),
-            onClick = onClickPrimaryAction,
-        ) {
-            Text(primaryActionText)
+        CompositionLocalProvider(LocalTextStyle provides Typography.displaySmall.copy(textAlign = TextAlign.Center)) {
+            title()
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        TextButton(
-            modifier = Modifier.align(Alignment.CenterHorizontally),
-            onClick = onClickSecondaryAction,
-            content = { Text(secondaryActionText) },
-        )
+        body()
+
+        Spacer(modifier = Modifier.weight(1f))
+        Spacer(modifier = Modifier.height(16.dp))
+
+        actions()
     }
 }

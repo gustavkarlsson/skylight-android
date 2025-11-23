@@ -1,9 +1,14 @@
 package se.gustavkarlsson.skylight.android.feature.main.view
 
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -22,6 +27,7 @@ internal fun RequiresBackgroundLocationPermissionUseDialog(
     onClickTurnOffNotifications: () -> Unit,
 ) {
     LargeDialog(
+        modifier = Modifier,
         image = {
             Icon(
                 modifier = Modifier
@@ -32,12 +38,23 @@ internal fun RequiresBackgroundLocationPermissionUseDialog(
                 tint = Colors.onBackground,
             )
         },
-        title = stringResource(R.string.background_location_permission_required_title),
-        description = textRef(description),
-        primaryActionText = stringResource(R.string.grant_permission),
-        onClickPrimaryAction = onClickGrantBackgroundLocationPermission,
-        secondaryActionText = stringResource(R.string.turn_off_notifications_instead),
-        onClickSecondaryAction = onClickTurnOffNotifications,
+        title = {
+            Text(text = stringResource(R.string.background_location_permission_required_title))
+        },
+        body = {
+            Text(text = textRef(description))
+        },
+        actions = {
+            ExtendedFloatingActionButton(onClick = onClickGrantBackgroundLocationPermission) {
+                Text(text = stringResource(R.string.grant_permission))
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+            TextButton(
+                onClick = onClickTurnOffNotifications,
+            ) {
+                Text(text = stringResource(R.string.turn_off_notifications_instead))
+            }
+        },
     )
 }
 
@@ -48,6 +65,7 @@ internal fun RequiresBackgroundLocationPermissionUseAppSettings(
     onClickTurnOffNotifications: () -> Unit,
 ) {
     LargeDialog(
+        modifier = Modifier,
         image = {
             Icon(
                 modifier = Modifier
@@ -58,11 +76,22 @@ internal fun RequiresBackgroundLocationPermissionUseAppSettings(
                 tint = Colors.onBackground,
             )
         },
-        title = stringResource(R.string.location_permission_denied_forever_title),
-        description = textRef(description),
-        primaryActionText = stringResource(R.string.open_settings),
-        onClickPrimaryAction = onClickOpenSettings,
-        secondaryActionText = stringResource(R.string.turn_off_notifications_instead),
-        onClickSecondaryAction = onClickTurnOffNotifications,
+        title = {
+            Text(text = stringResource(R.string.location_permission_denied_forever_title))
+        },
+        body = {
+            Text(text = textRef(description))
+        },
+        actions = {
+            ExtendedFloatingActionButton(onClick = onClickOpenSettings) {
+                Text(text = stringResource(R.string.open_settings))
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+            TextButton(
+                onClick = onClickTurnOffNotifications,
+            ) {
+                Text(text = stringResource(R.string.turn_off_notifications_instead))
+            }
+        },
     )
 }
