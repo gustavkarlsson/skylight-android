@@ -57,7 +57,7 @@ private fun PreviewContent() {
 @Composable
 private fun Content(
     text: String,
-    onBackClicked: () -> Unit,
+    onBackClicked: () -> Unit, // FIXME add support for back button in LargeDialog
 ) {
     ScreenBackground {
         LargeDialog(

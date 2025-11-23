@@ -39,6 +39,6 @@ fun ErrorSnackbar(
         shape = shape,
         containerColor = Colors.error,
         contentColor = Colors.onError,
-        actionContentColor = Colors.onError,
+        actionColor = Colors.onError,
     )
 }

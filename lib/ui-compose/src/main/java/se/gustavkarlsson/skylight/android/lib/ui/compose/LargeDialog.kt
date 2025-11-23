@@ -1,12 +1,17 @@
 package se.gustavkarlsson.skylight.android.lib.ui.compose
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -17,20 +22,36 @@ import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 
 @Preview
 @Composable
 private fun PreviewLargeDialog() {
+    val snackbarChannel = remember {
+        Channel<SnackbarData>(Channel.CONFLATED).also { channel ->
+            channel.trySend(SnackbarData("An error has occurred"))
+        }
+    }
     LargeDialog(
         modifier = Modifier
             .background(Color.White)
@@ -50,16 +71,34 @@ private fun PreviewLargeDialog() {
             Text(text = "Lorem ipsum dolor sit amet consectetur adipiscing elit. Vestibulum ante ipsum primis.")
         },
         actions = {
-            ExtendedFloatingActionButton(onClick = {}) {
+            ExtendedFloatingActionButton(
+                onClick = {
+                    snackbarChannel.trySend(
+                        SnackbarData(
+                            message = "I have an action",
+                            actionLabel = "Another one!",
+                            action = { snackbarChannel.trySend(SnackbarData("Whoaa")) },
+                        ),
+                    )
+                },
+            ) {
                 Text(text = "Primary action")
             }
             Spacer(modifier = Modifier.height(16.dp))
             TextButton(
-                onClick = {},
+                onClick = {
+                    snackbarChannel.trySend(
+                        SnackbarData(
+                            message = "Disappearing soon",
+                            duration = SnackbarDuration.Short,
+                        ),
+                    )
+                },
             ) {
                 Text(text = "Secondary action")
             }
         },
+        errorSnackbarMessages = snackbarChannel.receiveAsFlow(),
     )
 }
 
@@ -70,33 +109,61 @@ fun LargeDialog(
     title: @Composable () -> Unit,
     body: @Composable () -> Unit,
     actions: @Composable ColumnScope.() -> Unit = {},
+    errorSnackbarMessages: Flow<SnackbarData> = emptyFlow(),
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .windowInsetsPadding(WindowInsets.safeDrawing)
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Spacer(modifier = Modifier.weight(0.5f))
+    Box {
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Spacer(modifier = Modifier.weight(0.5f))
 
-        image()
+            image()
 
-        Spacer(modifier = Modifier.weight(0.25f))
-        Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.weight(0.25f))
+            Spacer(modifier = Modifier.height(16.dp))
 
-        CompositionLocalProvider(LocalTextStyle provides Typography.displaySmall.copy(textAlign = TextAlign.Center)) {
-            title()
+            CompositionLocalProvider(
+                LocalTextStyle provides Typography.displaySmall.copy(textAlign = TextAlign.Center),
+            ) {
+                title()
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            body()
+
+            Spacer(modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.height(16.dp))
+
+            actions()
         }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        body()
-
-        Spacer(modifier = Modifier.weight(1f))
-        Spacer(modifier = Modifier.height(16.dp))
-
-        actions()
+        val snackbarHostState = remember { SnackbarHostState() }
+        LaunchedEffect(errorSnackbarMessages) {
+            errorSnackbarMessages.collectLatest { snackbarData ->
+                val result = snackbarHostState.showSnackbar(snackbarData.visuals)
+                when (result) {
+                    SnackbarResult.ActionPerformed -> snackbarData.performAction()
+                    SnackbarResult.Dismissed -> snackbarData.dismiss()
+                }
+            }
+        }
+        SnackbarHost(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .windowInsetsPadding(
+                    WindowInsets.safeDrawing
+                        .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                )
+                .animateContentSize(),
+            hostState = snackbarHostState,
+        ) { snackbarData ->
+            ErrorSnackbar(snackbarData)
+        }
     }
 }
