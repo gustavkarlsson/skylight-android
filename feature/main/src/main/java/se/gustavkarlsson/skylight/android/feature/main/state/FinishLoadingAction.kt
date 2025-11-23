@@ -34,10 +34,8 @@ private fun State.Loading.updateLoading(): State {
             selectedPlace = selectedPlace,
             selectedPlaceAuroraReport = selectedPlaceAuroraReport,
             selectedPlaceAuroraForecastReport = selectedPlaceAuroraForecastReport,
-            search = search,
             places = places,
             settings = settings,
-            placeToDelete = null,
         )
     } else {
         this

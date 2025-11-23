@@ -15,11 +15,13 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeFloatingActionButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.Scaffold
@@ -30,12 +32,15 @@ import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ioki.textref.TextRef
 import kotlinx.parcelize.IgnoredOnParcel
 import kotlinx.parcelize.Parcelize
 import se.gustavkarlsson.skylight.android.lib.navigation.Screen
+import se.gustavkarlsson.skylight.android.lib.navigation.navigator
+import se.gustavkarlsson.skylight.android.lib.navigation.screens
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceId
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceTag
 import se.gustavkarlsson.skylight.android.lib.ui.compose.Colors
@@ -45,6 +50,7 @@ import se.gustavkarlsson.skylight.android.lib.ui.compose.Typography
 import se.gustavkarlsson.skylight.android.lib.ui.compose.collectAsLifecycleAwareState
 import se.gustavkarlsson.skylight.android.lib.ui.compose.textRef
 import se.gustavkarlsson.skylight.android.lib.ui.getOrRegisterService
+import se.gustavkarlsson.skylight.android.core.R as CoreR
 
 private val VIEW_MODEL_ID = ServiceId("placeSelectViewModel")
 
@@ -60,13 +66,13 @@ object PlaceSelectScreen : Screen {
             PlaceSelectViewModelComponent.build().viewModel
         }
         val state by viewModel.state.collectAsLifecycleAwareState()
-        Content(state)
+        Content(state = state, onSettingsClicked = { navigator.goTo(screens.settings) })
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Content(state: ViewState) {
+private fun Content(state: ViewState, onSettingsClicked: () -> Unit) {
     ScreenBackground {
         Scaffold(
             contentWindowInsets = WindowInsets.safeDrawing.only(
@@ -77,6 +83,11 @@ private fun Content(state: ViewState) {
                     windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
                     title = {
                         Text("Places") // FIXME don't hardcode
+                    },
+                    actions = {
+                        IconButton(onClick = onSettingsClicked) {
+                            Icon(Icons.Settings, contentDescription = stringResource(CoreR.string.settings))
+                        }
                     },
                 )
             },
@@ -177,7 +188,7 @@ private fun Dialog(data: DeleteDialogData) {
 @Preview
 private fun PreviewContent() {
     Content(
-        ViewState(
+        state = ViewState(
             currentPlaceItem = PlaceItem(
                 key = 1,
                 title = TextRef.string("Somewhere"),
@@ -210,5 +221,6 @@ private fun PreviewContent() {
             deleteDialogData = null,
             onClickSearchFab = {},
         ),
+        onSettingsClicked = {},
     )
 }

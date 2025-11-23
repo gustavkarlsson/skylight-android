@@ -285,6 +285,7 @@ private fun SearchResults(
                 modifier = modifier,
                 contentPadding = contentPadding,
             ) {
+                // TODO Show something when no result could be found
                 items(state.searchResults) { result ->
                     ListItem(
                         modifier = Modifier.clickable {

@@ -89,7 +89,7 @@ private fun PreviewLargeDialog() {
                     )
                 },
             ) {
-                Text(text = "Primary action")
+                Text(text = "Primary actiofn")
             }
             Spacer(modifier = Modifier.height(16.dp))
             TextButton(

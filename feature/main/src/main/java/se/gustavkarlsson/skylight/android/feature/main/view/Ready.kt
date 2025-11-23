@@ -29,27 +29,19 @@ import se.gustavkarlsson.skylight.android.feature.main.viewmodel.ViewState
 import se.gustavkarlsson.skylight.android.lib.ui.compose.Colors
 import se.gustavkarlsson.skylight.android.lib.ui.compose.Icons
 import se.gustavkarlsson.skylight.android.lib.ui.compose.LargeDialog
-import se.gustavkarlsson.skylight.android.lib.ui.compose.SearchFieldState
 import se.gustavkarlsson.skylight.android.core.R as CoreR
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun Ready(
     state: ViewState.Ready,
-    onSettingsClicked: () -> Unit,
     onEvent: (Event) -> Unit,
     onClickGrantLocationPermission: () -> Unit,
     onClickOpenSettings: () -> Unit,
 ) {
+    // FIXME don't use scaffold
     Scaffold(
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
-        topBar = {
-            TopAppBar(
-                state = state.appBar,
-                onSettingsClicked = onSettingsClicked,
-                onEvent = onEvent,
-            )
-        },
     ) { paddingValues ->
         when (val content = state.content) {
             ContentState.PlaceVisible.Loading -> {
@@ -62,16 +54,6 @@ internal fun Ready(
 
             is ContentState.PlaceVisible.Success -> {
                 Success(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues),
-                    state = content,
-                    onEvent = onEvent,
-                )
-            }
-
-            is ContentState.Searching -> {
-                SearchResults(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(paddingValues),
@@ -96,7 +78,7 @@ internal fun Ready(
                         }
                         Spacer(modifier = Modifier.height(16.dp))
                         TextButton(
-                            onClick = { onEvent(Event.SearchChanged(SearchFieldState.Active(""))) },
+                            onClick = { /* FIXME navigate back to place selection */ },
                         ) {
                             Text(text = stringResource(R.string.location_permission_select_manually))
                         }
@@ -120,7 +102,7 @@ internal fun Ready(
                         }
                         Spacer(modifier = Modifier.height(16.dp))
                         TextButton(
-                            onClick = { onEvent(Event.SearchChanged(SearchFieldState.Active(""))) },
+                            onClick = { /* FIXME navigate back to place selection */ },
                         ) {
                             Text(text = stringResource(R.string.location_permission_select_manually))
                         }
@@ -145,7 +127,7 @@ internal fun Ready(
                         }
                         Spacer(modifier = Modifier.height(16.dp))
                         TextButton(
-                            onClick = { onEvent(Event.SearchChanged(SearchFieldState.Active(""))) },
+                            onClick = { /* FIXME navigate back to place selection */ },
                         ) {
                             Text(text = stringResource(R.string.location_permission_select_manually))
                         }

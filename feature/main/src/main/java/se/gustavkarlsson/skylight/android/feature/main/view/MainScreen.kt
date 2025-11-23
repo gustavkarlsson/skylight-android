@@ -16,7 +16,6 @@ import androidx.lifecycle.lifecycleScope
 import com.ioki.textref.TextRef
 import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
-import se.gustavkarlsson.skylight.android.feature.main.viewmodel.AppBarState
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.ContentState
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.Event
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.FactorItem
@@ -25,8 +24,6 @@ import se.gustavkarlsson.skylight.android.feature.main.viewmodel.MainViewModelCo
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.TimeSliderData
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.ViewState
 import se.gustavkarlsson.skylight.android.lib.navigation.Screen
-import se.gustavkarlsson.skylight.android.lib.navigation.navigator
-import se.gustavkarlsson.skylight.android.lib.navigation.screens
 import se.gustavkarlsson.skylight.android.lib.permissions.Permission
 import se.gustavkarlsson.skylight.android.lib.permissions.PermissionsComponent
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceId
@@ -80,14 +77,13 @@ object MainScreen : Screen {
             },
             onClickOpenSettings = { openAppDetails(activity) },
             onClickTurnOffNotifications = { viewModel.onEvent(Event.TurnOffCurrentLocationNotifications) },
-            onSettingsClicked = { navigator.goTo(screens.settings) },
             onEvent = { event -> viewModel.onEvent(event) },
         )
     }
 
     @Composable
     private fun RefreshLocationPermission(activity: AppCompatActivity) {
-        DisposableEffect(key1 = null) {
+        DisposableEffect(activity) {
             val observer = object : DefaultLifecycleObserver {
                 override fun onStart(owner: LifecycleOwner) {
                     optionalViewModel?.onEvent(Event.RefreshLocationPermission)
@@ -106,9 +102,6 @@ object MainScreen : Screen {
 private fun PreviewContent() {
     Content(
         state = ViewState.Ready(
-            appBar = AppBarState.PlaceVisible(
-                title = TextRef.string("Some Place"),
-            ),
             content = ContentState.PlaceVisible.Success(
                 chanceLevelText = TextRef.string("What chance?"),
                 notificationsButtonState = ToggleButtonState.Enabled(checked = false),
@@ -136,7 +129,6 @@ private fun PreviewContent() {
         onClickGrantBackgroundLocationPermission = {},
         onClickOpenSettings = {},
         onClickTurnOffNotifications = {},
-        onSettingsClicked = {},
         onEvent = {},
     )
 }
@@ -148,7 +140,6 @@ private fun Content(
     onClickGrantBackgroundLocationPermission: () -> Unit,
     onClickOpenSettings: () -> Unit,
     onClickTurnOffNotifications: () -> Unit,
-    onSettingsClicked: () -> Unit,
     onEvent: (Event) -> Unit,
 ) {
     ScreenBackground {
@@ -157,7 +148,6 @@ private fun Content(
             is ViewState.Ready -> {
                 Ready(
                     state = state,
-                    onSettingsClicked = onSettingsClicked,
                     onEvent = onEvent,
                     onClickGrantLocationPermission = onClickGrantLocationPermission,
                     onClickOpenSettings = onClickOpenSettings,
