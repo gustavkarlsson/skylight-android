@@ -113,7 +113,7 @@ private fun Content(state: ViewState, cameraMoves: Flow<Location>) {
                     state = state,
                     cameraMoves = cameraMoves,
                     contentPadding = WindowInsets.safeContent
-                        .only(WindowInsetsSides.Bottom)
+                        .only(WindowInsetsSides.Start + WindowInsetsSides.End + WindowInsetsSides.Bottom)
                         .exclude(WindowInsets.ime)
                         .asPaddingValues(),
                 )
@@ -134,8 +134,8 @@ private fun Content(state: ViewState, cameraMoves: Flow<Location>) {
                     modifier = Modifier.fillMaxSize(),
                     state = state,
                     focusManager = focusManager,
-                    contentPadding = WindowInsets.safeContent
-                        .only(WindowInsetsSides.Bottom)
+                    contentPadding = WindowInsets.safeDrawing
+                        .only(WindowInsetsSides.Start + WindowInsetsSides.End + WindowInsetsSides.Bottom)
                         .asPaddingValues(),
                 )
             }
