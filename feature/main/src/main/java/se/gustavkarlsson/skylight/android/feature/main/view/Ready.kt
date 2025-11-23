@@ -12,7 +12,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import se.gustavkarlsson.skylight.android.feature.main.R
@@ -125,9 +124,6 @@ internal fun Ready(
 private fun Modifier.dialogModifiers(): Modifier {
     return this
         .fillMaxSize()
-        .composed {
-            padding(WindowInsets.navigationBars.asPaddingValues())
-        }
         .padding(vertical = 16.dp, horizontal = 32.dp)
 }
 

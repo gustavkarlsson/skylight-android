@@ -1,10 +1,7 @@
 package se.gustavkarlsson.skylight.android.feature.main.view
 
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBars
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -27,7 +24,6 @@ internal fun RequiresBackgroundLocationPermissionUseDialog(
     LargeDialog(
         modifier = Modifier
             .fillMaxSize()
-            .padding(WindowInsets.systemBars.asPaddingValues())
             .padding(vertical = 16.dp, horizontal = 32.dp),
         image = {
             Icon(
@@ -55,7 +51,6 @@ internal fun RequiresBackgroundLocationPermissionUseAppSettings(
     LargeDialog(
         modifier = Modifier
             .fillMaxSize()
-            .padding(WindowInsets.systemBars.asPaddingValues())
             .padding(vertical = 16.dp, horizontal = 32.dp),
         image = {
             Icon(

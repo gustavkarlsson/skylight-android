@@ -3,8 +3,11 @@ package se.gustavkarlsson.skylight.android.lib.ui.compose
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
@@ -47,9 +50,10 @@ fun LargeDialog(
     onClickPrimaryAction: () -> Unit,
     secondaryActionText: String,
     onClickSecondaryAction: () -> Unit,
+    windowInsets: WindowInsets = WindowInsets.safeDrawing,
 ) {
     Column(
-        modifier = modifier,
+        modifier = modifier.windowInsetsPadding(windowInsets),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(modifier = Modifier.height(16.dp))
