@@ -1,13 +1,11 @@
 package se.gustavkarlsson.skylight.android.feature.main.view
 
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.ioki.textref.TextRef
 import se.gustavkarlsson.skylight.android.feature.main.R
 import se.gustavkarlsson.skylight.android.lib.ui.compose.Colors
@@ -22,9 +20,6 @@ internal fun RequiresBackgroundLocationPermissionUseDialog(
     onClickTurnOffNotifications: () -> Unit,
 ) {
     LargeDialog(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(vertical = 16.dp, horizontal = 32.dp),
         image = {
             Icon(
                 modifier = Modifier.fillMaxSize(0.3f),
@@ -49,9 +44,6 @@ internal fun RequiresBackgroundLocationPermissionUseAppSettings(
     onClickTurnOffNotifications: () -> Unit,
 ) {
     LargeDialog(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(vertical = 16.dp, horizontal = 32.dp),
         image = {
             Icon(
                 modifier = Modifier.fillMaxSize(0.3f),

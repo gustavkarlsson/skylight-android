@@ -2,11 +2,8 @@ package se.gustavkarlsson.skylight.android.feature.intro
 
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -68,18 +65,15 @@ private fun Content(
 ) {
     ScreenBackground {
         LargeDialog(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(vertical = 16.dp, horizontal = 32.dp),
             image = {
-                Spacer(modifier = Modifier.height(64.dp))
                 Image(
-                    modifier = Modifier.fillMaxWidth(0.6f),
+                    modifier = Modifier
+                        .fillMaxWidth(0.6f)
+                        .requiredWidthIn(max = 200.dp),
                     painter = painterResource(UiR.drawable.app_logo),
                     contentScale = ContentScale.FillWidth,
                     contentDescription = null,
                 )
-                Spacer(modifier = Modifier.height(32.dp))
             },
             title = stringResource(R.string.intro_title),
             description = stringResource(R.string.intro_desc),

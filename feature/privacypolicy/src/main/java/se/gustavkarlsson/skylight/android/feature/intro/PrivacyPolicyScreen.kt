@@ -2,12 +2,12 @@ package se.gustavkarlsson.skylight.android.feature.intro
 
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -80,7 +80,7 @@ private fun Content(
         Scaffold(
             topBar = {
                 TopAppBar(
-                    windowInsets = WindowInsets.statusBars,
+                    windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
                     navigationIcon = {
                         IconButton(onClick = onBackClicked) {
                             Icon(AutoMirroredIcons.ArrowBack, contentDescription = null)
@@ -94,16 +94,15 @@ private fun Content(
         ) { paddingValues ->
             Column(
                 modifier = Modifier
+                    .verticalScroll(rememberScrollState())
+                    .windowInsetsPadding(
+                        WindowInsets.safeDrawing
+                            .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                    )
                     .padding(paddingValues)
-                    .verticalScroll(rememberScrollState()),
+                    .padding(16.dp),
             ) {
-                MarkdownText(
-                    modifier = Modifier.padding(16.dp),
-                    markdownText = markdownText,
-                )
-                Spacer(
-                    modifier = Modifier.padding(WindowInsets.navigationBars.asPaddingValues()),
-                )
+                MarkdownText(markdownText = markdownText)
             }
         }
     }

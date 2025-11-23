@@ -13,7 +13,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import se.gustavkarlsson.skylight.android.feature.main.R
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.ContentState
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.Event
@@ -74,9 +73,7 @@ internal fun Ready(
 
             is ContentState.RequiresLocationPermission.UseDialog -> {
                 LargeDialog(
-                    modifier = Modifier
-                        .dialogModifiers()
-                        .padding(paddingValues),
+                    modifier = Modifier.padding(paddingValues),
                     image = { LocationIcon() },
                     title = stringResource(R.string.location_permission_title),
                     description = stringResource(R.string.location_permission_message),
@@ -89,9 +86,7 @@ internal fun Ready(
 
             is ContentState.RequiresLocationPermission.UseAppSettings -> {
                 LargeDialog(
-                    modifier = Modifier
-                        .dialogModifiers()
-                        .padding(paddingValues),
+                    modifier = Modifier.padding(paddingValues),
                     image = { LocationIcon() },
                     title = stringResource(R.string.location_permission_denied_forever_title),
                     description = stringResource(R.string.location_permission_denied_forever_message),
@@ -105,9 +100,7 @@ internal fun Ready(
             is ContentState.RequiresLocationService -> {
                 val activity = requireNotNull(LocalActivity.current)
                 LargeDialog(
-                    modifier = Modifier
-                        .dialogModifiers()
-                        .padding(paddingValues),
+                    modifier = Modifier.padding(paddingValues),
                     image = { LocationIcon() },
                     title = stringResource(R.string.location_service_disabled_title),
                     description = stringResource(R.string.location_service_disabled_message),
@@ -119,12 +112,6 @@ internal fun Ready(
             }
         }
     }
-}
-
-private fun Modifier.dialogModifiers(): Modifier {
-    return this
-        .fillMaxSize()
-        .padding(vertical = 16.dp, horizontal = 32.dp)
 }
 
 @Composable
