@@ -2,6 +2,7 @@ package se.gustavkarlsson.skylight.android.feature.placesearch
 
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -26,6 +27,10 @@ import se.gustavkarlsson.skylight.android.lib.geocoder.PlaceSuggestion
 import se.gustavkarlsson.skylight.android.lib.location.Location
 import se.gustavkarlsson.skylight.android.lib.location.LocationProvider
 import se.gustavkarlsson.skylight.android.lib.navigation.Navigator
+import se.gustavkarlsson.skylight.android.lib.permissions.Access
+import se.gustavkarlsson.skylight.android.lib.permissions.Permission
+import se.gustavkarlsson.skylight.android.lib.permissions.PermissionChecker
+import se.gustavkarlsson.skylight.android.lib.permissions.PermissionRequester
 import se.gustavkarlsson.skylight.android.lib.places.PlacesRepository
 import se.gustavkarlsson.skylight.android.lib.places.SelectedPlaceRepository
 import se.gustavkarlsson.skylight.android.lib.reversegeocoder.ReverseGeocoder
@@ -40,12 +45,15 @@ internal class PlaceSearchViewModel(
     private val reverseGeocoder: ReverseGeocoder,
     private val placesRepository: PlacesRepository,
     private val selectedPlaceRepository: SelectedPlaceRepository,
+    private val permissionsChecker: PermissionChecker,
+    private val permissionsRequester: PermissionRequester,
     private val navigator: Navigator,
 ) : CoroutineScopedService() {
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val store = Store(
         State(
+            locationPermissionGranted = permissionsChecker.permissions.value[Permission.Location] == Access.Granted,
             myLocation = null,
             allowMyLocationAutoMove = true,
             selectedLocation = null,
@@ -57,6 +65,16 @@ internal class PlaceSearchViewModel(
             savingState = null,
         ),
         startActions = listOf(
+            // Check for location permission
+            Action { stateFlow ->
+                permissionsChecker.permissions
+                    .map { it[Permission.Location] == Access.Granted }
+                    .collectLatest { granted ->
+                        stateFlow.update {
+                            copy(locationPermissionGranted = granted)
+                        }
+                    }
+            },
             // Update location
             Action { stateFlow ->
                 locationProvider.stream().map { loadableLocationResult ->
@@ -125,9 +143,13 @@ internal class PlaceSearchViewModel(
     private val cameraMovesChannel = Channel<Location>(Channel.CONFLATED)
     val cameraMoves: Flow<Location> = cameraMovesChannel.receiveAsFlow()
 
+    suspend fun requestLocationPermission(activity: FragmentActivity) {
+        permissionsRequester.request(activity, Permission.Location)
+    }
+
     val state: StateFlow<ViewState> = store.state.mapState { state ->
         ViewState(
-            myLocation = state.myLocation,
+            enableMyLocation = state.locationPermissionGranted,
             selectedLocation = state.selectedLocation,
             showSearch = state.showSearch,
             searchResults = state.searchResults.map { result ->
@@ -267,6 +289,7 @@ internal class PlaceSearchViewModel(
 }
 
 private data class State(
+    val locationPermissionGranted: Boolean,
     val myLocation: Location?, // The actual location of the user
     val allowMyLocationAutoMove: Boolean, // Should the map camera move to the user's location when it's first loaded?
     val selectedLocation: Location?, // The location the user has selected
@@ -281,7 +304,7 @@ private data class State(
 private data class SavingState(val location: Location, val textFieldValue: TextFieldValue)
 
 internal data class ViewState(
-    val myLocation: Location?,
+    val enableMyLocation: Boolean,
     val selectedLocation: Location?,
     val searchTextFieldValue: TextFieldValue,
     val showSearch: Boolean,

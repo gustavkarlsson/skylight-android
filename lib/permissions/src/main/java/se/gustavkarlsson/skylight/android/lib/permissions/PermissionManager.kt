@@ -45,7 +45,7 @@ internal class PermissionManager(
         }
     }
 
-    override suspend fun request(activity: FragmentActivity, permission: Permission) {
+    override suspend fun request(activity: FragmentActivity, permission: Permission): Access {
         logInfo { "Requesting permission for $permission" }
         val newAccess = doRequest(activity, permission.requestKeys)
         logInfo { "New permission for $permission set to $newAccess" }
@@ -53,6 +53,7 @@ internal class PermissionManager(
         val new = latest.update(permission, newAccess)
         state.value = new
         logInfo { "Permissions changed from $latest to $new" }
+        return new[permission]
     }
 
     private suspend fun doRequest(activity: FragmentActivity, keys: NonEmptyList<String>): Access {

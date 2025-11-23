@@ -89,6 +89,9 @@ object PlaceSearchScreen : Screen {
         val viewModel = getOrRegisterService(VIEW_MODEL_ID, tag) {
             PlaceSearchViewModelComponent.build().viewModel
         }
+        LaunchedEffect(null) {
+            viewModel.requestLocationPermission(activity)
+        }
         val state by viewModel.state.collectAsLifecycleAwareState()
         Content(state, viewModel.cameraMoves)
     }
@@ -218,7 +221,10 @@ private fun Map(
     GoogleMap(
         modifier = modifier,
         cameraPositionState = cameraPositionState,
-        properties = MapProperties(isMyLocationEnabled = true, maxZoomPreference = 17f),
+        properties = MapProperties(
+            isMyLocationEnabled = state.enableMyLocation,
+            maxZoomPreference = 17f,
+        ),
         uiSettings = MapUiSettings(
             rotationGesturesEnabled = false,
             tiltGesturesEnabled = false,

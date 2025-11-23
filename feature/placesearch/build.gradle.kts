@@ -36,6 +36,7 @@ dependencies {
     implementation(project(":lib:location"))
     implementation(project(":lib:geocoder"))
     implementation(project(":lib:reversegeocoder"))
+    implementation(project(":lib:permissions"))
 
     implementation(libs.conveyor.core)
     implementation(libs.google.maps.compose)
