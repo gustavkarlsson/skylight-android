@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeContent
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -112,7 +111,7 @@ private fun Content(state: ViewState, cameraMoves: Flow<Location>) {
                     modifier = Modifier.fillMaxSize(),
                     state = state,
                     cameraMoves = cameraMoves,
-                    contentPadding = WindowInsets.safeContent
+                    contentPadding = WindowInsets.safeDrawing
                         .only(WindowInsetsSides.Start + WindowInsetsSides.End + WindowInsetsSides.Bottom)
                         .exclude(WindowInsets.ime)
                         .asPaddingValues(),
