@@ -5,11 +5,16 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -75,9 +80,12 @@ private fun Content(
 ) {
     ScreenBackground {
         Scaffold(
+            contentWindowInsets = WindowInsets.safeDrawing.only(
+                WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
+            ),
             topBar = {
                 TopAppBar(
-                    windowInsets = WindowInsets.statusBars,
+                    windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
                     navigationIcon = {
                         IconButton(onClick = onBackClicked) {
                             Icon(AutoMirroredIcons.ArrowBack, contentDescription = null)
@@ -92,24 +100,35 @@ private fun Content(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
                     .padding(paddingValues)
                     .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Spacer(modifier = Modifier.height(64.dp))
+                Spacer(modifier = Modifier.weight(32f))
+
                 Image(
-                    modifier = Modifier.fillMaxWidth(0.6f),
+                    modifier = Modifier
+                        .widthIn(max = 500.dp)
+                        .fillMaxWidth(0.6f),
                     painter = painterResource(UiR.drawable.app_logo),
                     contentScale = ContentScale.FillWidth,
                     contentDescription = null,
                 )
-                Spacer(modifier = Modifier.height(32.dp))
+
+                Spacer(modifier = Modifier.weight(16f))
+                Spacer(modifier = Modifier.height(16.dp))
+
                 Text(
                     text = stringResource(CoreR.string.app_name),
                     style = Typography.displayLarge,
                 )
-                Spacer(modifier = Modifier.height(32.dp))
+
+                Spacer(modifier = Modifier.height(16.dp))
+
                 Text(text = text, textAlign = TextAlign.Center)
+
+                Spacer(modifier = Modifier.weight(32f))
             }
         }
     }

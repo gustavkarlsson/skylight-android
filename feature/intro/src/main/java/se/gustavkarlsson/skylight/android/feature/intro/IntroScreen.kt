@@ -3,7 +3,7 @@ package se.gustavkarlsson.skylight.android.feature.intro
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.requiredWidthIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -68,8 +68,8 @@ private fun Content(
             image = {
                 Image(
                     modifier = Modifier
-                        .fillMaxWidth(0.6f)
-                        .requiredWidthIn(max = 200.dp),
+                        .widthIn(max = 500.dp)
+                        .fillMaxWidth(0.6f),
                     painter = painterResource(UiR.drawable.app_logo),
                     contentScale = ContentScale.FillWidth,
                     contentDescription = null,

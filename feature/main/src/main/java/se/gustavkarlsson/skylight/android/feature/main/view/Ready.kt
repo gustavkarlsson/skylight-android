@@ -3,16 +3,20 @@ package se.gustavkarlsson.skylight.android.feature.main.view
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import se.gustavkarlsson.skylight.android.feature.main.R
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.ContentState
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.Event
@@ -33,6 +37,7 @@ internal fun Ready(
     onClickOpenSettings: () -> Unit,
 ) {
     Scaffold(
+        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
         topBar = {
             TopAppBar(
                 state = state.appBar,
@@ -54,7 +59,6 @@ internal fun Ready(
                 Success(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(WindowInsets.navigationBars.asPaddingValues())
                         .padding(paddingValues),
                     state = content,
                     onEvent = onEvent,
@@ -117,7 +121,9 @@ internal fun Ready(
 @Composable
 private fun LocationIcon() {
     Icon(
-        modifier = Modifier.fillMaxSize(0.3f),
+        modifier = Modifier
+            .widthIn(max = 500.dp)
+            .fillMaxWidth(0.3f),
         imageVector = Icons.LocationOn,
         contentDescription = null,
         tint = Colors.onBackground,

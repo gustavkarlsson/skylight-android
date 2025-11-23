@@ -1,11 +1,13 @@
 package se.gustavkarlsson.skylight.android.feature.main.view
 
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.ioki.textref.TextRef
 import se.gustavkarlsson.skylight.android.feature.main.R
 import se.gustavkarlsson.skylight.android.lib.ui.compose.Colors
@@ -22,7 +24,9 @@ internal fun RequiresBackgroundLocationPermissionUseDialog(
     LargeDialog(
         image = {
             Icon(
-                modifier = Modifier.fillMaxSize(0.3f),
+                modifier = Modifier
+                    .widthIn(max = 500.dp)
+                    .fillMaxWidth(0.3f),
                 imageVector = Icons.MyLocation,
                 contentDescription = null,
                 tint = Colors.onBackground,
@@ -46,7 +50,9 @@ internal fun RequiresBackgroundLocationPermissionUseAppSettings(
     LargeDialog(
         image = {
             Icon(
-                modifier = Modifier.fillMaxSize(0.3f),
+                modifier = Modifier
+                    .widthIn(max = 500.dp)
+                    .fillMaxWidth(0.3f),
                 imageVector = Icons.MyLocation,
                 contentDescription = null,
                 tint = Colors.onBackground,
