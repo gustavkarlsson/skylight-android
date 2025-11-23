@@ -60,6 +60,7 @@ private fun PreviewContent() {
     Content(
         onPrivacyPolicyClicked = {},
         onContinueClicked = {},
+        allowBackButton = false,
     )
 }
 
@@ -67,6 +68,7 @@ private fun PreviewContent() {
 private fun Content(
     onPrivacyPolicyClicked: () -> Unit,
     onContinueClicked: () -> Unit,
+    allowBackButton: Boolean = true,
 ) {
     ScreenBackground {
         LargeDialog(
@@ -98,6 +100,7 @@ private fun Content(
                     Text(text = stringResource(CoreR.string.privacy_policy))
                 }
             },
+            allowBackButton = allowBackButton,
         )
     }
 }

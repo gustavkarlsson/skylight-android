@@ -62,7 +62,6 @@ private fun Content(
     onInstallClicked: () -> Unit,
     errors: Flow<Unit>,
 ) {
-    // FIXME add support for back button in LargeDialog
     ScreenBackground {
         val errorMessage = stringResource(R.string.google_play_services_install_failed)
         LargeDialog(

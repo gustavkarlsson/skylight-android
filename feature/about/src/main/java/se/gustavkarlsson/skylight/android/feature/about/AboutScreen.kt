@@ -15,7 +15,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.parcelize.Parcelize
 import se.gustavkarlsson.skylight.android.lib.navigation.Screen
-import se.gustavkarlsson.skylight.android.lib.navigation.navigator
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceId
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceTag
 import se.gustavkarlsson.skylight.android.lib.ui.compose.LargeDialog
@@ -37,10 +36,7 @@ object AboutScreen : Screen {
             AboutViewModelComponent.build().viewModel
         }
         val text = textRef(viewModel.detailsText)
-        Content(
-            text = text,
-            onBackClicked = { navigator.closeScreen() },
-        )
+        Content(text = text)
     }
 }
 
@@ -49,16 +45,12 @@ object AboutScreen : Screen {
 private fun PreviewContent() {
     Content(
         text = "Line1\nLine2",
-        onBackClicked = {},
     )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Content(
-    text: String,
-    onBackClicked: () -> Unit, // FIXME add support for back button in LargeDialog
-) {
+private fun Content(text: String) {
     ScreenBackground {
         LargeDialog(
             image = {
