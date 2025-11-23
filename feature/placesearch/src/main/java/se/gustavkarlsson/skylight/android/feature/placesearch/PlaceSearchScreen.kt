@@ -14,7 +14,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
@@ -30,12 +29,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material3.BasicAlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -72,6 +70,7 @@ import se.gustavkarlsson.skylight.android.lib.location.Location
 import se.gustavkarlsson.skylight.android.lib.navigation.Screen
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceId
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceTag
+import se.gustavkarlsson.skylight.android.lib.ui.compose.Colors
 import se.gustavkarlsson.skylight.android.lib.ui.compose.Icons
 import se.gustavkarlsson.skylight.android.lib.ui.compose.IconsMirrored
 import se.gustavkarlsson.skylight.android.lib.ui.compose.ScreenBackground
@@ -306,45 +305,45 @@ private fun SearchResults(
 
 @Composable
 private fun SaveDialog(dialog: SaveDialog) {
-    @OptIn(ExperimentalMaterial3Api::class)
-    BasicAlertDialog(onDismissRequest = dialog.onDismiss) {
-        Surface(shape = RoundedCornerShape(16.dp)) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+    AlertDialog(
+        onDismissRequest = dialog.onDismiss,
+        confirmButton = {
+            val containerColor = Colors.primaryContainer
+            Button(
+                onClick = { dialog.onClickSave?.invoke() },
+                enabled = dialog.onClickSave != null,
             ) {
-                Text("Save place") // FIXME string resource
-                OutlinedTextField(
-                    value = dialog.textFieldValue,
-                    onValueChange = dialog.onTextFieldValue,
-                    label = {
-                        Text("Name") // FIXME string resource
-                    },
-                    placeholder = {
-                        Text("Umeå") // FIXME string resource
-                    },
-                    keyboardOptions = KeyboardOptions(
-                        capitalization = KeyboardCapitalization.Sentences,
-                        autoCorrectEnabled = true,
-                        keyboardType = KeyboardType.Text,
-                        imeAction = ImeAction.Go,
-                    ),
-                    singleLine = true,
-                )
-                Row(modifier = Modifier.align(Alignment.End)) {
-                    TextButton(onClick = dialog.onDismiss) {
-                        Text("Dismiss") // FIXME string resource
-                    }
-                    TextButton(
-                        onClick = { dialog.onClickSave?.invoke() },
-                        enabled = dialog.onClickSave != null,
-                    ) {
-                        Text("Save") // FIXME string resource
-                    }
-                }
+                Text("Save") // FIXME string resource
             }
-        }
-    }
+        },
+        dismissButton = {
+            TextButton(onClick = dialog.onDismiss) {
+                Text("Cancel") // FIXME string resource
+            }
+        },
+        title = {
+            Text("Save place") // FIXME string resource
+        },
+        text = {
+            OutlinedTextField(
+                value = dialog.textFieldValue,
+                onValueChange = dialog.onTextFieldValue,
+                label = {
+                    Text("Name") // FIXME string resource
+                },
+                placeholder = {
+                    Text("Umeå") // FIXME string resource
+                },
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences,
+                    autoCorrectEnabled = true,
+                    keyboardType = KeyboardType.Text,
+                    imeAction = ImeAction.Go,
+                ),
+                singleLine = true,
+            )
+        },
+    )
 }
 
 private fun LatLng.toLocation(): Location = Location(latitude, longitude)
