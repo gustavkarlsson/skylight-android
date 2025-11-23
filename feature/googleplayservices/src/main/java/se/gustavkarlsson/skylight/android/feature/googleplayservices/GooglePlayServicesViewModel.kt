@@ -4,21 +4,17 @@ import android.app.Activity
 import com.google.android.gms.common.GoogleApiAvailability
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.CoroutineName
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
-import kotlinx.coroutines.withContext
 import me.tatarka.inject.annotations.Inject
-import se.gustavkarlsson.conveyor.Action
-import se.gustavkarlsson.conveyor.AtomicStateFlow
-import se.gustavkarlsson.conveyor.Store
-import se.gustavkarlsson.conveyor.issue
 import se.gustavkarlsson.skylight.android.core.Main
 import se.gustavkarlsson.skylight.android.core.ViewModelScope
 import se.gustavkarlsson.skylight.android.core.logging.logError
-import se.gustavkarlsson.skylight.android.core.utils.mapState
 import se.gustavkarlsson.skylight.android.lib.ui.CoroutineScopedService
 
 @Inject
@@ -27,54 +23,27 @@ internal class GooglePlayServicesViewModel(
     @Main private val dispatcher: CoroutineDispatcher,
 ) : CoroutineScopedService() {
 
-    private val store = Store(Install.Idle).apply {
-        start(scope)
-    }
+    private val errorsChannel = Channel<Unit>(Channel.CONFLATED)
+    val errors: Flow<Unit> = errorsChannel.receiveAsFlow()
 
-    val error: StateFlow<Boolean> = store.state.mapState { state -> state == Install.Error }
+    private val successChannel = Channel<Unit>(Channel.CONFLATED)
+    val success: Flow<Unit> = successChannel.receiveAsFlow()
 
-    val success: Flow<Unit> = store.state.mapNotNull { state ->
-        if (state == Install.Success) {
-            Unit
-        } else {
-            null
-        }
-    }
-
+    private var installJob: Job? = null
     fun installGooglePlayServices(activity: Activity) {
-        val action = MakeGooglePlayServicesAvailableAction(activity, dispatcher)
-        store.issue(action)
-    }
-
-    fun clearError() {
-        store.issue { state ->
-            state.update { Install.Idle }
-        }
-    }
-}
-
-private enum class Install {
-    Idle, Success, Error
-}
-
-private class MakeGooglePlayServicesAvailableAction(
-    private val activity: Activity,
-    private val mainDispatcher: CoroutineDispatcher,
-) : Action<Install> {
-    override suspend fun execute(stateFlow: AtomicStateFlow<Install>) {
-        val newState = withContext(mainDispatcher + CoroutineName("makeGooglePlayServicesAvailable")) {
+        installJob?.cancel("User clicked install button")
+        installJob = scope.launch(dispatcher) {
             try {
                 GoogleApiAvailability.getInstance()
                     .makeGooglePlayServicesAvailable(activity)
                     .await()
-                Install.Success
+                successChannel.send(Unit)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 logError(e) { "Failed to install Google Play Services" }
-                Install.Error
+                errorsChannel.send(Unit)
             }
         }
-        stateFlow.update { newState }
     }
 }

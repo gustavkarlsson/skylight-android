@@ -2,23 +2,13 @@ package se.gustavkarlsson.skylight.android.feature.googleplayservices
 
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
@@ -26,6 +16,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.parcelize.IgnoredOnParcel
 import kotlinx.parcelize.Parcelize
 import se.gustavkarlsson.skylight.android.lib.navigation.Backstack
@@ -34,13 +27,10 @@ import se.gustavkarlsson.skylight.android.lib.navigation.navigator
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceId
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceTag
 import se.gustavkarlsson.skylight.android.lib.ui.compose.Colors
-import se.gustavkarlsson.skylight.android.lib.ui.compose.ErrorSnackbar
+import se.gustavkarlsson.skylight.android.lib.ui.compose.LargeDialog
 import se.gustavkarlsson.skylight.android.lib.ui.compose.ScreenBackground
-import se.gustavkarlsson.skylight.android.lib.ui.compose.Typography
-import se.gustavkarlsson.skylight.android.lib.ui.compose.collectAsLifecycleAwareState
+import se.gustavkarlsson.skylight.android.lib.ui.compose.SnackbarData
 import se.gustavkarlsson.skylight.android.lib.ui.getOrRegisterService
-import se.gustavkarlsson.skylight.android.lib.ui.getService
-import se.gustavkarlsson.skylight.android.core.R as CoreR
 
 private val VIEW_MODEL_ID = ServiceId("googlePlayServicesViewModel")
 
@@ -50,23 +40,61 @@ internal data class GooglePlayServicesScreen(private val target: Backstack) : Sc
     @IgnoredOnParcel
     override val type: Screen.Type = Screen.Type.GooglePlayServices
 
-    private val optionalViewModel get() = getService<GooglePlayServicesViewModel>(VIEW_MODEL_ID)
-
     @Composable
     override fun Content(activity: AppCompatActivity, tag: ServiceTag) {
         val viewModel = getOrRegisterService(VIEW_MODEL_ID, tag) {
             GooglePlayServicesViewModelComponent.build().viewModel
         }
-        val errorSnackbarVisible = viewModel.error.collectAsLifecycleAwareState()
         LaunchedEffect(key1 = null) {
-            optionalViewModel?.success?.collect {
+            viewModel.success.collect {
                 navigator.setBackstack(target)
             }
         }
         Content(
-            errorSnackbarVisible = errorSnackbarVisible.value,
             onInstallClicked = { viewModel.installGooglePlayServices(activity) },
-            onErrorSnackbarDismissed = viewModel::clearError,
+            errors = viewModel.errors,
+        )
+    }
+}
+
+@Composable
+private fun Content(
+    onInstallClicked: () -> Unit,
+    errors: Flow<Unit>,
+) {
+    // FIXME add support for back button in LargeDialog
+    ScreenBackground {
+        val errorMessage = stringResource(R.string.google_play_services_install_failed)
+        LargeDialog(
+            image = {
+                Image(
+                    modifier = Modifier
+                        .widthIn(max = 500.dp)
+                        .fillMaxWidth(0.4f),
+                    painter = painterResource(R.drawable.ic_google_play_store),
+                    contentScale = ContentScale.FillWidth,
+                    contentDescription = null,
+                    colorFilter = ColorFilter.tint(Colors.onBackground),
+                )
+            },
+            title = {
+                Text(stringResource(R.string.google_play_services_title))
+            },
+            body = {
+                Text(stringResource(R.string.google_play_services_desc))
+            },
+            actions = {
+                ExtendedFloatingActionButton(onClick = onInstallClicked) {
+                    Text(stringResource(id = R.string.google_play_services_install))
+                }
+            },
+            errorSnackbarMessages = errors.map {
+                SnackbarData(
+                    message = errorMessage,
+                    withDismissAction = true,
+                    duration = SnackbarDuration.Long,
+                )
+            },
         )
     }
 }
@@ -75,74 +103,7 @@ internal data class GooglePlayServicesScreen(private val target: Backstack) : Sc
 @Preview
 private fun PreviewContent() {
     Content(
-        errorSnackbarVisible = true,
         onInstallClicked = {},
-        onErrorSnackbarDismissed = {},
+        errors = emptyFlow(),
     )
-}
-
-@Composable
-private fun Content(
-    errorSnackbarVisible: Boolean,
-    onInstallClicked: () -> Unit,
-    onErrorSnackbarDismissed: () -> Unit,
-) {
-    ScreenBackground {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(WindowInsets.systemBars.asPaddingValues())
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Spacer(modifier = Modifier.height(64.dp))
-            Image(
-                modifier = Modifier.fillMaxSize(0.4f),
-                painter = painterResource(R.drawable.ic_google_play_store),
-                contentScale = ContentScale.FillWidth,
-                contentDescription = null,
-                colorFilter = ColorFilter.tint(Colors.onBackground),
-            )
-            Spacer(modifier = Modifier.height(32.dp))
-            Text(
-                text = stringResource(R.string.google_play_services_title),
-                style = Typography.displayMedium,
-            )
-            Spacer(modifier = Modifier.height(32.dp))
-            Text(
-                text = stringResource(R.string.google_play_services_desc),
-                style = Typography.bodyLarge,
-            )
-            Spacer(modifier = Modifier.weight(1f))
-            ExtendedFloatingActionButton(
-                onClick = onInstallClicked,
-            ) {
-                Text(stringResource(id = R.string.google_play_services_install))
-            }
-            ErrorSnackbar(errorSnackbarVisible, onErrorSnackbarDismissed)
-        }
-    }
-}
-
-@Composable
-private fun ErrorSnackbar(
-    errorSnackbarVisible: Boolean,
-    onDismissed: () -> Unit,
-) {
-    val snackbarHostState = remember { SnackbarHostState() }
-    val messageText = stringResource(R.string.google_play_services_install_failed)
-    val dismissText = stringResource(CoreR.string.dismiss)
-    LaunchedEffect(key1 = errorSnackbarVisible) {
-        if (errorSnackbarVisible && snackbarHostState.currentSnackbarData == null) {
-            snackbarHostState.showSnackbar(
-                message = messageText,
-                actionLabel = dismissText,
-                duration = SnackbarDuration.Long,
-            )
-            onDismissed()
-        }
-    }
-    SnackbarHost(hostState = snackbarHostState) { snackbarData ->
-        ErrorSnackbar(snackbarData)
-    }
 }

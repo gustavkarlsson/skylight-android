@@ -17,14 +17,22 @@ internal class GooglePlayServicesNavigationOverride(
         oldBackstack: Backstack,
         targetBackstack: Backstack,
     ): Backstack? {
-        return when {
-            targetBackstack.screens.any { it.type in REQUIRING_SCREEN_NAMES } &&
-                targetBackstack.screens.none { it.type == Screen.Type.GooglePlayServices } &&
-                !googlePlayServicesChecker.isAvailable ->
-                Backstack.ofScreen(
-                    GooglePlayServicesScreen(targetBackstack),
-                ) // FIXME replace the screen requiring Google Play Services
-            else -> null
+        val someScreenNeedsGps = targetBackstack.screens.any { it.type in REQUIRING_SCREEN_NAMES }
+        val gpsIsNotAvailable = !googlePlayServicesChecker.isAvailable
+        val gpsScreenIsNotOnStack = targetBackstack.screens.none { it.type == Screen.Type.GooglePlayServices }
+
+        return if (someScreenNeedsGps && gpsIsNotAvailable && gpsScreenIsNotOnStack) {
+            // Replace screens thar require GPS with GooglePlayServicesScreen
+            val fixedScreens = targetBackstack.screens.map { screen ->
+                if (screen.type in REQUIRING_SCREEN_NAMES) {
+                    GooglePlayServicesScreen(targetBackstack)
+                } else {
+                    screen
+                }
+            }
+            Backstack.ofScreens(fixedScreens)
+        } else {
+            null
         }
     }
 }
