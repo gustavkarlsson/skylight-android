@@ -18,7 +18,6 @@ import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.ContentState
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.Event
-import se.gustavkarlsson.skylight.android.feature.main.viewmodel.FactorItem
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.MainViewModel
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.MainViewModelComponent
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.TimeSliderData
@@ -29,7 +28,6 @@ import se.gustavkarlsson.skylight.android.lib.permissions.PermissionsComponent
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceId
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceTag
 import se.gustavkarlsson.skylight.android.lib.ui.compose.ScreenBackground
-import se.gustavkarlsson.skylight.android.lib.ui.compose.ToggleButtonState
 import se.gustavkarlsson.skylight.android.lib.ui.compose.collectAsLifecycleAwareState
 import se.gustavkarlsson.skylight.android.lib.ui.getOrRegisterService
 import se.gustavkarlsson.skylight.android.lib.ui.getService
@@ -103,20 +101,10 @@ private fun PreviewContent() {
     Content(
         state = ViewState.Ready(
             content = ContentState.PlaceVisible.Success(
-                chanceLevelText = TextRef.string("What chance?"),
-                notificationsButtonState = ToggleButtonState.Enabled(checked = false),
-                factorItems = listOf(
-                    FactorItem(
-                        title = TextRef.string("Factor 1"),
-                        valueText = TextRef.string("High"),
-                        descriptionText = TextRef.string("Description..."),
-                        valueTextColor = { primary },
-                        progress = 0.7,
-                        errorText = null,
-                    ),
-                ),
-                onNotificationClickedEvent = Event.Noop,
-                timeText = TextRef.string("Some time"),
+                placeName = TextRef.string("UMEÅ"),
+                auroraChanceProgressStack = listOf(0.3f, 0.6f, 1f, 0.5f),
+                auroraChancePercentage = TextRef.string("92%"),
+                auroraChanceText = TextRef.string("EXCELLENT CHANCE"),
                 timeSliderData = run {
                     val start = Instant.fromEpochSeconds(0)
                     val end = start.plus(3.days)

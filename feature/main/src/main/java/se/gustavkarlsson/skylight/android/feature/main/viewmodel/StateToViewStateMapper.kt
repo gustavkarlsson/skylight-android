@@ -1,6 +1,9 @@
 package se.gustavkarlsson.skylight.android.feature.main.viewmodel
 
 import androidx.annotation.StringRes
+import arrow.core.Option
+import arrow.core.getOrElse
+import arrow.core.toOption
 import com.ioki.textref.TextRef
 import me.tatarka.inject.annotations.Inject
 import se.gustavkarlsson.skylight.android.core.entities.ChanceLevel
@@ -8,7 +11,6 @@ import se.gustavkarlsson.skylight.android.core.services.ChanceEvaluator
 import se.gustavkarlsson.skylight.android.core.services.Formatter
 import se.gustavkarlsson.skylight.android.feature.main.R
 import se.gustavkarlsson.skylight.android.feature.main.state.State
-import se.gustavkarlsson.skylight.android.feature.main.util.DateUtilsRelativeTimeFormatter
 import se.gustavkarlsson.skylight.android.lib.aurora.AuroraData
 import se.gustavkarlsson.skylight.android.lib.aurora.AuroraForecastData
 import se.gustavkarlsson.skylight.android.lib.aurora.AuroraForecastReport
@@ -25,8 +27,8 @@ import se.gustavkarlsson.skylight.android.lib.places.PlaceId
 import se.gustavkarlsson.skylight.android.lib.ui.compose.ToggleButtonState
 import se.gustavkarlsson.skylight.android.lib.weather.Weather
 import kotlin.math.roundToInt
-import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
+import se.gustavkarlsson.skylight.android.core.R as CoreR
 
 @Inject
 internal class StateToViewStateMapper(
@@ -134,20 +136,56 @@ internal class StateToViewStateMapper(
         state: State.Ready,
         forecast: AuroraForecastData,
     ): ContentState.PlaceVisible.Success {
-        val timeSliderData = createTimeSliderData(state.currentTime, state.selectedTime, forecast)
-        val dataAtTime = forecast.atTime(timeSliderData.value)
         return ContentState.PlaceVisible.Success(
-            chanceLevelText = createChangeLevelText(dataAtTime),
-            notificationsButtonState = createNotificationButtonState(state),
-            factorItems = createFactorItems(dataAtTime),
-            onNotificationClickedEvent = createOnNotificationClickedEvent(state),
-            timeText = DateUtilsRelativeTimeFormatter.format(
-                state.selectedTime ?: state.currentTime,
-                state.currentTime,
-                1.minutes,
-            ), // FIXME inject and improve implementation
-            timeSliderData = timeSliderData,
+            placeName = createPlaceName(state.selectedPlace),
+            auroraChanceProgressStack = createAuroraChanceProgressStacks(state),
+            auroraChancePercentage = createChancePercentage(state),
+            auroraChanceText = createAuroraChanceText(state),
+            timeSliderData = createTimeSliderData(state.currentTime, state.selectedTime, forecast),
         )
+    }
+
+    private fun createAuroraChanceProgressStacks(state: State.Ready): List<Float> {
+        return getSelectedAuroraData(state).map { auroraData ->
+            buildList {
+                add(geomagLocationChanceEvaluator.evaluate(auroraData.geomagLocation))
+                add(weatherChanceEvaluator.evaluate(auroraData.weather))
+                add(darknessChanceEvaluator.evaluate(auroraData.darkness))
+                add(kpIndexChanceEvaluator.evaluate(auroraData.kpIndex))
+            }.map { it.value.toFloat() }
+        }.getOrElse { emptyList() }
+    }
+
+    private fun createPlaceName(selectedPlace: Place): TextRef {
+        return when (selectedPlace) {
+            Place.Current -> TextRef.stringRes(CoreR.string.your_location)
+            is Place.Saved -> TextRef.string(selectedPlace.name)
+        }
+    }
+
+    private fun createChancePercentage(state: State.Ready): TextRef {
+        return getSelectedAuroraData(state)
+            .map { data -> auroraChanceEvaluator.evaluate(data) }
+            .map { chance -> (chance.value * 100).roundToInt() }
+            .map { percentage -> TextRef.string("$percentage%") }
+            .getOrElse { TextRef.string("--") }
+    }
+
+    private fun createAuroraChanceText(state: State.Ready): TextRef {
+        return getSelectedAuroraData(state)
+            .map { data -> createChanceLevelText(data) }
+            .getOrElse { TextRef.stringRes(CoreR.string.aurora_chance_unknown) }
+    }
+
+    private fun getSelectedAuroraData(state: State.Ready): Option<AuroraData> {
+        return if (state.selectedTime == null) {
+            state.selectedPlaceAuroraReport
+                .flatMap { report -> report.toDataOrNull().toOption() }
+        } else {
+            state.selectedPlaceAuroraForecastReport
+                .flatMap { report -> report.toDataOrNull().toOption() }
+                .map { forecast -> forecast.atTime(state.selectedTime) }
+        }
     }
 
     private fun createTimeSliderData(
@@ -205,7 +243,7 @@ internal class StateToViewStateMapper(
         return AuroraData(location, kpIndex, geomagLocation, darkness, weather)
     }
 
-    private fun createChangeLevelText(data: AuroraData): TextRef {
+    private fun createChanceLevelText(data: AuroraData): TextRef {
         val chance = auroraChanceEvaluator.evaluate(data)
         val level = ChanceLevel.fromChance(chance)
         return chanceLevelFormatter.format(level)

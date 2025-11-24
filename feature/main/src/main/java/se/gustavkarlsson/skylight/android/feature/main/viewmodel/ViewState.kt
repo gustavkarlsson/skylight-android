@@ -5,7 +5,6 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import com.ioki.textref.TextRef
 import se.gustavkarlsson.skylight.android.lib.places.Place
-import se.gustavkarlsson.skylight.android.lib.ui.compose.ToggleButtonState
 import kotlin.time.Instant
 
 internal sealed interface ViewState {
@@ -40,11 +39,10 @@ internal sealed interface ContentState {
         }
 
         data class Success(
-            val chanceLevelText: TextRef,
-            val notificationsButtonState: ToggleButtonState,
-            val factorItems: List<FactorItem>,
-            val onNotificationClickedEvent: Event,
-            val timeText: TextRef,
+            val placeName: TextRef,
+            val auroraChanceProgressStack: List<Float>,
+            val auroraChancePercentage: TextRef,
+            val auroraChanceText: TextRef,
             val timeSliderData: TimeSliderData,
         ) : ContentState {
             override val dialog: Nothing? = null

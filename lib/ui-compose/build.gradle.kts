@@ -26,5 +26,4 @@ dependencies {
     api(libs.compose.material.icons.core)
     api(libs.compose.material.icons.extended)
     api(libs.compose.animation)
-    api(libs.constraintlayout.compose)
 }
