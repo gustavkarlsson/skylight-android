@@ -42,9 +42,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
@@ -54,6 +57,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.LatLng
+import com.google.maps.android.compose.ComposeMapColorScheme
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.MapUiSettings
@@ -217,8 +221,10 @@ private fun Map(
     val selectedPlaceMarkerState = state.selectedLocation?.let {
         rememberUpdatedMarkerState(position = it.toLatLng())
     }
+    var mapLoaded by remember { mutableStateOf(false) }
     GoogleMap(
-        modifier = modifier,
+        modifier = modifier.alpha(if (mapLoaded) 1f else 0f),
+        onMapLoaded = { mapLoaded = true },
         cameraPositionState = cameraPositionState,
         properties = MapProperties(
             isMyLocationEnabled = state.enableMyLocation,
@@ -245,6 +251,7 @@ private fun Map(
             state.onClickMapLocation(poi.latLng.toLocation())
         },
         contentPadding = contentPadding,
+        mapColorScheme = ComposeMapColorScheme.DARK,
     ) {
         selectedPlaceMarkerState?.let { Marker(it) }
     }
