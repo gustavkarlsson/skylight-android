@@ -72,7 +72,7 @@ import se.gustavkarlsson.skylight.android.lib.location.Location
 import se.gustavkarlsson.skylight.android.lib.navigation.Screen
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceId
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceTag
-import se.gustavkarlsson.skylight.android.lib.ui.compose.AutoMirroredIcons
+import se.gustavkarlsson.skylight.android.lib.ui.compose.IconsMirrored
 import se.gustavkarlsson.skylight.android.lib.ui.compose.ScreenBackground
 import se.gustavkarlsson.skylight.android.lib.ui.compose.coerceAtLeast
 import se.gustavkarlsson.skylight.android.lib.ui.compose.collectAsLifecycleAwareState
@@ -177,7 +177,7 @@ private fun TopBar(
                         state.onBack()
                     },
                 ) {
-                    Icon(AutoMirroredIcons.ArrowBack, contentDescription = null)
+                    Icon(IconsMirrored.ArrowBack, contentDescription = null)
                 }
             },
             label = {

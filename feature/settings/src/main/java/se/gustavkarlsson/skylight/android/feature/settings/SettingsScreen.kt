@@ -43,8 +43,8 @@ import se.gustavkarlsson.skylight.android.lib.navigation.navigator
 import se.gustavkarlsson.skylight.android.lib.navigation.screens
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceId
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceTag
-import se.gustavkarlsson.skylight.android.lib.ui.compose.AutoMirroredIcons
 import se.gustavkarlsson.skylight.android.lib.ui.compose.Icons
+import se.gustavkarlsson.skylight.android.lib.ui.compose.IconsMirrored
 import se.gustavkarlsson.skylight.android.lib.ui.compose.ScreenBackground
 import se.gustavkarlsson.skylight.android.lib.ui.compose.collectAsLifecycleAwareState
 import se.gustavkarlsson.skylight.android.lib.ui.compose.textRef
@@ -110,7 +110,7 @@ private fun Content(
                     windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
                     navigationIcon = {
                         IconButton(onClick = onBackClicked) {
-                            Icon(AutoMirroredIcons.ArrowBack, contentDescription = null)
+                            Icon(IconsMirrored.ArrowBack, contentDescription = null)
                         }
                     },
                     title = {

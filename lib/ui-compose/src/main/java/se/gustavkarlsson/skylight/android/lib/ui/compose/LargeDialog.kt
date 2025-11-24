@@ -206,6 +206,6 @@ private fun AutomaticBackButton() {
 @Composable
 private fun BackButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
     IconButton(modifier = modifier, onClick = onClick) {
-        Icon(AutoMirroredIcons.ArrowBack, contentDescription = null)
+        Icon(IconsMirrored.ArrowBack, contentDescription = null)
     }
 }
