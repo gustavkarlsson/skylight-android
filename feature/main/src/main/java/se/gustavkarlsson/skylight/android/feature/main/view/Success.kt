@@ -30,8 +30,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ioki.textref.TextRef
-import se.gustavkarlsson.skylight.android.feature.main.view.progressindicator.ProgressChunk
-import se.gustavkarlsson.skylight.android.feature.main.view.progressindicator.StackedProgressIndicator
+import se.gustavkarlsson.skylight.android.feature.main.view.progressindicator.ProgressPart
+import se.gustavkarlsson.skylight.android.feature.main.view.progressindicator.StackedNeonProgressIndicator
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.ContentState
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.Event
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.TimeSliderData
@@ -40,10 +40,25 @@ import se.gustavkarlsson.skylight.android.lib.ui.compose.textRef
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 
-// FIXME improve colors
+// FIXME improve colors and save them in theme
 private val factorColors: List<Color>
     @Composable
-    get() = listOf(Color.Red, Color.Green, Color.Blue, Color.Yellow)
+    get() = listOf(
+        Color(0xFF0088FF), // Blue
+        Color(0xFFFF6AC2), // Pink
+        Color(0xFFFFA500), // Orange
+        Color(0xFF00FF00), // Green
+    ).map { it.whiten(0.40f) }
+
+private fun Color.whiten(factor: Float): Color {
+    require(factor in 0f..1f)
+    val f = 1.0f - factor
+    return copy(
+        red = red * f + factor,
+        green = green * f + factor,
+        blue = blue * f + factor,
+    )
+}
 
 @Composable
 internal fun Success(
@@ -75,14 +90,16 @@ internal fun Success(
             animated
         }
         Box(contentAlignment = Alignment.Center) {
-            StackedProgressIndicator(
+            StackedNeonProgressIndicator(
                 modifier = Modifier
                     .widthIn(max = 400.dp)
                     .fillMaxWidth(0.7f),
                 progress = animatedStacks.mapIndexed { i, chance ->
-                    ProgressChunk(chance, factorColors[i])
+                    ProgressPart(chance, factorColors[i])
                 },
-                strokeWidth = 8.dp,
+                background = Color.Gray,
+                strokeWidth = 12.dp,
+                neonRadius = 24.dp,
             )
             Column(
                 modifier = Modifier.fillMaxWidth(0.8f),
@@ -105,25 +122,31 @@ internal fun Success(
                 .fillMaxWidth(0.9f),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            StackedProgressIndicator(
-                progress = emptyList(),
+            StackedNeonProgressIndicator(
                 modifier = Modifier
                     .widthIn(max = 120.dp)
                     .weight(1f),
+                progress = emptyList(),
+                background = Color.Gray,
+                strokeWidth = 4.dp,
             )
             Spacer(Modifier.weight(0.3f))
-            StackedProgressIndicator(
-                progress = emptyList(),
+            StackedNeonProgressIndicator(
                 modifier = Modifier
                     .widthIn(max = 120.dp)
                     .weight(1f),
+                progress = emptyList(),
+                background = Color.Gray,
+                strokeWidth = 4.dp,
             )
             Spacer(Modifier.weight(0.3f))
-            StackedProgressIndicator(
-                progress = emptyList(),
+            StackedNeonProgressIndicator(
                 modifier = Modifier
                     .widthIn(max = 120.dp)
                     .weight(1f),
+                progress = emptyList(),
+                background = Color.Gray,
+                strokeWidth = 4.dp,
             )
         }
         Spacer(Modifier.height(24.dp))
