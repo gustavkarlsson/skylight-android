@@ -137,7 +137,7 @@ internal class StateToViewStateMapper(
         forecast: AuroraForecastData,
     ): ContentState.PlaceVisible.Success {
         return ContentState.PlaceVisible.Success(
-            placeName = createPlaceName(state.selectedPlace),
+            placeName = createPlaceName(state),
             auroraChanceProgressStack = createAuroraChanceProgressStacks(state),
             auroraChancePercentage = createChancePercentage(state),
             auroraChanceText = createAuroraChanceText(state),
@@ -156,10 +156,13 @@ internal class StateToViewStateMapper(
         }.getOrElse { emptyList() }
     }
 
-    private fun createPlaceName(selectedPlace: Place): TextRef {
-        return when (selectedPlace) {
-            Place.Current -> TextRef.stringRes(CoreR.string.your_location)
-            is Place.Saved -> TextRef.string(selectedPlace.name)
+    private fun createPlaceName(state: State.Ready): TextRef {
+        return when (state.selectedPlace) {
+            Place.Current -> state.currentLocationName.map { result ->
+                result.map { name -> TextRef.string(name) }
+            }.getOrNull()?.getOrNull() ?: TextRef.stringRes(CoreR.string.your_location)
+
+            is Place.Saved -> TextRef.string(state.selectedPlace.name)
         }
     }
 
