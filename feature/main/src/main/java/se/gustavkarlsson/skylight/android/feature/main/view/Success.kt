@@ -32,9 +32,9 @@ import androidx.compose.ui.unit.dp
 import com.ioki.textref.TextRef
 import se.gustavkarlsson.skylight.android.feature.main.view.progressindicator.ProgressPart
 import se.gustavkarlsson.skylight.android.feature.main.view.progressindicator.StackedNeonProgressIndicator
-import se.gustavkarlsson.skylight.android.feature.main.viewmodel.ContentState
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.Event
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.TimeSliderData
+import se.gustavkarlsson.skylight.android.feature.main.viewmodel.ViewState
 import se.gustavkarlsson.skylight.android.lib.ui.compose.ScreenBackground
 import se.gustavkarlsson.skylight.android.lib.ui.compose.textRef
 import kotlin.time.Duration.Companion.days
@@ -63,7 +63,7 @@ private fun Color.whiten(factor: Float): Color {
 @Composable
 internal fun Success(
     modifier: Modifier,
-    state: ContentState.PlaceVisible.Success,
+    state: ViewState.Ready.PlaceVisible.Success,
     onEvent: (Event) -> Unit,
 ) {
     Column(
@@ -176,7 +176,7 @@ private fun PreviewCurrent() {
     ScreenBackground {
         Success(
             modifier = Modifier.fillMaxSize(),
-            state = ContentState.PlaceVisible.Success(
+            state = ViewState.Ready.PlaceVisible.Success(
                 placeName = TextRef.string("UMEÅ"),
                 auroraChanceProgressStack = listOf(0.3f, 0.6f, 1f, 0.5f),
                 auroraChancePercentage = TextRef.string("92%"),

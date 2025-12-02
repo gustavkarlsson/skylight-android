@@ -72,27 +72,25 @@ internal class StateToViewStateMapper(
                 ViewState.RequiresBackgroundLocationPermission.UseDialog(description)
             }
         } else {
-            ViewState.Ready(
-                content = createContent(state),
-            )
+            createContent(state)
         }
     }
 
-    private fun createContent(state: State.Ready): ContentState {
+    private fun createContent(state: State.Ready): ViewState.Ready {
         val currentSelected = state.selectedPlace == Place.Current
         val locationServiceEnabled = state.locationServiceStatus == LocationServiceStatus.Enabled
         val locationAccess = state.permissions[Permission.Location]
         return when {
             currentSelected && !locationServiceEnabled -> {
-                ContentState.RequiresLocationService
+                ViewState.Ready.RequiresLocationService
             }
 
             currentSelected && locationAccess == Access.Denied -> {
-                ContentState.RequiresLocationPermission.UseDialog
+                ViewState.Ready.RequiresLocationPermission.UseDialog
             }
 
             currentSelected && locationAccess == Access.DeniedForever -> {
-                ContentState.RequiresLocationPermission.UseAppSettings
+                ViewState.Ready.RequiresLocationPermission.UseAppSettings
             }
 
             else -> {
@@ -103,10 +101,10 @@ internal class StateToViewStateMapper(
                     if (forecast != null) {
                         createSuccessContent(state, forecast)
                     } else {
-                        ContentState.PlaceVisible.Retry
+                        ViewState.Ready.PlaceVisible.Retry
                     }
                 } else {
-                    ContentState.PlaceVisible.Loading
+                    ViewState.Ready.PlaceVisible.Loading
                 }
             }
         }
@@ -135,8 +133,8 @@ internal class StateToViewStateMapper(
     private fun createSuccessContent(
         state: State.Ready,
         forecast: AuroraForecastData,
-    ): ContentState.PlaceVisible.Success {
-        return ContentState.PlaceVisible.Success(
+    ): ViewState.Ready.PlaceVisible.Success {
+        return ViewState.Ready.PlaceVisible.Success(
             placeName = createPlaceName(state),
             auroraChanceProgressStack = createAuroraChanceProgressStacks(state),
             auroraChancePercentage = createChancePercentage(state),

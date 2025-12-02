@@ -10,9 +10,41 @@ import kotlin.time.Instant
 internal sealed interface ViewState {
     object Loading : ViewState
 
-    data class Ready(
-        val content: ContentState,
-    ) : ViewState
+    sealed interface Ready : ViewState {
+        val dialog: DialogData?
+
+        sealed interface PlaceVisible : Ready {
+            data object Loading : PlaceVisible {
+                override val dialog: Nothing? = null
+            }
+
+            data object Retry : PlaceVisible {
+                override val dialog: Nothing? = null
+            }
+
+            data class Success(
+                val placeName: TextRef,
+                val auroraChanceProgressStack: List<Float>,
+                val auroraChancePercentage: TextRef,
+                val auroraChanceText: TextRef,
+                val timeSliderData: TimeSliderData,
+            ) : Ready {
+                override val dialog: Nothing? = null
+            }
+        }
+
+        sealed interface RequiresLocationPermission :
+            Ready {
+            override val dialog: Nothing? get() = null
+
+            object UseDialog : RequiresLocationPermission
+            object UseAppSettings : RequiresLocationPermission
+        }
+
+        object RequiresLocationService : Ready {
+            override val dialog: Nothing? = null
+        }
+    }
 
     sealed interface RequiresBackgroundLocationPermission : ViewState {
         data class UseDialog(
@@ -22,42 +54,6 @@ internal sealed interface ViewState {
         data class UseAppSettings(
             val description: TextRef,
         ) : RequiresBackgroundLocationPermission
-    }
-}
-
-// FIXME Inline into Ready
-internal sealed interface ContentState {
-    val dialog: DialogData?
-
-    sealed interface PlaceVisible : ContentState {
-        data object Loading : PlaceVisible {
-            override val dialog: Nothing? = null
-        }
-
-        data object Retry : PlaceVisible {
-            override val dialog: Nothing? = null
-        }
-
-        data class Success(
-            val placeName: TextRef,
-            val auroraChanceProgressStack: List<Float>,
-            val auroraChancePercentage: TextRef,
-            val auroraChanceText: TextRef,
-            val timeSliderData: TimeSliderData,
-        ) : ContentState {
-            override val dialog: Nothing? = null
-        }
-    }
-
-    sealed interface RequiresLocationPermission : ContentState {
-        override val dialog: Nothing? get() = null
-
-        object UseDialog : RequiresLocationPermission
-        object UseAppSettings : RequiresLocationPermission
-    }
-
-    object RequiresLocationService : ContentState {
-        override val dialog: Nothing? = null
     }
 }
 

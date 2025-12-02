@@ -16,7 +16,6 @@ import androidx.lifecycle.lifecycleScope
 import com.ioki.textref.TextRef
 import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
-import se.gustavkarlsson.skylight.android.feature.main.viewmodel.ContentState
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.Event
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.MainViewModel
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.MainViewModelComponent
@@ -99,19 +98,17 @@ object MainScreen : Screen {
 @Preview
 private fun PreviewContent() {
     Content(
-        state = ViewState.Ready(
-            content = ContentState.PlaceVisible.Success(
-                placeName = TextRef.string("UMEÅ"),
-                auroraChanceProgressStack = listOf(0.3f, 0.6f, 1f, 0.5f),
-                auroraChancePercentage = TextRef.string("92%"),
-                auroraChanceText = TextRef.string("EXCELLENT CHANCE"),
-                timeSliderData = run {
-                    val start = Instant.fromEpochSeconds(0)
-                    val end = start.plus(3.days)
-                    val value = start.plus(1.days)
-                    TimeSliderData(start..end, value)
-                },
-            ),
+        state = ViewState.Ready.PlaceVisible.Success(
+            placeName = TextRef.string("UMEÅ"),
+            auroraChanceProgressStack = listOf(0.3f, 0.6f, 1f, 0.5f),
+            auroraChancePercentage = TextRef.string("92%"),
+            auroraChanceText = TextRef.string("EXCELLENT CHANCE"),
+            timeSliderData = run {
+                val start = Instant.fromEpochSeconds(0)
+                val end = start.plus(3.days)
+                val value = start.plus(1.days)
+                TimeSliderData(start..end, value)
+            },
         ),
         onClickGrantLocationPermission = {},
         onClickGrantBackgroundLocationPermission = {},

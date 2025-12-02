@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import se.gustavkarlsson.skylight.android.feature.main.R
-import se.gustavkarlsson.skylight.android.feature.main.viewmodel.ContentState
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.Event
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.ViewState
 import se.gustavkarlsson.skylight.android.lib.ui.compose.Colors
@@ -43,26 +42,26 @@ internal fun Ready(
     Scaffold(
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
     ) { paddingValues ->
-        when (val content = state.content) {
-            ContentState.PlaceVisible.Loading -> {
+        when (state) {
+            ViewState.Ready.PlaceVisible.Loading -> {
                 // FIXME loading state
             }
 
-            ContentState.PlaceVisible.Retry -> {
+            ViewState.Ready.PlaceVisible.Retry -> {
                 // FIXME retry state
             }
 
-            is ContentState.PlaceVisible.Success -> {
+            is ViewState.Ready.PlaceVisible.Success -> {
                 Success(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(paddingValues),
-                    state = content,
+                    state = state,
                     onEvent = onEvent,
                 )
             }
 
-            is ContentState.RequiresLocationPermission.UseDialog -> {
+            is ViewState.Ready.RequiresLocationPermission.UseDialog -> {
                 LargeDialog(
                     modifier = Modifier.padding(paddingValues),
                     image = { LocationIcon() },
@@ -86,7 +85,7 @@ internal fun Ready(
                 )
             }
 
-            is ContentState.RequiresLocationPermission.UseAppSettings -> {
+            is ViewState.Ready.RequiresLocationPermission.UseAppSettings -> {
                 LargeDialog(
                     modifier = Modifier.padding(paddingValues),
                     image = { LocationIcon() },
@@ -110,7 +109,7 @@ internal fun Ready(
                 )
             }
 
-            is ContentState.RequiresLocationService -> {
+            is ViewState.Ready.RequiresLocationService -> {
                 val activity = requireNotNull(LocalActivity.current)
                 LargeDialog(
                     modifier = Modifier.padding(paddingValues),
