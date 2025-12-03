@@ -16,8 +16,8 @@ import androidx.compose.ui.unit.dp
 import com.ioki.textref.TextRef
 import se.gustavkarlsson.skylight.android.feature.main.R
 import se.gustavkarlsson.skylight.android.lib.ui.compose.Colors
+import se.gustavkarlsson.skylight.android.lib.ui.compose.FullScreenDialog
 import se.gustavkarlsson.skylight.android.lib.ui.compose.Icons
-import se.gustavkarlsson.skylight.android.lib.ui.compose.LargeDialog
 import se.gustavkarlsson.skylight.android.lib.ui.compose.textRef
 
 @Composable
@@ -26,7 +26,7 @@ internal fun RequiresBackgroundLocationPermissionUseDialog(
     onClickGrantBackgroundLocationPermission: () -> Unit,
     onClickTurnOffNotifications: () -> Unit,
 ) {
-    LargeDialog(
+    FullScreenDialog(
         modifier = Modifier,
         image = {
             Icon(
@@ -64,7 +64,7 @@ internal fun RequiresBackgroundLocationPermissionUseAppSettings(
     onClickOpenSettings: () -> Unit,
     onClickTurnOffNotifications: () -> Unit,
 ) {
-    LargeDialog(
+    FullScreenDialog(
         modifier = Modifier,
         image = {
             Icon(

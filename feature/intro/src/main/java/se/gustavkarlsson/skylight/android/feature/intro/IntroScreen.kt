@@ -24,8 +24,9 @@ import se.gustavkarlsson.skylight.android.lib.navigation.navigator
 import se.gustavkarlsson.skylight.android.lib.navigation.screens
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceId
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceTag
-import se.gustavkarlsson.skylight.android.lib.ui.compose.LargeDialog
-import se.gustavkarlsson.skylight.android.lib.ui.compose.ScreenBackground
+import se.gustavkarlsson.skylight.android.lib.ui.compose.FullScreenDialog
+import se.gustavkarlsson.skylight.android.lib.ui.compose.FullScreenScaffold
+import se.gustavkarlsson.skylight.android.lib.ui.compose.SkylightTheme
 import se.gustavkarlsson.skylight.android.lib.ui.getOrRegisterService
 import se.gustavkarlsson.skylight.android.core.R as CoreR
 import se.gustavkarlsson.skylight.android.lib.ui.R as UiR
@@ -55,23 +56,13 @@ internal data class IntroScreen(private val target: Backstack) : Screen {
 }
 
 @Composable
-@Preview
-private fun PreviewContent() {
-    Content(
-        onPrivacyPolicyClicked = {},
-        onContinueClicked = {},
-        allowBackButton = false,
-    )
-}
-
-@Composable
 private fun Content(
     onPrivacyPolicyClicked: () -> Unit,
     onContinueClicked: () -> Unit,
     allowBackButton: Boolean = true,
 ) {
-    ScreenBackground {
-        LargeDialog(
+    FullScreenScaffold {
+        FullScreenDialog(
             modifier = Modifier,
             image = {
                 Image(
@@ -101,6 +92,18 @@ private fun Content(
                 }
             },
             allowBackButton = allowBackButton,
+        )
+    }
+}
+
+@Composable
+@Preview
+private fun PreviewContent() {
+    SkylightTheme {
+        Content(
+            onPrivacyPolicyClicked = {},
+            onContinueClicked = {},
+            allowBackButton = false,
         )
     }
 }

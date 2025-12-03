@@ -29,7 +29,7 @@ import se.gustavkarlsson.skylight.android.lib.permissions.Permission
 import se.gustavkarlsson.skylight.android.lib.permissions.PermissionsComponent
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceId
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceTag
-import se.gustavkarlsson.skylight.android.lib.ui.compose.ScreenBackground
+import se.gustavkarlsson.skylight.android.lib.ui.compose.SkylightTheme
 import se.gustavkarlsson.skylight.android.lib.ui.compose.collectAsLifecycleAwareState
 import se.gustavkarlsson.skylight.android.lib.ui.getOrRegisterService
 import se.gustavkarlsson.skylight.android.lib.ui.getService
@@ -98,35 +98,6 @@ object MainScreen : Screen {
 }
 
 @Composable
-@Preview
-private fun PreviewContent() {
-    Content(
-        state = ViewState.Ready.PlaceVisible.Success(
-            place = PlaceData(TextRef.string("UMEÅ")),
-            auroraChance = AuroraChanceData(
-                progressStack = listOf(0.3f, 0.6f, 1f, 0.5f),
-                percentage = TextRef.string("92%"),
-                text = TextRef.string("EXCELLENT CHANCE"),
-            ),
-            clouds = FactorData(0.1f, TextRef.string("Clear skies")),
-            darkness = FactorData(1f, TextRef.string("Pitch black")),
-            kpIndex = FactorData(0.7f, TextRef.string("6+")),
-            timeSliderData = run {
-                val start = Instant.fromEpochSeconds(0)
-                val end = start.plus(3.days)
-                val value = start.plus(1.days)
-                TimeSliderData(start..end, value)
-            },
-        ),
-        onClickGrantLocationPermission = {},
-        onClickGrantBackgroundLocationPermission = {},
-        onClickOpenSettings = {},
-        onClickTurnOffNotifications = {},
-        onEvent = {},
-    )
-}
-
-@Composable
 private fun Content(
     state: ViewState,
     onClickGrantLocationPermission: () -> Unit,
@@ -135,33 +106,62 @@ private fun Content(
     onClickTurnOffNotifications: () -> Unit,
     onEvent: (Event) -> Unit,
 ) {
-    ScreenBackground {
-        when (state) {
-            ViewState.Loading -> Unit
-            is ViewState.Ready -> {
-                Ready(
-                    state = state,
-                    onEvent = onEvent,
-                    onClickGrantLocationPermission = onClickGrantLocationPermission,
-                    onClickOpenSettings = onClickOpenSettings,
-                )
-            }
-
-            is ViewState.RequiresBackgroundLocationPermission.UseDialog -> {
-                RequiresBackgroundLocationPermissionUseDialog(
-                    description = state.description,
-                    onClickGrantBackgroundLocationPermission = onClickGrantBackgroundLocationPermission,
-                    onClickTurnOffNotifications = onClickTurnOffNotifications,
-                )
-            }
-
-            is ViewState.RequiresBackgroundLocationPermission.UseAppSettings -> {
-                RequiresBackgroundLocationPermissionUseAppSettings(
-                    description = state.description,
-                    onClickOpenSettings = onClickOpenSettings,
-                    onClickTurnOffNotifications = onClickTurnOffNotifications,
-                )
-            }
+    when (state) {
+        ViewState.Loading -> Unit
+        is ViewState.Ready -> {
+            Ready(
+                state = state,
+                onEvent = onEvent,
+                onClickGrantLocationPermission = onClickGrantLocationPermission,
+                onClickOpenSettings = onClickOpenSettings,
+            )
         }
+
+        is ViewState.RequiresBackgroundLocationPermission.UseDialog -> {
+            RequiresBackgroundLocationPermissionUseDialog(
+                description = state.description,
+                onClickGrantBackgroundLocationPermission = onClickGrantBackgroundLocationPermission,
+                onClickTurnOffNotifications = onClickTurnOffNotifications,
+            )
+        }
+
+        is ViewState.RequiresBackgroundLocationPermission.UseAppSettings -> {
+            RequiresBackgroundLocationPermissionUseAppSettings(
+                description = state.description,
+                onClickOpenSettings = onClickOpenSettings,
+                onClickTurnOffNotifications = onClickTurnOffNotifications,
+            )
+        }
+    }
+}
+
+@Composable
+@Preview
+private fun PreviewContent() {
+    SkylightTheme {
+        Content(
+            state = ViewState.Ready.PlaceVisible.Success(
+                place = PlaceData(TextRef.string("UMEÅ")),
+                auroraChance = AuroraChanceData(
+                    progressStack = listOf(0.3f, 0.6f, 1f, 0.5f),
+                    percentage = TextRef.string("92%"),
+                    text = TextRef.string("EXCELLENT CHANCE"),
+                ),
+                clouds = FactorData(0.1f, TextRef.string("Clear skies")),
+                darkness = FactorData(1f, TextRef.string("Pitch black")),
+                kpIndex = FactorData(0.7f, TextRef.string("6+")),
+                timeSliderData = run {
+                    val start = Instant.fromEpochSeconds(0)
+                    val end = start.plus(3.days)
+                    val value = start.plus(1.days)
+                    TimeSliderData(start..end, value)
+                },
+            ),
+            onClickGrantLocationPermission = {},
+            onClickGrantBackgroundLocationPermission = {},
+            onClickOpenSettings = {},
+            onClickTurnOffNotifications = {},
+            onEvent = {},
+        )
     }
 }

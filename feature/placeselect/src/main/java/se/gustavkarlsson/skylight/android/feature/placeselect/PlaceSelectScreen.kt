@@ -44,8 +44,9 @@ import se.gustavkarlsson.skylight.android.lib.navigation.screens
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceId
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceTag
 import se.gustavkarlsson.skylight.android.lib.ui.compose.Colors
+import se.gustavkarlsson.skylight.android.lib.ui.compose.FullScreenScaffold
 import se.gustavkarlsson.skylight.android.lib.ui.compose.Icons
-import se.gustavkarlsson.skylight.android.lib.ui.compose.ScreenBackground
+import se.gustavkarlsson.skylight.android.lib.ui.compose.SkylightTheme
 import se.gustavkarlsson.skylight.android.lib.ui.compose.Typography
 import se.gustavkarlsson.skylight.android.lib.ui.compose.collectAsLifecycleAwareState
 import se.gustavkarlsson.skylight.android.lib.ui.compose.textRef
@@ -73,8 +74,8 @@ object PlaceSelectScreen : Screen {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Content(state: ViewState, onSettingsClicked: () -> Unit) {
-    ScreenBackground {
-        Scaffold(
+    FullScreenScaffold {
+        Scaffold( // FIXME Remove this scaffold
             contentWindowInsets = WindowInsets.safeDrawing.only(
                 WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
             ),
@@ -187,40 +188,42 @@ private fun Dialog(data: DeleteDialogData) {
 @Composable
 @Preview
 private fun PreviewContent() {
-    Content(
-        state = ViewState(
-            currentPlaceItem = PlaceItem(
-                key = 1,
-                title = TextRef.string("Somewhere"),
-                subtitle = TextRef.string("Your location"),
-                icon = Icons.MyLocation,
-                trailingIcon = null,
-                onClick = {},
-                onLongClick = null,
-            ),
-            savedItems = listOf(
-                PlaceItem(
-                    key = 2,
-                    title = TextRef.string("Saved location 1"),
-                    subtitle = null,
-                    icon = Icons.History,
-                    trailingIcon = Icons.Notifications,
-                    onClick = {},
-                    onLongClick = null,
-                ),
-                PlaceItem(
-                    key = 3,
-                    title = TextRef.string("Saved location 2"),
-                    subtitle = null,
-                    icon = Icons.History,
+    SkylightTheme {
+        Content(
+            state = ViewState(
+                currentPlaceItem = PlaceItem(
+                    key = 1,
+                    title = TextRef.string("Somewhere"),
+                    subtitle = TextRef.string("Your location"),
+                    icon = Icons.MyLocation,
                     trailingIcon = null,
                     onClick = {},
                     onLongClick = null,
                 ),
+                savedItems = listOf(
+                    PlaceItem(
+                        key = 2,
+                        title = TextRef.string("Saved location 1"),
+                        subtitle = null,
+                        icon = Icons.History,
+                        trailingIcon = Icons.Notifications,
+                        onClick = {},
+                        onLongClick = null,
+                    ),
+                    PlaceItem(
+                        key = 3,
+                        title = TextRef.string("Saved location 2"),
+                        subtitle = null,
+                        icon = Icons.History,
+                        trailingIcon = null,
+                        onClick = {},
+                        onLongClick = null,
+                    ),
+                ),
+                deleteDialogData = null,
+                onClickSearchFab = {},
             ),
-            deleteDialogData = null,
-            onClickSearchFab = {},
-        ),
-        onSettingsClicked = {},
-    )
+            onSettingsClicked = {},
+        )
+    }
 }

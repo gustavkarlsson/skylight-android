@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
@@ -51,66 +50,8 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import se.gustavkarlsson.skylight.android.core.utils.mapState
 import se.gustavkarlsson.skylight.android.lib.navigation.navigator
 
-@Preview
 @Composable
-private fun PreviewLargeDialog() {
-    val snackbarChannel = remember {
-        Channel<SnackbarData>(Channel.CONFLATED).also { channel ->
-            channel.trySend(SnackbarData("An error has occurred"))
-        }
-    }
-    LargeDialog(
-        modifier = Modifier
-            .background(Color.White)
-            .size(height = 800.dp, width = 450.dp),
-        image = {
-            Icon(
-                modifier = Modifier.size(160.dp),
-                imageVector = Icons.MyLocation,
-                contentDescription = null,
-                tint = Colors.onBackground,
-            )
-        },
-        title = {
-            Text(text = "Title")
-        },
-        body = {
-            Text(text = "Lorem ipsum dolor sit amet consectetur adipiscing elit. Vestibulum ante ipsum primis.")
-        },
-        actions = {
-            ExtendedFloatingActionButton(
-                onClick = {
-                    snackbarChannel.trySend(
-                        SnackbarData(
-                            message = "I have an action",
-                            actionLabel = "Another one!",
-                            action = { snackbarChannel.trySend(SnackbarData("Whoaa")) },
-                        ),
-                    )
-                },
-            ) {
-                Text(text = "Primary actiofn")
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-            TextButton(
-                onClick = {
-                    snackbarChannel.trySend(
-                        SnackbarData(
-                            message = "Disappearing soon",
-                            duration = SnackbarDuration.Short,
-                        ),
-                    )
-                },
-            ) {
-                Text(text = "Secondary action")
-            }
-        },
-        errorSnackbarMessages = snackbarChannel.receiveAsFlow(),
-    )
-}
-
-@Composable
-fun LargeDialog(
+fun FullScreenDialog(
     modifier: Modifier = Modifier,
     image: @Composable () -> Unit,
     title: @Composable () -> Unit,
@@ -119,10 +60,10 @@ fun LargeDialog(
     errorSnackbarMessages: Flow<SnackbarData> = emptyFlow(),
     allowBackButton: Boolean = true,
 ) {
-    Box {
+    Box(modifier = modifier.background(Colors.background)) {
         Column(
-            modifier = modifier
-                .fillMaxSize()
+            modifier = Modifier
+                .matchParentSize()
                 .verticalScroll(rememberScrollState())
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .padding(16.dp),
@@ -207,5 +148,65 @@ private fun AutomaticBackButton() {
 private fun BackButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
     IconButton(modifier = modifier, onClick = onClick) {
         Icon(IconsMirrored.ArrowBack, contentDescription = null)
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewFullScreenDialog() {
+    SkylightTheme {
+        val snackbarChannel = remember {
+            Channel<SnackbarData>(Channel.CONFLATED).also { channel ->
+                channel.trySend(SnackbarData("An error has occurred"))
+            }
+        }
+        FullScreenDialog(
+            modifier = Modifier
+                .background(Color.White)
+                .size(height = 800.dp, width = 450.dp),
+            image = {
+                Icon(
+                    modifier = Modifier.size(160.dp),
+                    imageVector = Icons.MyLocation,
+                    contentDescription = null,
+                    tint = Colors.onBackground,
+                )
+            },
+            title = {
+                Text(text = "Title")
+            },
+            body = {
+                Text(text = "Lorem ipsum dolor sit amet consectetur adipiscing elit. Vestibulum ante ipsum primis.")
+            },
+            actions = {
+                ExtendedFloatingActionButton(
+                    onClick = {
+                        snackbarChannel.trySend(
+                            SnackbarData(
+                                message = "I have an action",
+                                actionLabel = "Another one!",
+                                action = { snackbarChannel.trySend(SnackbarData("Whoaa")) },
+                            ),
+                        )
+                    },
+                ) {
+                    Text(text = "Primary action")
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+                TextButton(
+                    onClick = {
+                        snackbarChannel.trySend(
+                            SnackbarData(
+                                message = "Disappearing soon",
+                                duration = SnackbarDuration.Short,
+                            ),
+                        )
+                    },
+                ) {
+                    Text(text = "Secondary action")
+                }
+            },
+            errorSnackbarMessages = snackbarChannel.receiveAsFlow(),
+        )
     }
 }

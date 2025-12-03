@@ -72,8 +72,8 @@ import se.gustavkarlsson.skylight.android.lib.location.Location
 import se.gustavkarlsson.skylight.android.lib.navigation.Screen
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceId
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceTag
+import se.gustavkarlsson.skylight.android.lib.ui.compose.FullScreenScaffold
 import se.gustavkarlsson.skylight.android.lib.ui.compose.IconsMirrored
-import se.gustavkarlsson.skylight.android.lib.ui.compose.ScreenBackground
 import se.gustavkarlsson.skylight.android.lib.ui.compose.coerceAtLeast
 import se.gustavkarlsson.skylight.android.lib.ui.compose.collectAsLifecycleAwareState
 import se.gustavkarlsson.skylight.android.lib.ui.getOrRegisterService
@@ -102,7 +102,7 @@ object PlaceSearchScreen : Screen {
 
 @Composable
 private fun Content(state: ViewState, cameraMoves: Flow<Location>) {
-    ScreenBackground {
+    FullScreenScaffold {
         Column {
             val focusManager = LocalFocusManager.current
             TopBar(

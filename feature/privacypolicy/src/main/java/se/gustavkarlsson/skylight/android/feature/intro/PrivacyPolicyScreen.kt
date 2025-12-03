@@ -33,9 +33,10 @@ import se.gustavkarlsson.skylight.android.feature.privacypolicy.R
 import se.gustavkarlsson.skylight.android.lib.navigation.Screen
 import se.gustavkarlsson.skylight.android.lib.navigation.navigator
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceTag
+import se.gustavkarlsson.skylight.android.lib.ui.compose.FullScreenScaffold
 import se.gustavkarlsson.skylight.android.lib.ui.compose.IconsMirrored
 import se.gustavkarlsson.skylight.android.lib.ui.compose.MarkdownText
-import se.gustavkarlsson.skylight.android.lib.ui.compose.ScreenBackground
+import se.gustavkarlsson.skylight.android.lib.ui.compose.SkylightTheme
 import se.gustavkarlsson.skylight.android.core.R as CoreR
 
 @Parcelize
@@ -60,23 +61,14 @@ object PrivacyPolicyScreen : Screen {
     }
 }
 
-@Composable
-@Preview
-private fun PreviewContent() {
-    Content(
-        markdownText = "Line1\nLine2",
-        onBackClicked = {},
-    )
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Content(
     markdownText: String,
     onBackClicked: () -> Unit,
 ) {
-    ScreenBackground {
-        Scaffold(
+    FullScreenScaffold {
+        Scaffold( // FIXME Remove this scaffold
             contentWindowInsets = WindowInsets.safeDrawing.only(
                 WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
             ),
@@ -103,5 +95,16 @@ private fun Content(
                 MarkdownText(markdownText = markdownText)
             }
         }
+    }
+}
+
+@Composable
+@Preview
+private fun PreviewContent() {
+    SkylightTheme {
+        Content(
+            markdownText = "Line1\nLine2",
+            onBackClicked = {},
+        )
     }
 }

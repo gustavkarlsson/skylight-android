@@ -43,9 +43,10 @@ import se.gustavkarlsson.skylight.android.lib.navigation.navigator
 import se.gustavkarlsson.skylight.android.lib.navigation.screens
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceId
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceTag
+import se.gustavkarlsson.skylight.android.lib.ui.compose.FullScreenScaffold
 import se.gustavkarlsson.skylight.android.lib.ui.compose.Icons
 import se.gustavkarlsson.skylight.android.lib.ui.compose.IconsMirrored
-import se.gustavkarlsson.skylight.android.lib.ui.compose.ScreenBackground
+import se.gustavkarlsson.skylight.android.lib.ui.compose.SkylightTheme
 import se.gustavkarlsson.skylight.android.lib.ui.compose.collectAsLifecycleAwareState
 import se.gustavkarlsson.skylight.android.lib.ui.compose.textRef
 import se.gustavkarlsson.skylight.android.lib.ui.getOrRegisterService
@@ -76,19 +77,6 @@ object SettingsScreen : Screen {
     }
 }
 
-@Composable
-@Preview
-private fun PreviewContent() {
-    Content(
-        notificationLevelText = "At low chance",
-        placesWithTriggerLevelText = "2 places",
-        triggerLevelItems = emptyList(),
-        onTriggerLevelChanged = {},
-        onBackClicked = {},
-        onAboutClicked = {},
-    ) {}
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Content(
@@ -100,8 +88,8 @@ private fun Content(
     onAboutClicked: () -> Unit,
     onPrivacyPolicyClicked: () -> Unit,
 ) {
-    ScreenBackground {
-        Scaffold(
+    FullScreenScaffold {
+        Scaffold( // FIXME Remove this scaffold
             contentWindowInsets = WindowInsets.safeDrawing.only(
                 WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
             ),
@@ -233,4 +221,19 @@ private fun PrivacyPolicyItem(onClick: () -> Unit) {
             Icon(imageVector = Icons.PrivacyTip, contentDescription = null)
         },
     )
+}
+
+@Composable
+@Preview
+private fun PreviewContent() {
+    SkylightTheme {
+        Content(
+            notificationLevelText = "At low chance",
+            placesWithTriggerLevelText = "2 places",
+            triggerLevelItems = emptyList(),
+            onTriggerLevelChanged = {},
+            onBackClicked = {},
+            onAboutClicked = {},
+        ) {}
+    }
 }

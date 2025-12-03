@@ -11,6 +11,7 @@ import se.gustavkarlsson.skylight.android.lib.navigation.Navigator
 import se.gustavkarlsson.skylight.android.lib.navigation.Screen
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceClearer
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceTag
+import se.gustavkarlsson.skylight.android.lib.ui.compose.SkylightTheme
 import se.gustavkarlsson.skylight.android.lib.ui.compose.collectAsLifecycleAwareState
 
 @Inject
@@ -20,11 +21,13 @@ internal class Renderer(
 ) {
     fun render(activity: AppCompatActivity) {
         activity.setContent {
-            val change by navigator.backstackChanges.collectAsLifecycleAwareState()
-            RenderCrossfade(activity, change.new.screens.last()) {
-                val removedScreens = change.old.screens - change.new.screens
-                val tagsToClear = removedScreens.map { it.toTag() }
-                serviceClearer.clear(tagsToClear)
+            SkylightTheme {
+                val change by navigator.backstackChanges.collectAsLifecycleAwareState()
+                RenderCrossfade(activity, change.new.screens.last()) {
+                    val removedScreens = change.old.screens - change.new.screens
+                    val tagsToClear = removedScreens.map { it.toTag() }
+                    serviceClearer.clear(tagsToClear)
+                }
             }
         }
     }

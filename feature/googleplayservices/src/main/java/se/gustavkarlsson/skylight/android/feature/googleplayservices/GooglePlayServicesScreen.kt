@@ -27,8 +27,9 @@ import se.gustavkarlsson.skylight.android.lib.navigation.navigator
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceId
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceTag
 import se.gustavkarlsson.skylight.android.lib.ui.compose.Colors
-import se.gustavkarlsson.skylight.android.lib.ui.compose.LargeDialog
-import se.gustavkarlsson.skylight.android.lib.ui.compose.ScreenBackground
+import se.gustavkarlsson.skylight.android.lib.ui.compose.FullScreenDialog
+import se.gustavkarlsson.skylight.android.lib.ui.compose.FullScreenScaffold
+import se.gustavkarlsson.skylight.android.lib.ui.compose.SkylightTheme
 import se.gustavkarlsson.skylight.android.lib.ui.compose.SnackbarData
 import se.gustavkarlsson.skylight.android.lib.ui.getOrRegisterService
 
@@ -62,9 +63,9 @@ private fun Content(
     onInstallClicked: () -> Unit,
     errors: Flow<Unit>,
 ) {
-    ScreenBackground {
-        val errorMessage = stringResource(R.string.google_play_services_install_failed)
-        LargeDialog(
+    val errorMessage = stringResource(R.string.google_play_services_install_failed)
+    FullScreenScaffold {
+        FullScreenDialog(
             image = {
                 Image(
                     modifier = Modifier
@@ -101,8 +102,10 @@ private fun Content(
 @Composable
 @Preview
 private fun PreviewContent() {
-    Content(
-        onInstallClicked = {},
-        errors = emptyFlow(),
-    )
+    SkylightTheme {
+        Content(
+            onInstallClicked = {},
+            errors = emptyFlow(),
+        )
+    }
 }

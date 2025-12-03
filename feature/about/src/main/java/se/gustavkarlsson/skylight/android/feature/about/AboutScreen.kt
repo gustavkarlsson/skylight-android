@@ -4,7 +4,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -17,8 +16,9 @@ import kotlinx.parcelize.Parcelize
 import se.gustavkarlsson.skylight.android.lib.navigation.Screen
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceId
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceTag
-import se.gustavkarlsson.skylight.android.lib.ui.compose.LargeDialog
-import se.gustavkarlsson.skylight.android.lib.ui.compose.ScreenBackground
+import se.gustavkarlsson.skylight.android.lib.ui.compose.FullScreenDialog
+import se.gustavkarlsson.skylight.android.lib.ui.compose.FullScreenScaffold
+import se.gustavkarlsson.skylight.android.lib.ui.compose.SkylightTheme
 import se.gustavkarlsson.skylight.android.lib.ui.compose.textRef
 import se.gustavkarlsson.skylight.android.lib.ui.getOrRegisterService
 import se.gustavkarlsson.skylight.android.core.R as CoreR
@@ -41,18 +41,9 @@ object AboutScreen : Screen {
 }
 
 @Composable
-@Preview
-private fun PreviewContent() {
-    Content(
-        text = "Line1\nLine2",
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
 private fun Content(text: String) {
-    ScreenBackground {
-        LargeDialog(
+    FullScreenScaffold {
+        FullScreenDialog(
             image = {
                 Image(
                     modifier = Modifier
@@ -69,6 +60,16 @@ private fun Content(text: String) {
             body = {
                 Text(text)
             },
+        )
+    }
+}
+
+@Composable
+@Preview
+private fun PreviewContent() {
+    SkylightTheme {
+        Content(
+            text = "Line1\nLine2",
         )
     }
 }

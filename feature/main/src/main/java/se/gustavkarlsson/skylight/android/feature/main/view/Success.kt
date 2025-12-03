@@ -44,8 +44,9 @@ import se.gustavkarlsson.skylight.android.feature.main.viewmodel.FactorData
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.PlaceData
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.TimeSliderData
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.ViewState
+import se.gustavkarlsson.skylight.android.lib.ui.compose.FullScreenScaffold
 import se.gustavkarlsson.skylight.android.lib.ui.compose.Icons
-import se.gustavkarlsson.skylight.android.lib.ui.compose.ScreenBackground
+import se.gustavkarlsson.skylight.android.lib.ui.compose.SkylightTheme
 import se.gustavkarlsson.skylight.android.lib.ui.compose.Typography
 import se.gustavkarlsson.skylight.android.lib.ui.compose.textRef
 import java.util.Locale
@@ -238,28 +239,30 @@ private fun TimeSlider(data: TimeSliderData, onEvent: (Event) -> Unit, modifier:
 
 @Preview
 @Composable
-private fun PreviewCurrent() {
-    ScreenBackground {
-        Success(
-            modifier = Modifier.fillMaxSize(),
-            state = ViewState.Ready.PlaceVisible.Success(
-                place = PlaceData(TextRef.string("UMEÅ")),
-                auroraChance = AuroraChanceData(
-                    progressStack = listOf(0.3f, 0.1f, 1f, 0.7f),
-                    percentage = TextRef.string("92%"),
-                    text = TextRef.string("EXCELLENT CHANCE"),
+private fun PreviewSuccess() {
+    SkylightTheme {
+        FullScreenScaffold {
+            Success(
+                modifier = Modifier.fillMaxSize(),
+                state = ViewState.Ready.PlaceVisible.Success(
+                    place = PlaceData(TextRef.string("UMEÅ")),
+                    auroraChance = AuroraChanceData(
+                        progressStack = listOf(0.3f, 0.1f, 1f, 0.7f),
+                        percentage = TextRef.string("92%"),
+                        text = TextRef.string("EXCELLENT CHANCE"),
+                    ),
+                    clouds = FactorData(0.1f, TextRef.string("Clear skies")),
+                    darkness = FactorData(1f, TextRef.string("Pitch black")),
+                    kpIndex = FactorData(0.7f, TextRef.string("6+")),
+                    timeSliderData = run {
+                        val start = Instant.fromEpochSeconds(0)
+                        val end = start.plus(3.days)
+                        val value = start.plus(1.days)
+                        TimeSliderData(start..end, value)
+                    },
                 ),
-                clouds = FactorData(0.1f, TextRef.string("Clear skies")),
-                darkness = FactorData(1f, TextRef.string("Pitch black")),
-                kpIndex = FactorData(0.7f, TextRef.string("6+")),
-                timeSliderData = run {
-                    val start = Instant.fromEpochSeconds(0)
-                    val end = start.plus(3.days)
-                    val value = start.plus(1.days)
-                    TimeSliderData(start..end, value)
-                },
-            ),
-            onEvent = {},
-        )
+                onEvent = {},
+            )
+        }
     }
 }
