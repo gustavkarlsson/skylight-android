@@ -29,13 +29,12 @@ internal sealed interface ViewState {
                 val darkness: FactorData,
                 val kpIndex: FactorData,
                 val timeSliderData: TimeSliderData,
-            ) : Ready {
+            ) : PlaceVisible {
                 override val dialog: Nothing? = null
             }
         }
 
-        sealed interface RequiresLocationPermission :
-            Ready {
+        sealed interface RequiresLocationPermission : Ready {
             override val dialog: Nothing? get() = null
 
             object UseDialog : RequiresLocationPermission
