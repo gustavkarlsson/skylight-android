@@ -23,10 +23,11 @@ internal sealed interface ViewState {
             }
 
             data class Success(
-                val placeName: TextRef,
-                val auroraChanceProgressStack: List<Float>,
-                val auroraChancePercentage: TextRef,
-                val auroraChanceText: TextRef,
+                val place: PlaceData,
+                val auroraChance: AuroraChanceData,
+                val clouds: FactorData,
+                val darkness: FactorData,
+                val kpIndex: FactorData,
                 val timeSliderData: TimeSliderData,
             ) : Ready {
                 override val dialog: Nothing? = null
@@ -56,6 +57,19 @@ internal sealed interface ViewState {
         ) : RequiresBackgroundLocationPermission
     }
 }
+
+internal data class PlaceData(val name: TextRef)
+
+internal data class AuroraChanceData(
+    val progressStack: List<Float>,
+    val percentage: TextRef,
+    val text: TextRef,
+)
+
+internal data class FactorData(
+    val progress: Float,
+    val text: TextRef,
+)
 
 internal data class TimeSliderData(
     val range: ClosedRange<Instant>,

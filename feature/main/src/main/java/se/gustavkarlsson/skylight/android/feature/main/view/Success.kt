@@ -23,6 +23,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -32,11 +33,15 @@ import androidx.compose.ui.unit.dp
 import com.ioki.textref.TextRef
 import se.gustavkarlsson.skylight.android.feature.main.view.progressindicator.ProgressPart
 import se.gustavkarlsson.skylight.android.feature.main.view.progressindicator.StackedNeonProgressIndicator
+import se.gustavkarlsson.skylight.android.feature.main.viewmodel.AuroraChanceData
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.Event
+import se.gustavkarlsson.skylight.android.feature.main.viewmodel.FactorData
+import se.gustavkarlsson.skylight.android.feature.main.viewmodel.PlaceData
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.TimeSliderData
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.ViewState
 import se.gustavkarlsson.skylight.android.lib.ui.compose.ScreenBackground
 import se.gustavkarlsson.skylight.android.lib.ui.compose.textRef
+import java.util.Locale
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 
@@ -62,9 +67,9 @@ private fun Color.whiten(factor: Float): Color {
 
 @Composable
 internal fun Success(
-    modifier: Modifier,
     state: ViewState.Ready.PlaceVisible.Success,
     onEvent: (Event) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier // FIXME consider paddings and incoming modifier
@@ -74,47 +79,14 @@ internal fun Success(
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
-            text = textRef(state.placeName), // FIXME Upper case in VM
-            textAlign = TextAlign.Center,
-        )
+        Place(state.place, color = factorColors[0])
         Spacer(Modifier.height(8.dp))
         Text(
             text = "Aurora chance".uppercase(), // FIXME string resource and upper case in VM
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(16.dp))
-        // FIXME come up with a more sophisticated way to handle the animation
-        val animatedStacks = state.auroraChanceProgressStack.map { chance ->
-            val animated by animateFloatAsState(chance)
-            animated
-        }
-        Box(contentAlignment = Alignment.Center) {
-            StackedNeonProgressIndicator(
-                modifier = Modifier
-                    .widthIn(max = 400.dp)
-                    .fillMaxWidth(0.7f),
-                progress = animatedStacks.mapIndexed { i, chance ->
-                    ProgressPart(chance, factorColors[i])
-                },
-                background = Color.Gray,
-                strokeWidth = 12.dp,
-                neonRadius = 24.dp,
-            )
-            Column(
-                modifier = Modifier.fillMaxWidth(0.8f),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(
-                    text = textRef(state.auroraChancePercentage),
-                    textAlign = TextAlign.Center,
-                )
-                Text(
-                    text = textRef(state.auroraChanceText), // FIXME Upper case in VM
-                    textAlign = TextAlign.Center,
-                )
-            }
-        }
+        AuroraChance(state.auroraChance)
         Spacer(Modifier.height(24.dp))
         Row(
             modifier = Modifier
@@ -122,52 +94,120 @@ internal fun Success(
                 .fillMaxWidth(0.9f),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            StackedNeonProgressIndicator(
+            Factor(
+                data = state.clouds,
+                color = factorColors[1],
                 modifier = Modifier
                     .widthIn(max = 120.dp)
                     .weight(1f),
-                progress = emptyList(),
-                background = Color.Gray,
-                strokeWidth = 4.dp,
             )
             Spacer(Modifier.weight(0.3f))
-            StackedNeonProgressIndicator(
+            Factor(
+                data = state.darkness,
+                color = factorColors[2],
                 modifier = Modifier
                     .widthIn(max = 120.dp)
                     .weight(1f),
-                progress = emptyList(),
-                background = Color.Gray,
-                strokeWidth = 4.dp,
             )
             Spacer(Modifier.weight(0.3f))
-            StackedNeonProgressIndicator(
+            Factor(
+                data = state.kpIndex,
+                color = factorColors[3],
                 modifier = Modifier
                     .widthIn(max = 120.dp)
                     .weight(1f),
-                progress = emptyList(),
-                background = Color.Gray,
-                strokeWidth = 4.dp,
             )
         }
         Spacer(Modifier.height(24.dp))
         Spacer(Modifier.weight(1f))
-        Slider(
+        TimeSlider(
+            data = state.timeSliderData,
+            onEvent = onEvent,
             modifier = Modifier
                 .windowInsetsPadding(
                     WindowInsets.safeContent.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
                 ),
-            value = state.timeSliderData.value.epochSeconds.toFloat(),
-            onValueChange = {
-                val time = Instant.fromEpochSeconds(it.toLong())
-                onEvent(Event.SelectTime(time))
-            },
-            valueRange = state.timeSliderData.range.let {
-                val start = it.start.epochSeconds.toFloat()
-                val end = it.endInclusive.epochSeconds.toFloat()
-                start..end
-            },
         )
     }
+}
+
+@Composable
+private fun Place(place: PlaceData, color: Color, modifier: Modifier = Modifier) {
+    val locale = remember { Locale.getDefault() }
+    Text(
+        modifier = modifier,
+        text = textRef(place.name).uppercase(locale),
+        color = color,
+        textAlign = TextAlign.Center,
+    )
+}
+
+@Composable
+private fun AuroraChance(data: AuroraChanceData, modifier: Modifier = Modifier) {
+    // FIXME come up with a more sophisticated way to handle the animation
+    val animatedStacks = data.progressStack.map { chance ->
+        val animated by animateFloatAsState(chance)
+        animated
+    }
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        StackedNeonProgressIndicator(
+            modifier = Modifier
+                .widthIn(max = 400.dp)
+                .fillMaxWidth(0.7f),
+            progress = animatedStacks.mapIndexed { i, chance ->
+                ProgressPart(chance, factorColors[i])
+            },
+            background = Color.Gray,
+            strokeWidth = 12.dp,
+            neonRadius = 24.dp,
+        )
+        Column(
+            modifier = Modifier.fillMaxWidth(0.8f),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = textRef(data.percentage),
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = textRef(data.text), // FIXME Upper case in VM
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+@Composable
+private fun Factor(data: FactorData, color: Color, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        StackedNeonProgressIndicator(
+            progress = listOf(ProgressPart(data.progress, color)),
+            background = Color.Gray,
+            strokeWidth = 4.dp,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = textRef(data.text),
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun TimeSlider(data: TimeSliderData, onEvent: (Event) -> Unit, modifier: Modifier = Modifier) {
+    Slider(
+        modifier = modifier,
+        value = data.value.epochSeconds.toFloat(),
+        onValueChange = {
+            val time = Instant.fromEpochSeconds(it.toLong())
+            onEvent(Event.SelectTime(time))
+        },
+        valueRange = data.range.let {
+            val start = it.start.epochSeconds.toFloat()
+            val end = it.endInclusive.epochSeconds.toFloat()
+            start..end
+        },
+    )
 }
 
 @Preview
@@ -177,10 +217,15 @@ private fun PreviewCurrent() {
         Success(
             modifier = Modifier.fillMaxSize(),
             state = ViewState.Ready.PlaceVisible.Success(
-                placeName = TextRef.string("UMEÅ"),
-                auroraChanceProgressStack = listOf(0.3f, 0.6f, 1f, 0.5f),
-                auroraChancePercentage = TextRef.string("92%"),
-                auroraChanceText = TextRef.string("EXCELLENT CHANCE"),
+                place = PlaceData(TextRef.string("UMEÅ")),
+                auroraChance = AuroraChanceData(
+                    progressStack = listOf(0.3f, 0.1f, 1f, 0.7f),
+                    percentage = TextRef.string("92%"),
+                    text = TextRef.string("EXCELLENT CHANCE"),
+                ),
+                clouds = FactorData(0.1f, TextRef.string("Clear skies")),
+                darkness = FactorData(1f, TextRef.string("Pitch black")),
+                kpIndex = FactorData(0.7f, TextRef.string("6+")),
                 timeSliderData = run {
                     val start = Instant.fromEpochSeconds(0)
                     val end = start.plus(3.days)

@@ -16,9 +16,12 @@ import androidx.lifecycle.lifecycleScope
 import com.ioki.textref.TextRef
 import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
+import se.gustavkarlsson.skylight.android.feature.main.viewmodel.AuroraChanceData
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.Event
+import se.gustavkarlsson.skylight.android.feature.main.viewmodel.FactorData
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.MainViewModel
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.MainViewModelComponent
+import se.gustavkarlsson.skylight.android.feature.main.viewmodel.PlaceData
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.TimeSliderData
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.ViewState
 import se.gustavkarlsson.skylight.android.lib.navigation.Screen
@@ -99,10 +102,15 @@ object MainScreen : Screen {
 private fun PreviewContent() {
     Content(
         state = ViewState.Ready.PlaceVisible.Success(
-            placeName = TextRef.string("UMEÅ"),
-            auroraChanceProgressStack = listOf(0.3f, 0.6f, 1f, 0.5f),
-            auroraChancePercentage = TextRef.string("92%"),
-            auroraChanceText = TextRef.string("EXCELLENT CHANCE"),
+            place = PlaceData(TextRef.string("UMEÅ")),
+            auroraChance = AuroraChanceData(
+                progressStack = listOf(0.3f, 0.6f, 1f, 0.5f),
+                percentage = TextRef.string("92%"),
+                text = TextRef.string("EXCELLENT CHANCE"),
+            ),
+            clouds = FactorData(0.1f, TextRef.string("Clear skies")),
+            darkness = FactorData(1f, TextRef.string("Pitch black")),
+            kpIndex = FactorData(0.7f, TextRef.string("6+")),
             timeSliderData = run {
                 val start = Instant.fromEpochSeconds(0)
                 val end = start.plus(3.days)

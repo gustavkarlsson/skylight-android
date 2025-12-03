@@ -135,12 +135,53 @@ internal class StateToViewStateMapper(
         forecast: AuroraForecastData,
     ): ViewState.Ready.PlaceVisible.Success {
         return ViewState.Ready.PlaceVisible.Success(
-            placeName = createPlaceName(state),
-            auroraChanceProgressStack = createAuroraChanceProgressStacks(state),
-            auroraChancePercentage = createChancePercentage(state),
-            auroraChanceText = createAuroraChanceText(state),
+            place = PlaceData(createPlaceName(state)),
+            auroraChance = AuroraChanceData(
+                progressStack = createAuroraChanceProgressStacks(state),
+                percentage = createChancePercentage(state),
+                text = createAuroraChanceText(state),
+            ),
+            clouds = createCloudsFactor(state),
+            darkness = createDarknessFactor(state),
+            kpIndex = createKpIndexFactor(state),
             timeSliderData = createTimeSliderData(state.currentTime, state.selectedTime, forecast),
         )
+    }
+
+    private fun createCloudsFactor(state: State.Ready): FactorData {
+        return getSelectedAuroraData(state)
+            .map { data -> data.weather }
+            .map { weather ->
+                FactorData(
+                    progress = weatherChanceEvaluator.evaluate(weather).value.toFloat(),
+                    text = weatherFormatter.format(weather),
+                )
+            }
+            .getOrElse { FactorData(progress = 0f, text = TextRef.string("Unknown")) } // FIXME string
+    }
+
+    private fun createDarknessFactor(state: State.Ready): FactorData {
+        return getSelectedAuroraData(state)
+            .map { data -> data.darkness }
+            .map { darkness ->
+                FactorData(
+                    progress = darknessChanceEvaluator.evaluate(darkness).value.toFloat(),
+                    text = darknessFormatter.format(darkness),
+                )
+            }
+            .getOrElse { FactorData(progress = 0f, text = TextRef.string("Unknown")) } // FIXME string
+    }
+
+    private fun createKpIndexFactor(state: State.Ready): FactorData {
+        return getSelectedAuroraData(state)
+            .map { data -> data.kpIndex }
+            .map { kpIndex ->
+                FactorData(
+                    progress = kpIndexChanceEvaluator.evaluate(kpIndex).value.toFloat(),
+                    text = kpIndexFormatter.format(kpIndex),
+                )
+            }
+            .getOrElse { FactorData(progress = 0f, text = TextRef.string("Unknown")) } // FIXME string
     }
 
     private fun createAuroraChanceProgressStacks(state: State.Ready): List<Float> {
