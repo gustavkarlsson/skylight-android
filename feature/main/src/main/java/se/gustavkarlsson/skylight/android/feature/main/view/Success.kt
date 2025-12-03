@@ -180,10 +180,13 @@ private fun AuroraChance(data: AuroraChanceData, modifier: Modifier = Modifier) 
         ) {
             Text(
                 text = textRef(data.percentage),
+                style = Typography.displayMedium,
                 textAlign = TextAlign.Center,
             )
+            val locale = remember { Locale.getDefault() }
             Text(
-                text = textRef(data.text), // FIXME Upper case in VM
+                text = textRef(data.text).uppercase(locale),
+                style = Typography.labelLarge,
                 textAlign = TextAlign.Center,
             )
         }
@@ -210,6 +213,7 @@ private fun Factor(data: FactorData, icon: ImageVector, color: Color, modifier: 
         Spacer(Modifier.height(4.dp))
         Text(
             text = textRef(data.text),
+            style = Typography.labelLarge,
             textAlign = TextAlign.Center,
         )
     }
