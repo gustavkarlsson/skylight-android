@@ -33,8 +33,8 @@ fun StackedNeonProgressIndicator(
     progress: List<ProgressPart>,
     background: Color,
     strokeWidth: Dp,
-    neonRadius: Dp = strokeWidth,
     modifier: Modifier = Modifier,
+    neonRadius: Dp = strokeWidth * 2,
 ) {
     val totalProgress = if (progress.isEmpty()) {
         0f

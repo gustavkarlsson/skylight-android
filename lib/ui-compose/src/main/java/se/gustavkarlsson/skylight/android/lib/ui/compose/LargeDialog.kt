@@ -136,7 +136,7 @@ fun LargeDialog(
             Spacer(modifier = Modifier.height(16.dp))
 
             CompositionLocalProvider(
-                LocalTextStyle provides Typography.displaySmall.copy(textAlign = TextAlign.Center),
+                LocalTextStyle provides Typography.headlineLarge.copy(textAlign = TextAlign.Center),
             ) {
                 title()
             }
