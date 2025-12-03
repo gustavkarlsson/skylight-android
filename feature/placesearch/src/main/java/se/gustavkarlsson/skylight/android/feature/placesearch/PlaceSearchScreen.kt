@@ -102,7 +102,7 @@ object PlaceSearchScreen : Screen {
 
 @Composable
 private fun Content(state: ViewState, cameraMoves: Flow<Location>) {
-    FullScreenScaffold {
+    FullScreenScaffold(allowBackButton = false) {
         Column {
             val focusManager = LocalFocusManager.current
             TopBar(

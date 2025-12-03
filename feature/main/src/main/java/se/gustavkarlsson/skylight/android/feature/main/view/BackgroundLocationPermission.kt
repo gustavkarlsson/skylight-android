@@ -27,7 +27,6 @@ internal fun RequiresBackgroundLocationPermissionUseDialog(
     onClickTurnOffNotifications: () -> Unit,
 ) {
     FullScreenDialog(
-        modifier = Modifier,
         image = {
             Icon(
                 modifier = Modifier

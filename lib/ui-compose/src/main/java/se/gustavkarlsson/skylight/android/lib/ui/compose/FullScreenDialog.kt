@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
@@ -17,11 +18,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -32,13 +31,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -47,8 +44,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.receiveAsFlow
-import se.gustavkarlsson.skylight.android.core.utils.mapState
-import se.gustavkarlsson.skylight.android.lib.navigation.navigator
 
 @Composable
 fun FullScreenDialog(
@@ -58,9 +53,8 @@ fun FullScreenDialog(
     body: @Composable () -> Unit,
     actions: @Composable ColumnScope.() -> Unit = {},
     errorSnackbarMessages: Flow<SnackbarData> = emptyFlow(),
-    allowBackButton: Boolean = true,
 ) {
-    Box(modifier = modifier.background(Colors.background)) {
+    Box(modifier = modifier.fillMaxSize().background(Colors.background)) {
         Column(
             modifier = Modifier
                 .matchParentSize()
@@ -92,20 +86,6 @@ fun FullScreenDialog(
             actions()
         }
 
-        if (allowBackButton) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .windowInsetsPadding(
-                        WindowInsets.safeDrawing
-                            .only(WindowInsetsSides.Top + WindowInsetsSides.Start),
-                    )
-                    .padding(start = 4.dp, top = 8.dp),
-            ) {
-                AutomaticBackButton()
-            }
-        }
-
         val snackbarHostState = remember { SnackbarHostState() }
         LaunchedEffect(errorSnackbarMessages) {
             errorSnackbarMessages.collectLatest { snackbarData ->
@@ -129,25 +109,6 @@ fun FullScreenDialog(
         ) { snackbarData ->
             ErrorSnackbar(snackbarData)
         }
-    }
-}
-
-@Composable
-private fun AutomaticBackButton() {
-    if (LocalInspectionMode.current) {
-        BackButton(onClick = {})
-    } else {
-        val showBackButton by navigator.backstackChanges.mapState { it.new.screens.size > 1 }.collectAsState()
-        if (showBackButton) {
-            BackButton(onClick = navigator::closeScreen)
-        }
-    }
-}
-
-@Composable
-private fun BackButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
-    IconButton(modifier = modifier, onClick = onClick) {
-        Icon(IconsMirrored.ArrowBack, contentDescription = null)
     }
 }
 

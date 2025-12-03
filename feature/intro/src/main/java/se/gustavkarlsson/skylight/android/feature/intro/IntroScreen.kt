@@ -61,7 +61,7 @@ private fun Content(
     onContinueClicked: () -> Unit,
     allowBackButton: Boolean = true,
 ) {
-    FullScreenScaffold {
+    FullScreenScaffold(allowBackButton = allowBackButton) {
         FullScreenDialog(
             modifier = Modifier,
             image = {
@@ -91,7 +91,6 @@ private fun Content(
                     Text(text = stringResource(CoreR.string.privacy_policy))
                 }
             },
-            allowBackButton = allowBackButton,
         )
     }
 }
