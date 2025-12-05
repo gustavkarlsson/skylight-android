@@ -9,13 +9,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import se.gustavkarlsson.skylight.android.core.utils.mapState
 import se.gustavkarlsson.skylight.android.lib.navigation.navigator
 
+// FIXME consider always showing the app bar, but allow it to be transparent
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FullScreenScaffold(
@@ -43,7 +44,8 @@ fun FullScreenScaffold(
         modifier = modifier.background(Colors.background),
         topBar = {
             if (showTopAppBar) {
-                TopAppBar(
+                CenterAlignedTopAppBar(
+                    expandedHeight = 96.dp,
                     colors = TopAppBarDefaults.topAppBarColors(), // FIXME update colors
                     navigationIcon = {
                         if (allowBackButton) {

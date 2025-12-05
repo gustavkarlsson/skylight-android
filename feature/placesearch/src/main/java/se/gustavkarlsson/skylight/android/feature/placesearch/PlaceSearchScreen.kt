@@ -12,28 +12,25 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.FocusInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeFloatingActionButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -73,9 +70,10 @@ import se.gustavkarlsson.skylight.android.lib.navigation.Screen
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceId
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceTag
 import se.gustavkarlsson.skylight.android.lib.ui.compose.FullScreenScaffold
+import se.gustavkarlsson.skylight.android.lib.ui.compose.Icons
 import se.gustavkarlsson.skylight.android.lib.ui.compose.IconsMirrored
-import se.gustavkarlsson.skylight.android.lib.ui.compose.coerceAtLeast
 import se.gustavkarlsson.skylight.android.lib.ui.compose.collectAsLifecycleAwareState
+import se.gustavkarlsson.skylight.android.lib.ui.compose.plus
 import se.gustavkarlsson.skylight.android.lib.ui.getOrRegisterService
 import android.location.Location as AndroidLocation
 
@@ -102,104 +100,93 @@ object PlaceSearchScreen : Screen {
 
 @Composable
 private fun Content(state: ViewState, cameraMoves: Flow<Location>) {
-    FullScreenScaffold(allowBackButton = false) {
-        Column {
-            val focusManager = LocalFocusManager.current
-            // FIXME use scaffold top bar instead?
-            TopBar(
+    val focusManager = LocalFocusManager.current
+    FullScreenScaffold(
+        topBarTitle = {
+            TopBarContent(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(8.dp),
                 state = state,
                 focusManager = focusManager,
-                contentPadding = WindowInsets.safeDrawing
-                    .only(WindowInsetsSides.Top + WindowInsetsSides.Start + WindowInsetsSides.End)
-                    .asPaddingValues().coerceAtLeast(PaddingValues(16.dp)),
             )
-            Box {
-                Map(
-                    modifier = Modifier.fillMaxSize(),
-                    state = state,
-                    cameraMoves = cameraMoves,
-                    contentPadding = WindowInsets.safeDrawing
-                        .only(WindowInsetsSides.Start + WindowInsetsSides.End + WindowInsetsSides.Bottom)
-                        .exclude(WindowInsets.ime)
-                        .asPaddingValues(),
-                )
-                state.onClickSave?.let { onClick ->
-                    SaveButton(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .windowInsetsPadding(
-                                WindowInsets.safeDrawing
-                                    .only(WindowInsetsSides.Bottom)
-                                    .exclude(WindowInsets.ime),
-                            )
-                            .padding(bottom = 16.dp),
-                        onClick = onClick,
-                    )
-                }
-                SearchResults(
-                    modifier = Modifier.fillMaxSize(),
-                    state = state,
-                    focusManager = focusManager,
-                    contentPadding = WindowInsets.safeDrawing
-                        .only(WindowInsetsSides.Start + WindowInsetsSides.End + WindowInsetsSides.Bottom)
-                        .asPaddingValues(),
+        },
+        allowBackButton = false,
+    ) { contentPadding ->
+        Box(modifier = Modifier.fillMaxSize()) {
+            Map(
+                modifier = Modifier.matchParentSize(),
+                state = state,
+                cameraMoves = cameraMoves,
+                contentPadding = contentPadding,
+            )
+            state.onClickSave?.let { onClick ->
+                SaveButton(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(contentPadding)
+                        .padding(bottom = 16.dp),
+                    onClick = onClick,
                 )
             }
+            SearchResults(
+                modifier = Modifier.matchParentSize(),
+                state = state,
+                focusManager = focusManager,
+                contentPadding = contentPadding + WindowInsets.ime.asPaddingValues(),
+            )
         }
-        state.saveDialog?.let { dialog ->
-            SaveDialog(dialog)
-        }
+    }
+    state.saveDialog?.let { dialog ->
+        SaveDialog(dialog)
     }
 }
 
 @Composable
-private fun TopBar(
+private fun TopBarContent(
     state: ViewState,
     focusManager: FocusManager,
-    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
 ) {
-    Surface {
-        val interactionSource = remember { MutableInteractionSource() }
-        LaunchedEffect(interactionSource) {
-            interactionSource.interactions.filterIsInstance<FocusInteraction.Focus>().collect {
-                state.onFocusSearchField()
-            }
+    val interactionSource = remember { MutableInteractionSource() }
+    LaunchedEffect(interactionSource) {
+        interactionSource.interactions.filterIsInstance<FocusInteraction.Focus>().collect {
+            state.onFocusSearchField()
         }
-        OutlinedTextField(
-            modifier = Modifier
-                .padding(contentPadding)
-                .fillMaxWidth(),
-            value = state.searchTextFieldValue,
-            onValueChange = state.onSearchTextFieldValueChange,
-            leadingIcon = {
-                IconButton(
-                    onClick = {
-                        focusManager.clearFocus()
-                        state.onBack()
-                    },
-                ) {
-                    Icon(IconsMirrored.ArrowBack, contentDescription = null)
-                }
-            },
-            label = {
-                Text("Search for a place") // FIXME string resource
-            },
-            placeholder = {
-                Text("Umeå") // FIXME string resource
-            },
-            keyboardOptions = KeyboardOptions(
-                capitalization = KeyboardCapitalization.Sentences,
-                autoCorrectEnabled = true,
-                keyboardType = KeyboardType.Text,
-                imeAction = ImeAction.Search,
-                showKeyboardOnFocus = false,
-            ),
-            singleLine = true,
-            interactionSource = interactionSource,
-        )
     }
+    OutlinedTextField(
+        modifier = modifier,
+        value = state.searchTextFieldValue,
+        onValueChange = state.onSearchTextFieldValueChange,
+        leadingIcon = {
+            IconButton(
+                onClick = {
+                    focusManager.clearFocus()
+                    state.onBack()
+                },
+            ) {
+                Icon(IconsMirrored.ArrowBack, contentDescription = null)
+            }
+        },
+        label = {
+            Text("Search for a place") // FIXME string resource
+        },
+        placeholder = {
+            Text("Umeå") // FIXME string resource
+        },
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.Sentences,
+            autoCorrectEnabled = true,
+            keyboardType = KeyboardType.Text,
+            imeAction = ImeAction.Search,
+            showKeyboardOnFocus = false,
+        ),
+        singleLine = true,
+        interactionSource = interactionSource,
+    )
 }
 
+// FIXME add loading indicator until map loads
 @Composable
 private fun Map(
     state: ViewState,
@@ -260,10 +247,12 @@ private fun Map(
 
 @Composable
 private fun SaveButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    LargeFloatingActionButton(
+    ExtendedFloatingActionButton(
         modifier = modifier,
         onClick = onClick,
     ) {
+        Icon(Icons.Save, contentDescription = null)
+        Spacer(Modifier.width(4.dp))
         Text("Save") // FIXME string resource
     }
 }
@@ -284,13 +273,14 @@ private fun SearchResults(
         visibilityThreshold = IntSize.VisibilityThreshold,
     )
     AnimatedVisibility(
+        modifier = modifier,
         visible = state.showSearch,
         enter = expandVertically(animationSpec, Alignment.Top),
         exit = shrinkVertically(animationSpec, Alignment.Top),
     ) {
         Surface {
+            // FIXME empty state and maybe loading state
             LazyColumn(
-                modifier = modifier,
                 contentPadding = contentPadding,
             ) {
                 // TODO Show something when no result could be found

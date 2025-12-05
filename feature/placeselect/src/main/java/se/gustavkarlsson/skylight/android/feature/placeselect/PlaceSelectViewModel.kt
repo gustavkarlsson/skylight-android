@@ -159,7 +159,7 @@ internal class PlaceSelectViewModel(
             key = id.value,
             title = TextRef.string(name),
             subtitle = null,
-            icon = Icons.History,
+            icon = Icons.History, // FIXME find better icon
             trailingIcon = if (notificationsEnabled) {
                 Icons.Notifications
             } else {
