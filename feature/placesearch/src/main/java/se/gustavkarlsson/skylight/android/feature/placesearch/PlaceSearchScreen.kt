@@ -105,6 +105,7 @@ private fun Content(state: ViewState, cameraMoves: Flow<Location>) {
     FullScreenScaffold(allowBackButton = false) {
         Column {
             val focusManager = LocalFocusManager.current
+            // FIXME use scaffold top bar instead?
             TopBar(
                 state = state,
                 focusManager = focusManager,

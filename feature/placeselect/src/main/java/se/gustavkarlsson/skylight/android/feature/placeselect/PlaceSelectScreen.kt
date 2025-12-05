@@ -2,12 +2,8 @@ package se.gustavkarlsson.skylight.android.feature.placeselect
 
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.items
@@ -24,10 +20,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeFloatingActionButton
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -74,52 +68,42 @@ object PlaceSelectScreen : Screen {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Content(state: ViewState, onSettingsClicked: () -> Unit) {
-    FullScreenScaffold {
-        Scaffold( // FIXME Remove this scaffold
-            contentWindowInsets = WindowInsets.safeDrawing.only(
-                WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
-            ),
-            topBar = {
-                TopAppBar(
-                    windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
-                    title = {
-                        Text("Places") // FIXME don't hardcode
-                    },
-                    actions = {
-                        IconButton(onClick = onSettingsClicked) {
-                            Icon(Icons.Settings, contentDescription = stringResource(CoreR.string.settings))
-                        }
-                    },
-                )
-            },
-            floatingActionButton = {
-                LargeFloatingActionButton(
-                    onClick = state.onClickSearchFab,
-                ) {
-                    Icon(Icons.Search, contentDescription = null)
-                }
-            },
-        ) { contentPadding ->
-            LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = contentPadding) {
+    FullScreenScaffold(
+        topBarTitle = {
+            Text("Places") // FIXME don't hardcode
+        },
+        topBarActions = {
+            IconButton(onClick = onSettingsClicked) {
+                Icon(Icons.Settings, contentDescription = stringResource(CoreR.string.settings))
+            }
+        },
+        floatingActionButton = {
+            LargeFloatingActionButton(
+                onClick = state.onClickSearchFab,
+            ) {
+                Icon(Icons.Search, contentDescription = null)
+            }
+        },
+    ) { contentPadding ->
+        LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = contentPadding) {
+            stickyHeader {
+                StickyHeader("Current place") // FIXME don't hardcode
+            }
+            item {
+                PlaceItem(state.currentPlaceItem)
+            }
+            if (state.savedItems.isNotEmpty()) {
                 stickyHeader {
-                    StickyHeader("Current place") // FIXME don't hardcode
+                    StickyHeader("Saved places") // FIXME don't hardcode
                 }
-                item {
-                    PlaceItem(state.currentPlaceItem)
-                }
-                if (state.savedItems.isNotEmpty()) {
-                    stickyHeader {
-                        StickyHeader("Saved places") // FIXME don't hardcode
-                    }
-                    items(state.savedItems, key = { item -> item.key }) { item ->
-                        PlaceItem(item)
-                    }
+                items(state.savedItems, key = { item -> item.key }) { item ->
+                    PlaceItem(item)
                 }
             }
         }
-        state.deleteDialogData?.let { dialogData ->
-            Dialog(dialogData)
-        }
+    }
+    state.deleteDialogData?.let { dialogData ->
+        Dialog(dialogData)
     }
 }
 

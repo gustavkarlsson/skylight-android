@@ -64,8 +64,9 @@ private fun Content(
     errors: Flow<Unit>,
 ) {
     val errorMessage = stringResource(R.string.google_play_services_install_failed)
-    FullScreenScaffold {
+    FullScreenScaffold { contentPadding ->
         FullScreenDialog(
+            contentPadding = contentPadding,
             image = {
                 Image(
                     modifier = Modifier

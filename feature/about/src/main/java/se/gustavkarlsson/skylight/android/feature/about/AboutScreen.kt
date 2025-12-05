@@ -42,8 +42,9 @@ object AboutScreen : Screen {
 
 @Composable
 private fun Content(text: String) {
-    FullScreenScaffold {
+    FullScreenScaffold { contentPadding ->
         FullScreenDialog(
+            contentPadding = contentPadding,
             image = {
                 Image(
                     modifier = Modifier

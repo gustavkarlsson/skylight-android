@@ -61,9 +61,9 @@ private fun Content(
     onContinueClicked: () -> Unit,
     allowBackButton: Boolean = true,
 ) {
-    FullScreenScaffold(allowBackButton = allowBackButton) {
+    FullScreenScaffold(allowBackButton = allowBackButton) { contentPadding ->
         FullScreenDialog(
-            modifier = Modifier,
+            contentPadding = contentPadding,
             image = {
                 Image(
                     modifier = Modifier

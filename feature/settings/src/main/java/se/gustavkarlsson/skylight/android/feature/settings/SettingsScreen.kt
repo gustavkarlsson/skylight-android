@@ -5,28 +5,20 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,7 +37,6 @@ import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceId
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceTag
 import se.gustavkarlsson.skylight.android.lib.ui.compose.FullScreenScaffold
 import se.gustavkarlsson.skylight.android.lib.ui.compose.Icons
-import se.gustavkarlsson.skylight.android.lib.ui.compose.IconsMirrored
 import se.gustavkarlsson.skylight.android.lib.ui.compose.SkylightTheme
 import se.gustavkarlsson.skylight.android.lib.ui.compose.collectAsLifecycleAwareState
 import se.gustavkarlsson.skylight.android.lib.ui.compose.textRef
@@ -71,7 +62,6 @@ object SettingsScreen : Screen {
             onTriggerLevelChanged = { triggerLevel ->
                 viewModel.onTriggerLevelChanged(triggerLevel)
             },
-            onBackClicked = { navigator.closeScreen() },
             onAboutClicked = { navigator.goTo(screens.about) },
         ) { navigator.goTo(screens.privacyPolicy) }
     }
@@ -84,43 +74,25 @@ private fun Content(
     placesWithTriggerLevelText: String,
     triggerLevelItems: List<TriggerLevelItem>,
     onTriggerLevelChanged: (TriggerLevel) -> Unit,
-    onBackClicked: () -> Unit,
     onAboutClicked: () -> Unit,
     onPrivacyPolicyClicked: () -> Unit,
 ) {
-    FullScreenScaffold {
-        Scaffold( // FIXME Remove this scaffold
-            contentWindowInsets = WindowInsets.safeDrawing.only(
-                WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
-            ),
-            topBar = {
-                TopAppBar(
-                    windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
-                    navigationIcon = {
-                        IconButton(onClick = onBackClicked) {
-                            Icon(IconsMirrored.ArrowBack, contentDescription = null)
-                        }
-                    },
-                    title = {
-                        Text(stringResource(CoreR.string.settings))
-                    },
-                )
-            },
-        ) { paddingValues ->
-            Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .padding(paddingValues),
-            ) {
-                TriggerLevelItem(
-                    notificationLevelText,
-                    placesWithTriggerLevelText,
-                    triggerLevelItems,
-                    onTriggerLevelChanged,
-                )
-                AboutItem(onClick = onAboutClicked)
-                PrivacyPolicyItem(onClick = onPrivacyPolicyClicked)
-            }
+    FullScreenScaffold(
+        topBarTitle = { Text(stringResource(CoreR.string.settings)) },
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(paddingValues),
+        ) {
+            TriggerLevelItem(
+                notificationLevelText,
+                placesWithTriggerLevelText,
+                triggerLevelItems,
+                onTriggerLevelChanged,
+            )
+            AboutItem(onClick = onAboutClicked)
+            PrivacyPolicyItem(onClick = onPrivacyPolicyClicked)
         }
     }
 }
@@ -232,7 +204,6 @@ private fun PreviewContent() {
             placesWithTriggerLevelText = "2 places",
             triggerLevelItems = emptyList(),
             onTriggerLevelChanged = {},
-            onBackClicked = {},
             onAboutClicked = {},
         ) {}
     }
