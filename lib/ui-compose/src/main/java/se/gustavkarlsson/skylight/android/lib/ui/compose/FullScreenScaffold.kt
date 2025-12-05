@@ -1,11 +1,8 @@
 package se.gustavkarlsson.skylight.android.lib.ui.compose
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Settings
@@ -21,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -33,43 +31,34 @@ import se.gustavkarlsson.skylight.android.lib.navigation.navigator
 fun FullScreenScaffold(
     modifier: Modifier = Modifier,
     allowBackButton: Boolean = true,
-    topBarTitle: (@Composable () -> Unit)? = null,
-    topBarActions: (@Composable RowScope.() -> Unit)? = null,
+    topBarBackgroundColor: Color = Colors.surface,
+    topBarTitle: @Composable () -> Unit = {},
+    topBarActions: @Composable RowScope.() -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
     floatingActionButtonPosition: FabPosition = FabPosition.End,
-    content: @Composable BoxScope.(PaddingValues) -> Unit,
+    content: @Composable (PaddingValues) -> Unit,
 ) {
-    val showTopAppBar = topBarTitle != null || topBarActions != null
     Scaffold(
         modifier = modifier.background(Colors.background),
         topBar = {
-            if (showTopAppBar) {
-                CenterAlignedTopAppBar(
-                    expandedHeight = 96.dp,
-                    colors = TopAppBarDefaults.topAppBarColors(), // FIXME update colors
-                    navigationIcon = {
-                        if (allowBackButton) {
-                            AutomaticBackButton()
-                        }
-                    },
-                    title = topBarTitle ?: {},
-                    actions = topBarActions ?: {},
-                )
-            }
+            CenterAlignedTopAppBar(
+                expandedHeight = 96.dp,
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = topBarBackgroundColor,
+                ), // FIXME update colors
+                navigationIcon = {
+                    if (allowBackButton) {
+                        AutomaticBackButton()
+                    }
+                },
+                title = topBarTitle,
+                actions = topBarActions,
+            )
         },
         floatingActionButton = floatingActionButton,
         floatingActionButtonPosition = floatingActionButtonPosition,
     ) { contentPadding ->
-        Box(modifier = Modifier.fillMaxSize()) {
-            content(contentPadding)
-            if (!showTopAppBar) {
-                AutomaticBackButton(
-                    modifier = Modifier
-                        .padding(contentPadding)
-                        .padding(top = 8.dp, start = 4.dp),
-                )
-            }
-        }
+        content(contentPadding)
     }
 }
 

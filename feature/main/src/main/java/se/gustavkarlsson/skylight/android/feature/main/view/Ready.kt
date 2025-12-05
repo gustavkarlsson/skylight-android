@@ -33,7 +33,10 @@ internal fun Ready(
     onClickGrantLocationPermission: () -> Unit,
     onClickOpenSettings: () -> Unit,
 ) {
-    FullScreenScaffold { paddingValues ->
+    // FIXME hoist title and add it to scaffold
+    FullScreenScaffold(
+        topBarTitle = { Text("Aurora chance") },
+    ) { contentPadding ->
         when (state) {
             ViewState.Ready.PlaceVisible.Loading -> {
                 // FIXME loading state
@@ -45,7 +48,7 @@ internal fun Ready(
 
             is ViewState.Ready.PlaceVisible.Success -> {
                 Success(
-                    modifier = Modifier.padding(paddingValues),
+                    contentPadding = contentPadding,
                     state = state,
                     onEvent = onEvent,
                 )
@@ -53,7 +56,7 @@ internal fun Ready(
 
             is ViewState.Ready.RequiresLocationPermission.UseDialog -> {
                 FullScreenDialog(
-                    modifier = Modifier.padding(paddingValues),
+                    modifier = Modifier.padding(contentPadding),
                     image = { LocationIcon() },
                     title = {
                         Text(text = stringResource(R.string.location_permission_title))
@@ -77,7 +80,7 @@ internal fun Ready(
 
             is ViewState.Ready.RequiresLocationPermission.UseAppSettings -> {
                 FullScreenDialog(
-                    modifier = Modifier.padding(paddingValues),
+                    modifier = Modifier.padding(contentPadding),
                     image = { LocationIcon() },
                     title = {
                         Text(text = stringResource(R.string.location_permission_denied_forever_title))
@@ -102,7 +105,7 @@ internal fun Ready(
             is ViewState.Ready.RequiresLocationService -> {
                 val activity = requireNotNull(LocalActivity.current)
                 FullScreenDialog(
-                    modifier = Modifier.padding(paddingValues),
+                    modifier = Modifier.padding(contentPadding),
                     image = { LocationIcon() },
                     title = {
                         Text(text = stringResource(R.string.location_service_disabled_title))

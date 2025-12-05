@@ -2,7 +2,12 @@ package se.gustavkarlsson.skylight.android.feature.about
 
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,9 +47,9 @@ object AboutScreen : Screen {
 
 @Composable
 private fun Content(text: String) {
-    FullScreenScaffold { contentPadding ->
+    FullScreenScaffold { _ ->
         FullScreenDialog(
-            contentPadding = contentPadding,
+            contentPadding = WindowInsets.safeDrawing.exclude(WindowInsets.ime).asPaddingValues(),
             image = {
                 Image(
                     modifier = Modifier
