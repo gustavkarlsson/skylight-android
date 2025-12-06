@@ -3,9 +3,15 @@ package se.gustavkarlsson.skylight.android.feature.placesearch
 import androidx.activity.compose.BackHandler
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
@@ -25,6 +31,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -186,7 +193,6 @@ private fun TopBarContent(
     )
 }
 
-// FIXME add loading indicator until map loads
 @Composable
 private fun Map(
     state: ViewState,
@@ -194,54 +200,79 @@ private fun Map(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
-    val cameraPositionState = rememberCameraPositionState()
-    LaunchedEffect(cameraPositionState, cameraPositionState.isMoving) {
-        if (cameraPositionState.isMoving) {
-            state.onCameraMoving()
+    Box(modifier = modifier) {
+        var mapLoaded by remember { mutableStateOf(false) }
+        if (!mapLoaded) {
+            // Loading indicator
+            val infinite = rememberInfiniteTransition(label = "infinite")
+            val animatedMapLoadingIconAlpha by infinite.animateFloat(
+                initialValue = 0.3f,
+                targetValue = 0.6f,
+                animationSpec = infiniteRepeatable(
+                    tween(durationMillis = 1200, easing = FastOutSlowInEasing),
+                    RepeatMode.Reverse,
+                ),
+                label = "alpha",
+            )
+            Icon(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .fillMaxSize(0.3f)
+                    .alpha(animatedMapLoadingIconAlpha),
+                imageVector = Icons.Map,
+                contentDescription = null,
+            )
         }
-    }
-    LaunchedEffect(cameraMoves) {
-        cameraMoves.collect { location ->
-            val update = CameraUpdateFactory.newLatLngZoom(location.toLatLng(), 13f)
-            cameraPositionState.animate(update)
-        }
-    }
-    val selectedPlaceMarkerState = state.selectedLocation?.let {
-        rememberUpdatedMarkerState(position = it.toLatLng())
-    }
-    var mapLoaded by remember { mutableStateOf(false) }
-    GoogleMap(
-        modifier = modifier.alpha(if (mapLoaded) 1f else 0f),
-        onMapLoaded = { mapLoaded = true },
-        cameraPositionState = cameraPositionState,
-        properties = MapProperties(
-            isMyLocationEnabled = state.enableMyLocation,
-            maxZoomPreference = 17f,
-        ),
-        uiSettings = MapUiSettings(
-            rotationGesturesEnabled = false,
-            tiltGesturesEnabled = false,
-            myLocationButtonEnabled = state.onClickMyLocationButton != null,
-        ),
-        onMapClick = { latLng ->
-            state.onClickMapLocation(latLng.toLocation())
-        },
-        onMyLocationClick = { latLng ->
-            state.onClickMapLocation(latLng.toLocation())
-        },
-        onMyLocationButtonClick = state.onClickMyLocationButton?.let { onClick ->
-            {
-                onClick()
-                true
+        val cameraPositionState = rememberCameraPositionState()
+        LaunchedEffect(cameraPositionState, cameraPositionState.isMoving) {
+            if (cameraPositionState.isMoving) {
+                state.onCameraMoving()
             }
-        },
-        onPOIClick = { poi ->
-            state.onClickMapLocation(poi.latLng.toLocation())
-        },
-        contentPadding = contentPadding,
-        mapColorScheme = ComposeMapColorScheme.DARK,
-    ) {
-        selectedPlaceMarkerState?.let { Marker(it) }
+        }
+        LaunchedEffect(cameraMoves) {
+            cameraMoves.collect { location ->
+                val update = CameraUpdateFactory.newLatLngZoom(location.toLatLng(), 13f)
+                cameraPositionState.animate(update)
+            }
+        }
+        val selectedPlaceMarkerState = state.selectedLocation?.let {
+            rememberUpdatedMarkerState(position = it.toLatLng())
+        }
+        GoogleMap(
+            modifier = Modifier
+                .matchParentSize()
+                .alpha(if (mapLoaded) 1f else 0f),
+            onMapLoaded = { mapLoaded = true },
+            cameraPositionState = cameraPositionState,
+            properties = MapProperties(
+                isMyLocationEnabled = state.enableMyLocation,
+                maxZoomPreference = 17f,
+            ),
+            uiSettings = MapUiSettings(
+                rotationGesturesEnabled = false,
+                tiltGesturesEnabled = false,
+                myLocationButtonEnabled = state.onClickMyLocationButton != null,
+            ),
+            onMapClick = { latLng ->
+                state.onClickMapLocation(latLng.toLocation())
+            },
+            onMyLocationClick = { latLng ->
+                state.onClickMapLocation(latLng.toLocation())
+            },
+            onMyLocationButtonClick = state.onClickMyLocationButton?.let { onClick ->
+                {
+                    onClick()
+                    true
+                }
+            },
+            onPOIClick = { poi ->
+                state.onClickMapLocation(poi.latLng.toLocation())
+            },
+            contentPadding = contentPadding,
+            mapColorScheme = ComposeMapColorScheme.DARK,
+        ) {
+            selectedPlaceMarkerState?.let { Marker(it) }
+        }
     }
 }
 
