@@ -2,6 +2,7 @@ package se.gustavkarlsson.skylight.android.feature.main.view.progressindicator
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -31,10 +32,11 @@ data class ProgressPart(val progress: Float, val color: Color) {
 @Composable
 fun StackedNeonProgressIndicator(
     progress: List<ProgressPart>,
-    background: Color,
+    remainingGlowColor: Color,
     strokeWidth: Dp,
     modifier: Modifier = Modifier,
     neonRadius: Dp = strokeWidth * 2,
+    neonAlphaMultiplier: Float = 1f,
 ) {
     val totalProgress = if (progress.isEmpty()) {
         0f
@@ -46,9 +48,10 @@ fun StackedNeonProgressIndicator(
         strokeWidth.toPx()
     }
     val neonRadiusPx = with(LocalDensity.current) {
-        neonRadius.toPx() // FIXME set as parameter
+        neonRadius.toPx()
     }
-    val pieces = rememberPieces(totalProgress, progress, strokeWidthPx, neonRadiusPx, background)
+    val pieces =
+        rememberPieces(totalProgress, progress, strokeWidthPx, neonRadiusPx, neonAlphaMultiplier, remainingGlowColor)
     Canvas(
         modifier
             .aspectRatio(1f)
@@ -72,31 +75,35 @@ private fun rememberPieces(
     progress: List<ProgressPart>,
     strokeWidthPx: Float,
     neonRadiusPx: Float,
-    background: Color,
-): List<CirclePiece> = remember(totalProgress, progress, strokeWidthPx, neonRadiusPx, background) {
-    val startAngle = 270f // Start at 12 o'clock
-    val totalSweepAngle = totalProgress * 360f
-    progress.fold(emptyList<CirclePiece>()) { list, part ->
-        val startAngle = list.lastOrNull()?.let { it.startAngle + it.sweepAngle } ?: startAngle
-        val sweepAngle = (part.progress * 360f) / progress.size
-        val paint = createNeonPaint(
-            strokeColor = part.color,
-            strokeWidthPx = strokeWidthPx,
-            neonColor = part.color.copy(alpha = part.color.alpha * 0.5f),
-            neonRadiusPx = neonRadiusPx,
-        )
-        val piece = CirclePiece(startAngle = startAngle, sweepAngle = sweepAngle, paint = paint)
-        list + piece
-    } + run {
-        val paint = createNeonPaint(
-            strokeColor = background,
-            strokeWidthPx = strokeWidthPx,
-            neonColor = background.copy(alpha = background.alpha * 0.5f),
-            neonRadiusPx = neonRadiusPx,
-        )
-        CirclePiece(startAngle = startAngle + totalSweepAngle, sweepAngle = 360f - totalSweepAngle, paint = paint)
+    neonAlphaMultiplier: Float,
+    remainingGlowColor: Color,
+): List<CirclePiece> =
+    remember(totalProgress, progress, strokeWidthPx, neonRadiusPx, neonAlphaMultiplier, remainingGlowColor) {
+        val startAngle = 270f // Start at 12 o'clock
+        val totalSweepAngle = totalProgress * 360f
+        // Progress parts
+        progress.fold(emptyList<CirclePiece>()) { list, part ->
+            val startAngle = list.lastOrNull()?.let { it.startAngle + it.sweepAngle } ?: startAngle
+            val sweepAngle = (part.progress * 360f) / progress.size
+            val paint = createNeonPaint(
+                strokeColor = part.color,
+                strokeWidthPx = strokeWidthPx,
+                neonColor = part.color.copy(alpha = part.color.alpha * neonAlphaMultiplier),
+                neonRadiusPx = neonRadiusPx,
+            )
+            val piece = CirclePiece(startAngle = startAngle, sweepAngle = sweepAngle, paint = paint)
+            list + piece
+        } + run {
+            // Remaining glow
+            val paint = createNeonPaint(
+                strokeColor = Color.Transparent,
+                strokeWidthPx = strokeWidthPx,
+                neonColor = remainingGlowColor.copy(alpha = remainingGlowColor.alpha * neonAlphaMultiplier),
+                neonRadiusPx = neonRadiusPx,
+            )
+            CirclePiece(startAngle = startAngle + totalSweepAngle, sweepAngle = 360f - totalSweepAngle, paint = paint)
+        }
     }
-}
 
 private fun createNeonPaint(strokeColor: Color, strokeWidthPx: Float, neonColor: Color, neonRadiusPx: Float): Paint {
     return Paint().also {
@@ -141,13 +148,16 @@ private fun DrawScope.drawCircularIndicator(
 @Composable
 private fun StackedNeonProgressIndicatorPreview() {
     StackedNeonProgressIndicator(
-        modifier = Modifier.size(100.dp),
+        modifier = Modifier
+            .padding(25.dp)
+            .size(100.dp),
         progress = listOf(
             ProgressPart(0.25f, Color.Red),
             ProgressPart(0.5f, Color.Green),
             ProgressPart(1f, Color.Blue),
         ),
-        background = Color.Gray,
-        strokeWidth = 4.dp,
+        remainingGlowColor = Color.Gray.copy(alpha = 0.3f),
+        strokeWidth = 8.dp,
+        neonRadius = 15.dp,
     )
 }

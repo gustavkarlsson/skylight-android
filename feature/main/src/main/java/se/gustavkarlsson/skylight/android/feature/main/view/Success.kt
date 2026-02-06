@@ -165,7 +165,7 @@ private fun AuroraChance(data: AuroraChanceData, modifier: Modifier = Modifier) 
             progress = animatedStacks.mapIndexed { i, chance ->
                 ProgressPart(chance, factorColors[i])
             },
-            background = Color.Gray,
+            remainingGlowColor = Color.Gray.copy(alpha = 0.3f),
             strokeWidth = 12.dp,
             neonRadius = 24.dp,
         )
@@ -194,7 +194,7 @@ private fun Factor(data: FactorData, icon: ImageVector, color: Color, modifier: 
         Box(contentAlignment = Alignment.Center) {
             StackedNeonProgressIndicator(
                 progress = listOf(ProgressPart(data.progress, color)),
-                background = Color.Gray,
+                remainingGlowColor = Color.Gray.copy(alpha = 0.3f),
                 strokeWidth = 4.dp,
             )
             Icon(
