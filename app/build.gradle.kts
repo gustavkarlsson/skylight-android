@@ -119,7 +119,7 @@ android {
         getByName("debug")
     }
 
-    setFlavorDimensions(listOf("environment"))
+    flavorDimensions += "environment"
 
     productFlavors {
         create("production") {

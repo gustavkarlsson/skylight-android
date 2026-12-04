@@ -39,7 +39,7 @@ android {
         buildConfigField("long", "BUILD_TIME_MILLIS", "${buildTime}L")
     }
 
-    setFlavorDimensions(listOf("environment"))
+    flavorDimensions += "environment"
 
     productFlavors {
         create("production") {

@@ -11,7 +11,7 @@ android {
 
     buildFeatures.buildConfig = true
 
-    setFlavorDimensions(listOf("environment"))
+    flavorDimensions += "environment"
 
     productFlavors {
         create("production") {

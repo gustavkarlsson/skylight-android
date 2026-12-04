@@ -9,7 +9,7 @@ android {
     commonConfig()
     composeConfig()
 
-    setFlavorDimensions(listOf("environment"))
+    flavorDimensions += "environment"
     namespace = "se.gustavkarlsson.skylight.android.feature.settings"
 }
 
