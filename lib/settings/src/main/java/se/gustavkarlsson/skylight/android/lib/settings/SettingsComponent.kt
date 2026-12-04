@@ -40,9 +40,7 @@ abstract class SettingsComponent internal constructor(
         settingsRepository: SettingsRepository,
     ): ModuleStarter {
         val driver = AndroidSqliteDriver(Database.Schema, context, "settings.db")
-        val database = Database(driver)
-        val queries = database.dbSettingsQueries
-        return SettingsModuleStarter(queries, settingsRepository, dispatcher)
+        return SettingsModuleStarter(driver, settingsRepository, dispatcher)
     }
 
     companion object {

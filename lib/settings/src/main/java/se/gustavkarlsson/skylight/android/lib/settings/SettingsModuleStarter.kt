@@ -2,6 +2,7 @@ package se.gustavkarlsson.skylight.android.lib.settings
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
+import app.cash.sqldelight.db.SqlDriver
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -11,24 +12,26 @@ import se.gustavkarlsson.skylight.android.lib.places.PlaceId
 import se.gustavkarlsson.skylight.android.lib.settings.db.DbSettingsQueries
 
 internal class SettingsModuleStarter(
-    private val oldQueries: DbSettingsQueries,
+    private val oldDriver: SqlDriver,
     private val settingsRepository: SettingsRepository,
     private val dispatcher: CoroutineDispatcher,
 ) : ModuleStarter {
     override fun start() {
-        runBlocking {
-            migrateFromSqlDelightToDataStore()
+        oldDriver.use { driver ->
+            runBlocking {
+                migrateFromSqlDelightToDataStore(Database(driver).dbSettingsQueries)
+            }
         }
     }
 
-    private suspend fun migrateFromSqlDelightToDataStore() {
-        val oldSettings = getOldSettings()
+    private suspend fun migrateFromSqlDelightToDataStore(oldQueries: DbSettingsQueries) {
+        val oldSettings = getOldSettings(oldQueries)
         migrateNotificationTriggerLevel(oldSettings)
         migratePlacesWithNotification(oldSettings)
         oldQueries.deleteAll()
     }
 
-    private suspend fun getOldSettings() =
+    private suspend fun getOldSettings(oldQueries: DbSettingsQueries) =
         oldQueries
             .selectAll { placeId, levelId ->
                 PlaceId.fromLong(placeId) to triggerLevelFromOldId(levelId)
