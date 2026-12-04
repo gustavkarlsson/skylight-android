@@ -1,11 +1,11 @@
 [versions]
 
 # Tooling
-androidGradlePlugin = "8.13.0-rc02"
-jgit = "6.10.0.202406032230-r"
-kotlin = "2.2.10" # Must match ksp version
+androidGradlePlugin = "9.5.3"
+jgit = "7.8.1.202611041320-r"
+kotlin = "2.5.0"
 ktlintGradle = "12.3.0"
-playPublisher = "3.12.1"
+playPublisher = "4.1.2"
 
 # App
 androidActivity = "1.10.1"
@@ -21,11 +21,11 @@ composeBom = "2025.08.01"
 composeConstraintLayout = "1.1.1"
 conveyor = "cc93e41adc" # TODO use release version
 firebaseBom = "34.2.0"
-crashlyticsGradle = "3.0.6" # Make sure this matches the bom: https://firebase.google.com/support/release-notes/android
+crashlyticsGradle = "3.0.8" # Make sure this matches the bom: https://firebase.google.com/support/release-notes/android
 dataStore = "1.1.7"
-googleServices = "4.4.3"
+googleServices = "4.6.0"
 kotlinDateTime = "0.7.1"
-ksp = "2.2.10-2.0.2" # Must match Kotlin version
+ksp = "2.3.15"
 kotlinInject = "0.7.2"
 kotlinxCoroutines = "1.10.2"
 kotlinxSerialization = "1.9.0"
@@ -37,10 +37,10 @@ okHttp = "5.1.0"
 playServicesGcm = "17.0.0"
 playServicesLocation = "21.3.0"
 protobuf = "4.32.0"
-protobufGradle = "0.9.5"
+protobufGradle = "0.10.1"
 retrofit = "3.0.0"
 solarPositioning = "2.0.6"
-sqldelight = "1.5.4" # TODO Upgrade to 2.x
+sqldelight = "2.4.1"
 store = "5.0.0"
 textref = "3.1.0"
 
@@ -97,8 +97,8 @@ protobuf-javalite = { module = "com.google.protobuf:protobuf-javalite", version.
 retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
 retrofit-kotlinx-serialization = { module = "com.squareup.retrofit2:converter-kotlinx-serialization", version.ref = "retrofit" }
 solarpositioning = { module = "net.e175.klaus:solarpositioning", version.ref = "solarPositioning" }
-sqldelight-android-driver = { module = "com.squareup.sqldelight:android-driver", version.ref = "sqldelight" }
-sqldelight-coroutines-extensions = { module = "com.squareup.sqldelight:coroutines-extensions", version.ref = "sqldelight" }
+sqldelight-android-driver = { module = "app.cash.sqldelight:android-driver", version.ref = "sqldelight" }
+sqldelight-coroutines-extensions = { module = "app.cash.sqldelight:coroutines-extensions", version.ref = "sqldelight" }
 store = { module = "org.mobilenativefoundation.store:store5", version.ref = "store" }
 textref = { module = "com.github.ioki-mobility:TextRef", version.ref = "textref" }
 
@@ -110,7 +110,7 @@ ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 protobuf = { id = "com.google.protobuf", version.ref = "protobufGradle" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }
-sqldelight = { id = "com.squareup.sqldelight", version.ref = "sqldelight" }
+sqldelight = { id = "app.cash.sqldelight", version.ref = "sqldelight" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 googleservices = { id = "com.google.gms.google-services", version.ref = "googleServices" }
 crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "crashlyticsGradle" }

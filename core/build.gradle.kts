@@ -1,11 +1,11 @@
 plugins {
     id("com.android.library")
-    kotlin("android")
     alias(libs.plugins.ksp)
 }
 
 android {
     commonConfig()
+    buildFeatures.resValues = true
     defaultConfig {
         resValue("string", "app_name", APP_NAME)
     }

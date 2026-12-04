@@ -1,6 +1,5 @@
 plugins {
     id("com.android.library")
-    kotlin("android")
     alias(libs.plugins.ksp)
     kotlin("plugin.parcelize")
     alias(libs.plugins.compose.compiler)
@@ -12,7 +11,7 @@ android {
 
     buildFeatures.buildConfig = true
 
-    setFlavorDimensions(listOf("environment"))
+    flavorDimensions += "environment"
 
     productFlavors {
         create("production") {

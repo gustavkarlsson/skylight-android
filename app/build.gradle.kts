@@ -1,6 +1,7 @@
+import com.android.build.api.variant.ResValue
+
 plugins {
     id("com.android.application")
-    kotlin("android")
     alias(libs.plugins.ksp)
     kotlin("plugin.parcelize")
     alias(libs.plugins.googleservices)
@@ -88,6 +89,7 @@ android {
     composeConfig()
 
     buildFeatures.buildConfig = true
+    buildFeatures.resValues = true
 
     defaultConfig {
         applicationId = "se.gustavkarlsson.skylight.android"
@@ -117,7 +119,7 @@ android {
         getByName("debug")
     }
 
-    setFlavorDimensions(listOf("environment"))
+    flavorDimensions += "environment"
 
     productFlavors {
         create("production") {
@@ -133,22 +135,6 @@ android {
         }
     }
 
-    applicationVariants.all {
-        val isProductionRelease = buildType.name == "release" && flavorName == "production"
-
-        @Suppress("DEPRECATION")
-        val manifestAName = buildString {
-            if (isProductionRelease) {
-                append(APP_NAME)
-            } else {
-                append(APP_INITIALS)
-                append(' ')
-                append(flavorName.take(3).capitalize())
-                append(buildType.name.take(3).capitalize())
-            }
-        }
-        resValue("string", "app_name_manifest", manifestAName)
-    }
     packaging {
         with(resources.excludes) {
             add("META-INF/licenses/**")
@@ -157,6 +143,29 @@ android {
         }
     }
     namespace = "se.gustavkarlsson.skylight.android"
+}
+
+androidComponents {
+    onVariants { variant ->
+        val flavorName = variant.flavorName.orEmpty()
+        val buildTypeName = variant.buildType.orEmpty()
+        val isProductionRelease = buildTypeName == "release" && flavorName == "production"
+
+        val manifestAName = buildString {
+            if (isProductionRelease) {
+                append(APP_NAME)
+            } else {
+                append(APP_INITIALS)
+                append(' ')
+                append(flavorName.take(3).replaceFirstChar(Char::uppercaseChar))
+                append(buildTypeName.take(3).replaceFirstChar(Char::uppercaseChar))
+            }
+        }
+        variant.resValues.put(
+            variant.makeResValueKey("string", "app_name_manifest"),
+            ResValue(manifestAName),
+        )
+    }
 }
 
 dependencies {

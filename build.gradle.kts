@@ -19,9 +19,7 @@ allprojects {
 
     tasks.withType<KotlinCompile> {
         compilerOptions {
-            freeCompilerArgs.add("-opt-in=kotlin.RequiresOptIn")
-            freeCompilerArgs.add("-opt-in=kotlin.time.ExperimentalTime")
-            freeCompilerArgs.add("-XXLanguage:+PropertyParamAnnotationDefaultTargetMode")
+            progressiveMode.set(true)
         }
     }
 
@@ -32,17 +30,10 @@ allprojects {
     }
 
     afterEvaluate {
-        extensions.findByType<KotlinProjectExtension>()?.apply {
-            jvmToolchain(17)
-            sourceSets.all {
-                languageSettings {
-                    progressiveMode = true
-                }
-            }
-        }
+        extensions.findByType<KotlinProjectExtension>()?.jvmToolchain(17)
     }
 }
 
-task<Delete>("clean") {
+tasks.register<Delete>("clean") {
     delete(layout.buildDirectory)
 }

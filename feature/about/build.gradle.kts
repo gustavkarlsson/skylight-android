@@ -9,7 +9,6 @@ buildscript {
 
 plugins {
     id("com.android.library")
-    kotlin("android")
     alias(libs.plugins.ksp)
     kotlin("plugin.parcelize")
     alias(libs.plugins.compose.compiler)
@@ -23,8 +22,8 @@ android {
 
     defaultConfig {
         val repo = RepositoryBuilder().run {
-            gitDir = File(rootDir, "/.git")
             readEnvironment()
+            findGitDir(rootDir)
             build()
         }
         val head = repo.exactRef("HEAD")
@@ -40,7 +39,7 @@ android {
         buildConfigField("long", "BUILD_TIME_MILLIS", "${buildTime}L")
     }
 
-    setFlavorDimensions(listOf("environment"))
+    flavorDimensions += "environment"
 
     productFlavors {
         create("production") {

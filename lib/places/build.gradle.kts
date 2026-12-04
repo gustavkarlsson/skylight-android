@@ -1,6 +1,5 @@
 plugins {
     id("com.android.library")
-    kotlin("android")
     alias(libs.plugins.ksp)
     alias(libs.plugins.sqldelight)
 }
@@ -11,9 +10,12 @@ android {
 }
 
 sqldelight {
-    database("Database") {
-        schemaOutputDirectory = file("src/main/sqldelight")
-        verifyMigrations = true
+    databases {
+        create("Database") {
+            packageName.set("se.gustavkarlsson.skylight.android.lib.places")
+            schemaOutputDirectory.set(file("src/main/sqldelight"))
+            verifyMigrations.set(true)
+        }
     }
 }
 

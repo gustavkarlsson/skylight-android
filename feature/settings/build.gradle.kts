@@ -1,6 +1,5 @@
 plugins {
     id("com.android.library")
-    kotlin("android")
     alias(libs.plugins.ksp)
     kotlin("plugin.parcelize")
     alias(libs.plugins.compose.compiler)
@@ -10,7 +9,7 @@ android {
     commonConfig()
     composeConfig()
 
-    setFlavorDimensions(listOf("environment"))
+    flavorDimensions += "environment"
     namespace = "se.gustavkarlsson.skylight.android.feature.settings"
 }
 
