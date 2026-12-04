@@ -1,6 +1,5 @@
 plugins {
     id("com.android.library")
-    kotlin("android")
     alias(libs.plugins.ksp)
     kotlin("plugin.serialization")
 }
