@@ -23,8 +23,8 @@ android {
 
     defaultConfig {
         val repo = RepositoryBuilder().run {
-            gitDir = File(rootDir, "/.git")
             readEnvironment()
+            findGitDir(rootDir)
             build()
         }
         val head = repo.exactRef("HEAD")

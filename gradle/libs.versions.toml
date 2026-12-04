@@ -2,7 +2,7 @@
 
 # Tooling
 androidGradlePlugin = "8.13.0-rc02"
-jgit = "6.10.0.202406032230-r"
+jgit = "7.8.1.202611041320-r"
 kotlin = "2.2.10" # Must match ksp version
 ktlintGradle = "12.3.0"
 playPublisher = "3.12.1"
