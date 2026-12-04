@@ -12,9 +12,12 @@ android {
 }
 
 sqldelight {
-    database("Database") {
-        schemaOutputDirectory = file("src/main/sqldelight")
-        verifyMigrations = true
+    databases {
+        create("Database") {
+            packageName.set("se.gustavkarlsson.skylight.android.lib.settings")
+            schemaOutputDirectory.set(file("src/main/sqldelight"))
+            verifyMigrations.set(true)
+        }
     }
 }
 

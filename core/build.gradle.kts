@@ -6,6 +6,7 @@ plugins {
 
 android {
     commonConfig()
+    buildFeatures.resValues = true
     defaultConfig {
         resValue("string", "app_name", APP_NAME)
     }

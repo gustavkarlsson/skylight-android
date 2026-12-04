@@ -88,6 +88,7 @@ android {
     composeConfig()
 
     buildFeatures.buildConfig = true
+    buildFeatures.resValues = true
 
     defaultConfig {
         applicationId = "se.gustavkarlsson.skylight.android"
