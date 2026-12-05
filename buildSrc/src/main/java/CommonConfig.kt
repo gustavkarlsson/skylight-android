@@ -1,7 +1,11 @@
 import com.android.build.api.dsl.CommonExtension
 
 fun CommonExtension.commonConfig() {
-    compileSdk = 36
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     packaging.resources.excludes += listOf(
         "META-INF/LICENSE",
