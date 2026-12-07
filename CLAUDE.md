@@ -1,0 +1,31 @@
+# Skylight Android
+
+Android app that notifies users when aurora (northern lights) spotting conditions are good. Published on the [Google Play Store](https://play.google.com/store/apps/details?id=se.gustavkarlsson.skylight.android).
+
+Kotlin, Jetpack Compose, kotlin-inject (KSP), coroutines. Multi-module Gradle build: `:app`, `:core`, `:lib:*`, `:feature:*` — see the `architecture` skill before adding or moving modules.
+
+- Verify with `./gradlew check` (tests + ktlint; same as CI).
+- Flavors: `production` and `develop`.
+
+## Setup
+
+Credentials are kept out of git. Without them:
+- a missing `app/google-services.json` (Firebase/Crashlytics) breaks the build;
+- a missing API key only logs a Gradle warning, and that API fails at runtime.
+
+| What | How to provide |
+|---|---|
+| `app/google-services.json` | Download the file from the Firebase console and put it there |
+| `openweathermap_api_key` (`lib:weather`) | Set it as a Gradle property |
+| `mapbox_api_key` (`lib:geocoder`) | Set it as a Gradle property |
+
+A Gradle property can be set in any of these places:
+- `~/.gradle/gradle.properties`;
+- the module's own `gradle.properties` (gitignored in both modules);
+- an `ORG_GRADLE_PROJECT_<name>` env var.
+
+Release-only:
+- `app/play-service-account.json` for publishing;
+- the signing properties `android_store_file`, `android_store_password`, `android_key_alias` and `android_key_password`. Without them, `app/dummy-keystore.jks` is used.
+
+`.github/workflows/release.yml` shows how CI provides all of them.
