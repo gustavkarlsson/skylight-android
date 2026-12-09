@@ -3,7 +3,7 @@ package se.gustavkarlsson.skylight.android.feature.about
 import com.ioki.textref.TextRef
 import kotlinx.datetime.toJavaLocalDateTime
 import kotlinx.datetime.toLocalDateTime
-import me.tatarka.inject.annotations.Inject
+import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.VersionCode
 import se.gustavkarlsson.skylight.android.core.VersionName
 import se.gustavkarlsson.skylight.android.core.ViewModelScope

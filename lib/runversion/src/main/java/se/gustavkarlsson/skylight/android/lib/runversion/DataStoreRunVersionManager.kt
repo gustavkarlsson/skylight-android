@@ -1,6 +1,7 @@
 package se.gustavkarlsson.skylight.android.lib.runversion
 
 import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.Preferences
@@ -8,15 +9,14 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.first
-import me.tatarka.inject.annotations.Inject
+import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.VersionCode
 import se.gustavkarlsson.skylight.android.core.logging.logDebug
 import se.gustavkarlsson.skylight.android.core.logging.logWarn
 import java.io.IOException
 
-@Inject
-internal class DataStoreRunVersionManager(
-    context: Context,
+internal class DataStoreRunVersionManager @Inject constructor(
+    @ApplicationContext context: Context,
     @VersionCode private val currentVersionCode: Int,
 ) : RunVersionManager {
 

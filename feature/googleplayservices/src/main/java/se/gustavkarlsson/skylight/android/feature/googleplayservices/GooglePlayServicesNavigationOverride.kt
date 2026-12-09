@@ -1,14 +1,13 @@
 package se.gustavkarlsson.skylight.android.feature.googleplayservices
 
-import me.tatarka.inject.annotations.Inject
+import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.lib.navigation.Backstack
 import se.gustavkarlsson.skylight.android.lib.navigation.NavigationOverride
 import se.gustavkarlsson.skylight.android.lib.navigation.Screen
 
 private val REQUIRING_SCREEN_NAMES = setOf(Screen.Type.Main)
 
-@Inject
-internal class GooglePlayServicesNavigationOverride(
+internal class GooglePlayServicesNavigationOverride @Inject constructor(
     private val googlePlayServicesChecker: GmsGooglePlayServicesChecker,
 ) : NavigationOverride {
     override val priority = 8

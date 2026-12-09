@@ -1,13 +1,12 @@
 package se.gustavkarlsson.skylight.android.lib.geomaglocation
 
 import com.ioki.textref.TextRef
-import me.tatarka.inject.annotations.Inject
+import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.services.Formatter
 import java.util.Locale
 
-@Inject
-internal class GeomagLocationFormatter(
-    private val locale: () -> Locale,
+internal class GeomagLocationFormatter @Inject constructor(
+    private val locale: @JvmSuppressWildcards () -> Locale,
 ) : Formatter<GeomagLocation> {
     override fun format(value: GeomagLocation): TextRef {
         val latitude = value.latitude

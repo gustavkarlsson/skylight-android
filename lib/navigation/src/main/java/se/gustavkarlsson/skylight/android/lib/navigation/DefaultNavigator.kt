@@ -4,16 +4,16 @@ import arrow.core.NonEmptyList
 import arrow.core.getOrElse
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import me.tatarka.inject.annotations.Inject
+import javax.inject.Inject
+import javax.inject.Singleton
 import se.gustavkarlsson.skylight.android.core.logging.logError
 import se.gustavkarlsson.skylight.android.core.logging.logInfo
 import se.gustavkarlsson.skylight.android.core.utils.nonEmpty
 
-@Inject
-@NavigationScope // TODO Scope to Activity instead using a ViewModel?
-internal class DefaultNavigator(
+@Singleton // TODO Scope to Activity instead using a ViewModel?
+internal class DefaultNavigator @Inject constructor(
     private val defaultScreen: Screen,
-    private val overrides: Set<NavigationOverride>,
+    private val overrides: Set<@JvmSuppressWildcards NavigationOverride>,
 ) : Navigator {
 
     private val mutableBackstackChanges = let {

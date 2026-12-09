@@ -1,48 +1,37 @@
 package se.gustavkarlsson.skylight.android.lib.kpindex
 
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import dagger.Provides
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.serialization.json.Json
-import me.tatarka.inject.annotations.Component
-import me.tatarka.inject.annotations.Provides
-import me.tatarka.inject.annotations.Scope
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import org.mobilenativefoundation.store.store5.MemoryPolicy
 import org.mobilenativefoundation.store.store5.StoreBuilder
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
-import se.gustavkarlsson.skylight.android.core.CoreComponent
 import se.gustavkarlsson.skylight.android.core.Io
 import se.gustavkarlsson.skylight.android.core.services.ChanceEvaluator
 import se.gustavkarlsson.skylight.android.core.services.Formatter
-import se.gustavkarlsson.skylight.android.lib.okhttp.OkHttpComponent
 import se.gustavkarlsson.skylight.android.lib.time.Time
-import se.gustavkarlsson.skylight.android.lib.time.TimeComponent
-import kotlin.annotation.AnnotationTarget.CLASS
-import kotlin.annotation.AnnotationTarget.FUNCTION
-import kotlin.annotation.AnnotationTarget.PROPERTY_GETTER
+import javax.inject.Singleton
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-@Component
-@KpIndexScope
-public abstract class KpIndexComponent internal constructor(
-    @Component internal val coreComponent: CoreComponent,
-    @Component internal val timeComponent: TimeComponent,
-    @Component internal val okhttpComponent: OkHttpComponent,
-) {
-
-    @get:Provides
-    public val kpIndexFormatter: Formatter<KpIndex> = KpIndexFormatter
-
-    @get:Provides
-    public val kpIndexEvaluator: ChanceEvaluator<KpIndex> = KpIndexEvaluator
-
-    public abstract val kpIndexProvider: KpIndexProvider
+@Module
+@InstallIn(SingletonComponent::class)
+internal object KpIndexModule {
+    @Provides
+    fun kpIndexFormatter(): Formatter<KpIndex> = KpIndexFormatter
 
     @Provides
-    @KpIndexScope
-    internal fun kpIndexProvider(
+    fun kpIndexEvaluator(): ChanceEvaluator<KpIndex> = KpIndexEvaluator
+
+    @Provides
+    @Singleton
+    fun kpIndexProvider(
         okHttpClient: OkHttpClient,
         @Io dispatcher: CoroutineDispatcher,
         time: Time,
@@ -64,24 +53,9 @@ public abstract class KpIndexComponent internal constructor(
             dispatcher = dispatcher,
             time = time,
         )
-
         val expiry = (pollingInterval / 2)
         val cachePolicy = MemoryPolicy.builder<Unit, KpIndex>().setExpireAfterWrite(expiry).build()
-
         val store = StoreBuilder.from(fetcher).cachePolicy(cachePolicy).build()
-
         return StoreKpIndexProvider(store = store)
     }
-
-    public companion object {
-        public val instance: KpIndexComponent = KpIndexComponent::class.create(
-            coreComponent = CoreComponent.instance,
-            timeComponent = TimeComponent.instance,
-            okhttpComponent = OkHttpComponent.instance,
-        )
-    }
 }
-
-@Scope
-@Target(CLASS, FUNCTION, PROPERTY_GETTER)
-private annotation class KpIndexScope

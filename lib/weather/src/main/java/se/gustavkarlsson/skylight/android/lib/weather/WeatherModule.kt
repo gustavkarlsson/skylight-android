@@ -1,49 +1,38 @@
 package se.gustavkarlsson.skylight.android.lib.weather
 
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import dagger.Provides
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.serialization.json.Json
-import me.tatarka.inject.annotations.Component
-import me.tatarka.inject.annotations.Provides
-import me.tatarka.inject.annotations.Scope
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import org.mobilenativefoundation.store.store5.MemoryPolicy
 import org.mobilenativefoundation.store.store5.StoreBuilder
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
-import se.gustavkarlsson.skylight.android.core.CoreComponent
 import se.gustavkarlsson.skylight.android.core.Io
 import se.gustavkarlsson.skylight.android.core.services.ChanceEvaluator
 import se.gustavkarlsson.skylight.android.core.services.Formatter
 import se.gustavkarlsson.skylight.android.lib.location.ApproximatedLocation
-import se.gustavkarlsson.skylight.android.lib.okhttp.OkHttpComponent
 import se.gustavkarlsson.skylight.android.lib.time.Time
-import se.gustavkarlsson.skylight.android.lib.time.TimeComponent
-import kotlin.annotation.AnnotationTarget.CLASS
-import kotlin.annotation.AnnotationTarget.FUNCTION
-import kotlin.annotation.AnnotationTarget.PROPERTY_GETTER
+import javax.inject.Singleton
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-@Component
-@WeatherScope
-public abstract class WeatherComponent internal constructor(
-    @Component internal val coreComponent: CoreComponent,
-    @Component internal val okhttpComponent: OkHttpComponent,
-    @Component internal val timeComponent: TimeComponent,
-) {
-
-    public abstract val weatherProvider: WeatherProvider
-
-    @get:Provides
-    public val weatherFormatter: Formatter<Weather> = WeatherFormatter
-
-    @get:Provides
-    public val weatherEvaluator: ChanceEvaluator<Weather> = WeatherEvaluator
+@Module
+@InstallIn(SingletonComponent::class)
+internal object WeatherModule {
+    @Provides
+    fun weatherFormatter(): Formatter<Weather> = WeatherFormatter
 
     @Provides
-    @WeatherScope
-    internal fun weatherProvider(
+    fun weatherEvaluator(): ChanceEvaluator<Weather> = WeatherEvaluator
+
+    @Provides
+    @Singleton
+    fun weatherProvider(
         okHttpClient: OkHttpClient,
         @Io dispatcher: CoroutineDispatcher,
         time: Time,
@@ -69,32 +58,17 @@ public abstract class WeatherComponent internal constructor(
             dispatcher = dispatcher,
             time = time,
         )
-
         val expiry = (pollingInterval / 2)
         val cachePolicy = MemoryPolicy.builder<ApproximatedLocation, Weather>()
             .setExpireAfterWrite(expiry)
             .setMaxSize(16)
             .build()
-
         val store = StoreBuilder.from(createFetcher)
             .cachePolicy(cachePolicy)
             .build()
-
         return StoreWeatherProvider(
             store = store,
             approximationMeters = 1000.0,
         )
     }
-
-    public companion object {
-        public val instance: WeatherComponent = WeatherComponent::class.create(
-            coreComponent = CoreComponent.instance,
-            okhttpComponent = OkHttpComponent.instance,
-            timeComponent = TimeComponent.instance,
-        )
-    }
 }
-
-@Scope
-@Target(CLASS, FUNCTION, PROPERTY_GETTER)
-private annotation class WeatherScope

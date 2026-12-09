@@ -33,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.parcelize.Parcelize
+import se.gustavkarlsson.skylight.android.core.createViewModelEntryPoint
 import se.gustavkarlsson.skylight.android.core.entities.TriggerLevel
 import se.gustavkarlsson.skylight.android.lib.navigation.Screen
 import se.gustavkarlsson.skylight.android.lib.navigation.navigator
@@ -55,8 +56,8 @@ public object SettingsScreen : Screen {
 
     @Composable
     override fun Content(activity: AppCompatActivity, tag: ServiceTag) {
-        val viewModel = getOrRegisterService(VIEW_MODE_ID, tag) {
-            SettingsViewModelComponent.build().viewModel()
+        val viewModel = activity.getOrRegisterService(VIEW_MODE_ID, tag) {
+            activity.createViewModelEntryPoint<SettingsViewModelEntryPoint>().settingsViewModel
         }
         val viewState by viewModel.state.collectAsLifecycleAwareState()
         Content(
@@ -66,9 +67,9 @@ public object SettingsScreen : Screen {
             onTriggerLevelChanged = { triggerLevel ->
                 viewModel.onTriggerLevelChanged(triggerLevel)
             },
-            onBackClicked = { navigator.closeScreen() },
-            onAboutClicked = { navigator.goTo(screens.about) },
-        ) { navigator.goTo(screens.privacyPolicy) }
+            onBackClicked = { activity.navigator.closeScreen() },
+            onAboutClicked = { activity.navigator.goTo(activity.screens.about) },
+        ) { activity.navigator.goTo(activity.screens.privacyPolicy) }
     }
 }
 

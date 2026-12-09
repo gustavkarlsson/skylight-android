@@ -16,5 +16,5 @@ dependencies {
     implementation(project(":lib:ui-compose"))
     implementation(project(":lib:runversion"))
 
-    ksp(libs.kotlin.inject.compiler)
+    ksp(libs.hilt.compiler)
 }

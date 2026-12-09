@@ -4,7 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.material.icons.filled.Warning
 import arrow.core.Either
 import com.ioki.textref.TextRef
-import me.tatarka.inject.annotations.Inject
+import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.entities.Chance
 import se.gustavkarlsson.skylight.android.core.entities.ChanceLevel
 import se.gustavkarlsson.skylight.android.core.entities.Loadable
@@ -31,8 +31,7 @@ import se.gustavkarlsson.skylight.android.lib.weather.WeatherError
 import kotlin.time.Instant
 import se.gustavkarlsson.skylight.android.core.R as CoreR
 
-@Inject
-internal class StateToViewStateMapper(
+internal class StateToViewStateMapper @Inject constructor(
     private val auroraChanceEvaluator: ChanceEvaluator<CompleteAuroraReport>,
     private val chanceLevelFormatter: Formatter<ChanceLevel>,
     private val darknessChanceEvaluator: ChanceEvaluator<Darkness>,

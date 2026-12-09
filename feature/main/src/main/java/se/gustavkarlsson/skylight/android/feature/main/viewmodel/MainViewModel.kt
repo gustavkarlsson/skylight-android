@@ -2,16 +2,15 @@ package se.gustavkarlsson.skylight.android.feature.main.viewmodel
 
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import me.tatarka.inject.annotations.Inject
+import javax.inject.Inject
 import se.gustavkarlsson.conveyor.Store
 import se.gustavkarlsson.skylight.android.core.ViewModelScope
 import se.gustavkarlsson.skylight.android.core.utils.mapState
 import se.gustavkarlsson.skylight.android.feature.main.state.State
 import se.gustavkarlsson.skylight.android.lib.ui.CoroutineScopedService
 
-@Inject
 @ViewModelScope
-internal class MainViewModel(
+internal class MainViewModel @Inject constructor(
     store: Store<State>,
     private val stateToViewStateMapper: StateToViewStateMapper,
     private val eventHandler: EventHandler,

@@ -19,6 +19,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.parcelize.IgnoredOnParcel
 import kotlinx.parcelize.Parcelize
+import se.gustavkarlsson.skylight.android.core.createViewModelEntryPoint
 import se.gustavkarlsson.skylight.android.lib.navigation.Backstack
 import se.gustavkarlsson.skylight.android.lib.navigation.Screen
 import se.gustavkarlsson.skylight.android.lib.navigation.navigator
@@ -41,12 +42,12 @@ internal data class IntroScreen(private val target: Backstack) : Screen {
 
     @Composable
     override fun Content(activity: AppCompatActivity, tag: ServiceTag) {
-        val viewModel = getOrRegisterService(VIEW_MODEL_ID, tag) {
-            IntroViewModelComponent.build().viewModel
+        val viewModel = activity.getOrRegisterService(VIEW_MODEL_ID, tag) {
+            activity.createViewModelEntryPoint<IntroViewModelEntryPoint>().introViewModel
         }
         Content(
             onPrivacyPolicyClicked = {
-                navigator.goTo(screens.privacyPolicy)
+                activity.navigator.goTo(activity.screens.privacyPolicy)
             },
             onContinueClicked = {
                 viewModel.registerScreenSeen(target)

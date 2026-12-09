@@ -14,7 +14,7 @@ dependencies {
     // DataStore
     implementation(libs.androidx.datastore.preferences)
 
-    ksp(libs.kotlin.inject.compiler)
+    ksp(libs.hilt.compiler)
 
     // Testing
     testImplementation(libs.junit)

@@ -1,18 +1,12 @@
 package se.gustavkarlsson.skylight.android.lib.ui
 
+import android.content.Context
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ScopedService
-import se.gustavkarlsson.skylight.android.lib.scopedservice.ScopedServiceComponent
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceId
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceTag
+import se.gustavkarlsson.skylight.android.lib.scopedservice.serviceCatalog
 
-@PublishedApi
-internal fun registerService(id: ServiceId, tag: ServiceTag, service: ScopedService) {
-    val serviceCatalog = ScopedServiceComponent.instance.serviceCatalog
-    serviceCatalog.register(id, tag, service)
-}
-
-public inline fun <reified T : ScopedService> getService(id: ServiceId): T? {
-    val serviceCatalog = ScopedServiceComponent.instance.serviceCatalog
+public inline fun <reified T : ScopedService> Context.getService(id: ServiceId): T? {
     val service = serviceCatalog[id] ?: return null
     check(service is T) {
         "Service is not of type: ${T::class.java.name} (${service.javaClass.name})"
@@ -20,7 +14,7 @@ public inline fun <reified T : ScopedService> getService(id: ServiceId): T? {
     return service
 }
 
-public inline fun <reified T : ScopedService> getOrRegisterService(
+public inline fun <reified T : ScopedService> Context.getOrRegisterService(
     id: ServiceId,
     tag: ServiceTag,
     createService: () -> T,
@@ -28,6 +22,6 @@ public inline fun <reified T : ScopedService> getOrRegisterService(
     val existingService = getService<T>(id)
     if (existingService != null) return existingService
     val createdService = createService()
-    registerService(id, tag, createdService)
+    serviceCatalog.register(id, tag, createdService)
     return createdService
 }

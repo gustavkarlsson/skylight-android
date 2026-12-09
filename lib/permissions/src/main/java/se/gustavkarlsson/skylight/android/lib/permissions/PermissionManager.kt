@@ -1,6 +1,7 @@
 package se.gustavkarlsson.skylight.android.lib.permissions
 
 import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
@@ -9,13 +10,13 @@ import com.afollestad.assent.coroutines.awaitPermissionsResult
 import com.afollestad.assent.toPermission
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import me.tatarka.inject.annotations.Inject
+import javax.inject.Inject
+import javax.inject.Singleton
 import se.gustavkarlsson.skylight.android.core.logging.logInfo
 
-@Inject
-@PermissionsScope
-internal class PermissionManager(
-    private val context: Context,
+@Singleton
+internal class PermissionManager @Inject constructor(
+    @ApplicationContext private val context: Context,
 ) : PermissionChecker, PermissionRequester {
 
     private val state = MutableStateFlow(getPermissions())

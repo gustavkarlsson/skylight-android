@@ -2,12 +2,11 @@ package se.gustavkarlsson.skylight.android.feature.main.state
 
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterIsInstance
-import me.tatarka.inject.annotations.Inject
+import javax.inject.Inject
 import se.gustavkarlsson.conveyor.Action
 import se.gustavkarlsson.conveyor.AtomicStateFlow
 
-@Inject
-internal class FinishLoadingAction() : Action<State> {
+internal class FinishLoadingAction @Inject constructor() : Action<State> {
     override suspend fun execute(stateFlow: AtomicStateFlow<State>) {
         stateFlow
             .filterIsInstance<State.Loading>()

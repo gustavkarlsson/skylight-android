@@ -1,14 +1,10 @@
 package se.gustavkarlsson.skylight.android.core
 
-import me.tatarka.inject.annotations.Scope
-import kotlin.annotation.AnnotationTarget.CLASS
-import kotlin.annotation.AnnotationTarget.FUNCTION
-import kotlin.annotation.AnnotationTarget.PROPERTY_GETTER
+import javax.inject.Scope
 
+/**
+ * Scope of [ScreenViewModelComponent]: one instance per built component, which is one per screen view model.
+ */
 @Scope
-@Target(CLASS, FUNCTION, PROPERTY_GETTER)
+@Retention(AnnotationRetention.BINARY)
 public annotation class ViewModelScope
-
-@Scope
-@Target(CLASS, FUNCTION, PROPERTY_GETTER)
-internal annotation class CoreScope

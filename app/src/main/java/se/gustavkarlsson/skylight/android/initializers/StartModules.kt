@@ -1,14 +1,9 @@
 package se.gustavkarlsson.skylight.android.initializers
 
-import se.gustavkarlsson.skylight.android.feature.background.BackgroundComponent
-import se.gustavkarlsson.skylight.android.lib.settings.SettingsComponent
+import se.gustavkarlsson.skylight.android.core.ModuleStarter
 
-internal fun startModules() {
-    val moduleStarters = listOf(
-        BackgroundComponent.instance.moduleStarter,
-        SettingsComponent.instance.moduleStarter,
-    )
-    for (starter in moduleStarters) {
+internal fun Set<ModuleStarter>.startAll() {
+    for (starter in this) {
         starter.start()
     }
 }

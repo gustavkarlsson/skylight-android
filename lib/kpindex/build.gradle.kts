@@ -17,7 +17,7 @@ dependencies {
     implementation(libs.bundles.retrofit)
     implementation(libs.bundles.store)
 
-    ksp(libs.kotlin.inject.compiler)
+    ksp(libs.hilt.compiler)
 
     // Testing
     testImplementation(libs.junit)

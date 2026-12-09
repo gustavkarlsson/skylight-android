@@ -1,11 +1,10 @@
 package se.gustavkarlsson.skylight.android.feature.background.notifications
 
-import me.tatarka.inject.annotations.Inject
+import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.feature.background.persistence.LastNotificationRepository
 import se.gustavkarlsson.skylight.android.feature.background.persistence.NotificationRecord
 
-@Inject
-internal class NotificationEvaluatorImpl(
+internal class NotificationEvaluatorImpl @Inject constructor(
     private val lastNotificationRepository: LastNotificationRepository,
     private val outdatedEvaluator: OutdatedEvaluator,
 ) : NotificationEvaluator {

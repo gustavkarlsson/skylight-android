@@ -2,7 +2,7 @@ package se.gustavkarlsson.skylight.android.feature.background.scheduling
 
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
-import me.tatarka.inject.annotations.Inject
+import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.entities.ChanceLevel
 import se.gustavkarlsson.skylight.android.core.services.ChanceEvaluator
 import se.gustavkarlsson.skylight.android.core.utils.nonEmpty
@@ -21,8 +21,7 @@ import se.gustavkarlsson.skylight.android.lib.places.PlacesRepository
 import se.gustavkarlsson.skylight.android.lib.settings.SettingsRepository
 import se.gustavkarlsson.skylight.android.lib.time.Time
 
-@Inject
-internal class BackgroundWorkImpl(
+internal class BackgroundWorkImpl @Inject constructor(
     private val placesRepository: PlacesRepository,
     private val settingsRepository: SettingsRepository,
     private val appVisibilityEvaluator: AppVisibilityEvaluator,

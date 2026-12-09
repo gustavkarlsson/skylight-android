@@ -1,6 +1,7 @@
 package se.gustavkarlsson.skylight.android.feature.background.persistence
 
 import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.Preferences
@@ -9,7 +10,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.first
-import me.tatarka.inject.annotations.Inject
+import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.entities.ChanceLevel
 import se.gustavkarlsson.skylight.android.core.logging.logWarn
 import se.gustavkarlsson.skylight.android.feature.background.notifications.Notification
@@ -18,9 +19,8 @@ import se.gustavkarlsson.skylight.android.lib.places.PlaceId
 import java.io.IOException
 import kotlin.time.Instant
 
-@Inject
-internal class DataStoreLastNotificationRepository(
-    context: Context,
+internal class DataStoreLastNotificationRepository @Inject constructor(
+    @ApplicationContext context: Context,
 ) : LastNotificationRepository {
 
     private val dataStore = context.dataStore

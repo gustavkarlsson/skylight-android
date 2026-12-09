@@ -1,5 +1,6 @@
 package se.gustavkarlsson.skylight.android.feature.googleplayservices
 
+import android.content.Context
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
@@ -28,6 +29,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.parcelize.IgnoredOnParcel
 import kotlinx.parcelize.Parcelize
+import se.gustavkarlsson.skylight.android.core.createViewModelEntryPoint
 import se.gustavkarlsson.skylight.android.lib.navigation.Backstack
 import se.gustavkarlsson.skylight.android.lib.navigation.Screen
 import se.gustavkarlsson.skylight.android.lib.navigation.navigator
@@ -50,17 +52,17 @@ internal data class GooglePlayServicesScreen(private val target: Backstack) : Sc
     @IgnoredOnParcel
     override val type: Screen.Type = Screen.Type.GooglePlayServices
 
-    private val optionalViewModel get() = getService<GooglePlayServicesViewModel>(VIEW_MODEL_ID)
+    private fun optionalViewModel(context: Context) = context.getService<GooglePlayServicesViewModel>(VIEW_MODEL_ID)
 
     @Composable
     override fun Content(activity: AppCompatActivity, tag: ServiceTag) {
-        val viewModel = getOrRegisterService(VIEW_MODEL_ID, tag) {
-            GooglePlayServicesViewModelComponent.build().viewModel
+        val viewModel = activity.getOrRegisterService(VIEW_MODEL_ID, tag) {
+            activity.createViewModelEntryPoint<GooglePlayServicesViewModelEntryPoint>().googlePlayServicesViewModel
         }
         val errorSnackbarVisible = viewModel.error.collectAsLifecycleAwareState()
         LaunchedEffect(key1 = null) {
-            optionalViewModel?.success?.collect {
-                navigator.setBackstack(target)
+            optionalViewModel(activity)?.success?.collect {
+                activity.navigator.setBackstack(target)
             }
         }
         Content(

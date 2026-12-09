@@ -27,5 +27,5 @@ dependencies {
     implementation(libs.bundles.sqldelight)
     implementation(libs.androidx.datastore.preferences)
 
-    ksp(libs.kotlin.inject.compiler)
+    ksp(libs.hilt.compiler)
 }

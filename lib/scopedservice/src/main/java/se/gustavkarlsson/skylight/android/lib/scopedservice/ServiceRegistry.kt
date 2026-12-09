@@ -1,13 +1,13 @@
 package se.gustavkarlsson.skylight.android.lib.scopedservice
 
-import me.tatarka.inject.annotations.Inject
+import javax.inject.Inject
+import javax.inject.Singleton
 import se.gustavkarlsson.skylight.android.core.logging.logDebug
 import se.gustavkarlsson.skylight.android.core.logging.logInfo
 
 // TODO Scope to Activity instead using a ViewModel?
-@Inject
-@ScopedServiceScope
-internal class ServiceRegistry : ServiceCatalog, ServiceClearer {
+@Singleton
+internal class ServiceRegistry @Inject constructor() : ServiceCatalog, ServiceClearer {
     private val services = mutableMapOf<ServiceId, ServiceEntry>()
 
     @Synchronized

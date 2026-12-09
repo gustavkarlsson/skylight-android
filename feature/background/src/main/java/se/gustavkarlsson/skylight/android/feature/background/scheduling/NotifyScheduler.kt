@@ -1,12 +1,13 @@
 package se.gustavkarlsson.skylight.android.feature.background.scheduling
 
 import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
-import me.tatarka.inject.annotations.Inject
+import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.logging.logDebug
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration
@@ -18,7 +19,7 @@ internal class NotifyScheduler(
 ) : Scheduler {
 
     @Inject
-    constructor(context: Context) : this(
+    constructor(@ApplicationContext context: Context) : this(
         appContext = context,
         scheduleInterval = 15.minutes,
     )

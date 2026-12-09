@@ -19,5 +19,5 @@ dependencies {
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.conveyor.core)
 
-    ksp(libs.kotlin.inject.compiler)
+    ksp(libs.hilt.compiler)
 }
