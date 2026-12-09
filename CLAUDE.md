@@ -2,9 +2,9 @@
 
 Android app that notifies users when aurora (northern lights) spotting conditions are good. Published on the [Google Play Store](https://play.google.com/store/apps/details?id=se.gustavkarlsson.skylight.android).
 
-Kotlin, Jetpack Compose, Hilt (KSP), coroutines. Multi-module Gradle build: `:app`, `:core`, `:lib:*`, `:feature:*` — see the `architecture` skill before adding or moving modules.
+Kotlin, Jetpack Compose, Hilt (KSP), coroutines. Multi-module Gradle build in `core/*`, `service/*` and `feature/*` layers, split into `api`/`impl` modules (`docs/architecture.md`, `docs/modularization.md`); see the `architecture` skill before adding or moving modules or code between them.
 
-- Verify with `./gradlew check` (tests + ktlint; same as CI).
+- Verify with `./gradlew check` (tests, ktlint, module dependency rules and dependency analysis; same as CI).
 - Flavors: `production` and `develop`.
 
 ## Setup
@@ -16,8 +16,8 @@ Credentials are kept out of git. Without them:
 | What | How to provide |
 |---|---|
 | `app/google-services.json` | Download the file from the Firebase console and put it there |
-| `openweathermap_api_key` (`lib:weather`) | Set it as a Gradle property |
-| `mapbox_api_key` (`lib:geocoder`) | Set it as a Gradle property |
+| `openweathermap_api_key` (`service:weather:impl`) | Set it as a Gradle property |
+| `mapbox_api_key` (`service:geocoder:impl`) | Set it as a Gradle property |
 
 A Gradle property can be set in any of these places:
 - `~/.gradle/gradle.properties`;

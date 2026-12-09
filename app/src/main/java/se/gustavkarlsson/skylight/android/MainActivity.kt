@@ -12,13 +12,13 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import se.gustavkarlsson.skylight.android.core.logging.logDebug
-import se.gustavkarlsson.skylight.android.lib.navigation.Backstack
-import se.gustavkarlsson.skylight.android.lib.navigation.Navigator
-import se.gustavkarlsson.skylight.android.lib.navigation.Screens
-import se.gustavkarlsson.skylight.android.lib.places.PlaceId
-import se.gustavkarlsson.skylight.android.lib.places.SelectedPlaceRepository
-import se.gustavkarlsson.skylight.android.lib.places.getPlaceId
+import se.gustavkarlsson.skylight.android.core.common.logging.logDebug
+import se.gustavkarlsson.skylight.android.core.navigation.Backstack
+import se.gustavkarlsson.skylight.android.core.navigation.Navigator
+import se.gustavkarlsson.skylight.android.feature.main.MainScreen
+import se.gustavkarlsson.skylight.android.service.places.PlaceId
+import se.gustavkarlsson.skylight.android.service.places.SelectedPlaceRepository
+import se.gustavkarlsson.skylight.android.service.places.getPlaceId
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -32,9 +32,6 @@ class MainActivity : AppCompatActivity() {
 
     @Inject
     internal lateinit var selectedPlaceRepository: SelectedPlaceRepository
-
-    @Inject
-    internal lateinit var screens: Screens
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -83,7 +80,7 @@ class MainActivity : AppCompatActivity() {
         onNewPlaceJob?.cancel()
         onNewPlaceJob = lifecycleScope.launch {
             selectedPlaceRepository.set(placeId)
-            navigator.setBackstack(Backstack.ofScreen(screens.main))
+            navigator.setBackstack(Backstack.ofScreen(MainScreen))
         }
     }
 }

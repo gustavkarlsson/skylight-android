@@ -4,7 +4,7 @@ import android.app.Application
 import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.runBlocking
-import se.gustavkarlsson.skylight.android.core.ModuleStarter
+import se.gustavkarlsson.skylight.android.core.common.ModuleStarter
 import se.gustavkarlsson.skylight.android.initializers.initDarkMode
 import se.gustavkarlsson.skylight.android.initializers.initLogging
 import se.gustavkarlsson.skylight.android.initializers.initStrictMode

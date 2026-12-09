@@ -7,15 +7,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import javax.inject.Inject
-import se.gustavkarlsson.skylight.android.lib.navigation.Navigator
-import se.gustavkarlsson.skylight.android.lib.navigation.Screen
-import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceClearer
-import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceTag
-import se.gustavkarlsson.skylight.android.lib.ui.compose.collectAsLifecycleAwareState
+import se.gustavkarlsson.skylight.android.core.navigation.Navigator
+import se.gustavkarlsson.skylight.android.core.navigation.Screen
+import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
+import se.gustavkarlsson.skylight.android.core.scopedservice.ServiceClearer
+import se.gustavkarlsson.skylight.android.core.scopedservice.ServiceTag
+import se.gustavkarlsson.skylight.android.core.ui.compose.collectAsLifecycleAwareState
 
 internal class Renderer @Inject constructor(
     private val navigator: Navigator,
     private val serviceClearer: ServiceClearer,
+    private val screenRenderers: Map<Class<*>, @JvmSuppressWildcards ScreenRenderer>,
 ) {
     fun render(activity: AppCompatActivity) {
         activity.setContent {
@@ -39,9 +41,12 @@ internal class Renderer @Inject constructor(
             DisposableEffect(key1 = tag) {
                 onDispose(onDispose)
             }
-            renderingScreen.Content(activity, tag)
+            val renderer = checkNotNull(screenRenderers[renderingScreen.javaClass]) {
+                "No ScreenRenderer bound for ${renderingScreen.javaClass.name}"
+            }
+            renderer.Content(renderingScreen, activity, tag)
         }
     }
 }
 
-private fun Screen.toTag(): ServiceTag = ServiceTag("$type[${hashCode()}]")
+private fun Screen.toTag(): ServiceTag = ServiceTag("${javaClass.simpleName}[${hashCode()}]")

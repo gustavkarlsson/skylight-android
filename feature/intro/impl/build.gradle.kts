@@ -1,0 +1,23 @@
+plugins {
+    id("skylight.impl")
+    id("skylight.compose")
+    alias(libs.plugins.kotlin.parcelize)
+}
+
+dependencies {
+    implementation(project(":core:common"))
+    implementation(project(":core:navigation:api"))
+    implementation(project(":core:runversion:api"))
+    implementation(project(":core:scopedservice:api"))
+    implementation(project(":core:ui"))
+    implementation(project(":core:ui-compose"))
+    implementation(project(":feature:privacypolicy:api"))
+
+    implementation(libs.androidx.appcompat)
+    implementation(libs.arrow.core)
+    implementation(libs.compose.foundation)
+    implementation(libs.compose.runtime)
+    implementation(libs.compose.ui)
+    implementation(libs.compose.ui.tooling.preview)
+    implementation(libs.kotlinx.coroutines.core)
+}

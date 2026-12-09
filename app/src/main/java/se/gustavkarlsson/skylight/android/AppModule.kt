@@ -5,10 +5,10 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import se.gustavkarlsson.skylight.android.core.VersionCode
-import se.gustavkarlsson.skylight.android.core.VersionName
-import se.gustavkarlsson.skylight.android.lib.navigation.Screens
-import se.gustavkarlsson.skylight.android.navigation.DefaultScreens
+import se.gustavkarlsson.skylight.android.core.common.VersionCode
+import se.gustavkarlsson.skylight.android.core.common.VersionName
+import se.gustavkarlsson.skylight.android.core.navigation.Screen
+import se.gustavkarlsson.skylight.android.feature.main.MainScreen
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -24,6 +24,7 @@ internal object AppModule {
     @Provides
     fun activityClass(): Class<out Activity> = MainActivity::class.java
 
+    // The screen the app starts on
     @Provides
-    fun screens(): Screens = DefaultScreens
+    fun defaultScreen(): Screen = MainScreen
 }
