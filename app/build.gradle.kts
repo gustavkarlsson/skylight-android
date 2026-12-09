@@ -1,14 +1,11 @@
 import com.android.build.api.variant.ResValue
 
 plugins {
-    id("com.android.application")
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.hilt)
-    kotlin("plugin.parcelize")
+    id("skylight.app")
+    id("skylight.compose")
     alias(libs.plugins.googleservices)
     alias(libs.plugins.crashlytics)
     alias(libs.plugins.playpublisher)
-    alias(libs.plugins.compose.compiler)
 }
 
 val versionNameProperty: String? by lazy {
@@ -69,11 +66,14 @@ fun generateVersionCode(version: String): Int {
 }
 
 tasks.matching { it.name.startsWith("publish") }.configureEach {
+    // Captured as locals: the configuration cache cannot serialize references to the script object
+    val versionName = parsedVersionName
+    val versionCode = parsedVersionCode
     doFirst {
-        requireNotNull(parsedVersionName) {
+        requireNotNull(versionName) {
             "No version name set"
         }
-        requireNotNull(parsedVersionCode) {
+        requireNotNull(versionCode) {
             "No version code set"
         }
     }
@@ -86,9 +86,6 @@ play {
 }
 
 android {
-    commonConfig()
-    composeConfig()
-
     buildFeatures.buildConfig = true
     buildFeatures.resValues = true
 
@@ -143,7 +140,6 @@ android {
             add("META-INF/LGPL2.1")
         }
     }
-    namespace = "se.gustavkarlsson.skylight.android"
 }
 
 androidComponents {
@@ -170,38 +166,55 @@ androidComponents {
 }
 
 dependencies {
-    implementation(project(":core"))
-    implementation(project(":lib:location"))
-    implementation(project(":lib:okhttp"))
-    implementation(project(":lib:weather"))
-    implementation(project(":lib:darkness"))
-    implementation(project(":lib:kpindex"))
-    implementation(project(":lib:geomaglocation"))
-    implementation(project(":lib:aurora"))
-    implementation(project(":lib:geocoder"))
-    implementation(project(":lib:navigation"))
-    implementation(project(":lib:scopedservice"))
-    implementation(project(":lib:reversegeocoder"))
-    implementation(project(":lib:runversion"))
-    implementation(project(":lib:permissions"))
-    implementation(project(":lib:places"))
-    implementation(project(":lib:time"))
-    implementation(project(":lib:ui"))
-    implementation(project(":lib:ui-compose"))
-    implementation(project(":lib:settings"))
-    implementation(project(":feature:googleplayservices"))
-    implementation(project(":feature:about"))
-    implementation(project(":feature:intro"))
-    implementation(project(":feature:background"))
-    implementation(project(":feature:main"))
-    implementation(project(":feature:privacypolicy"))
-    implementation(project(":feature:settings"))
+    implementation(project(":core:common"))
+    implementation(project(":core:location:api"))
+    implementation(project(":core:location:impl"))
+    implementation(project(":core:navigation:api"))
+    implementation(project(":core:navigation:impl"))
+    implementation(project(":core:okhttp:impl"))
+    implementation(project(":core:permissions:api"))
+    implementation(project(":core:permissions:impl"))
+    implementation(project(":core:runversion:api"))
+    implementation(project(":core:runversion:impl"))
+    implementation(project(":core:scopedservice:api"))
+    implementation(project(":core:scopedservice:impl"))
+    implementation(project(":core:time:api"))
+    implementation(project(":core:time:impl"))
+    implementation(project(":core:ui-compose"))
+    implementation(project(":service:aurora:api"))
+    implementation(project(":service:aurora:impl"))
+    implementation(project(":service:chance"))
+    implementation(project(":service:darkness:api"))
+    implementation(project(":service:darkness:impl"))
+    implementation(project(":service:geocoder:api"))
+    implementation(project(":service:geocoder:impl"))
+    implementation(project(":service:geomaglocation:api"))
+    implementation(project(":service:geomaglocation:impl"))
+    implementation(project(":service:kpindex:api"))
+    implementation(project(":service:kpindex:impl"))
+    implementation(project(":service:places:api"))
+    implementation(project(":service:places:impl"))
+    implementation(project(":service:reversegeocoder:api"))
+    implementation(project(":service:reversegeocoder:impl"))
+    implementation(project(":service:settings:api"))
+    implementation(project(":service:settings:impl"))
+    implementation(project(":service:weather:api"))
+    implementation(project(":service:weather:impl"))
+    implementation(project(":feature:about:api"))
+    implementation(project(":feature:about:impl"))
+    implementation(project(":feature:background:impl"))
+    implementation(project(":feature:googleplayservices:impl"))
+    implementation(project(":feature:intro:impl"))
+    implementation(project(":feature:main:api"))
+    implementation(project(":feature:main:impl"))
+    implementation(project(":feature:privacypolicy:api"))
+    implementation(project(":feature:privacypolicy:impl"))
+    implementation(project(":feature:settings:api"))
+    implementation(project(":feature:settings:impl"))
 
     implementation(libs.androidx.annotation)
 
-    // DI
-    implementation(libs.hilt.android)
-    ksp(libs.hilt.compiler)
+    // DI (hilt-android and hilt-compiler come from the skylight.app convention plugin)
     // Hilt 2.61 bundles a kotlin-metadata-jvm that cannot read the metadata of our Kotlin version
     annotationProcessor(libs.kotlin.metadata.jvm)
 
@@ -209,7 +222,7 @@ dependencies {
     implementation(libs.firebase.crashlytics)
 
     // Leakcanary
-    debugImplementation(libs.leakcanary.android)
+    debugRuntimeOnly(libs.leakcanary.android)
 
     // Logcat
     implementation(libs.logcat)
@@ -219,8 +232,15 @@ dependencies {
 
     // Testing
     // TODO Make version catalog bundle
-    testImplementation(libs.junit)
-    testImplementation(libs.assertk) {
-        exclude("org.jetbrains.kotlin")
-    }
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.appcompat)
+    implementation(libs.compose.runtime)
+    implementation(libs.compose.ui)
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.fragment)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.viewmodel.savedstate)
+    implementation(libs.androidx.lifecycle.viewmodel)
+    implementation(libs.arrow.core)
+    implementation(libs.kotlinx.coroutines.core)
 }

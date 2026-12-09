@@ -1,0 +1,66 @@
+// Build speed scenarios for gradle-profiler (https://github.com/gradle/gradle-profiler).
+// See docs/modularization.md#measuring-build-speed for how to run them.
+//
+// Each scenario has a "baseline_" twin with the source paths of the layout before the
+// api/impl split (commit 827224d6), so both layouts can be measured with the same file.
+
+default-scenarios = ["clean_build", "impl_change", "impl_abi_change", "api_change", "core_change", "feature_ui_change"]
+
+clean_build {
+    title = "Clean build, no build cache"
+    tasks = [":app:assembleDevelopDebug"]
+    cleanup-tasks = ["clean"]
+    gradle-args = ["--no-build-cache"]
+}
+
+impl_change {
+    title = "Change inside an impl module (no ABI change)"
+    tasks = [":app:assembleDevelopDebug"]
+    apply-non-abi-change-to = "service/weather/impl/src/main/java/se/gustavkarlsson/skylight/android/service/weather/impl/WeatherEvaluator.kt"
+}
+
+impl_abi_change {
+    title = "ABI change in an impl module"
+    tasks = [":app:assembleDevelopDebug"]
+    apply-abi-change-to = "service/weather/impl/src/main/java/se/gustavkarlsson/skylight/android/service/weather/impl/WeatherEvaluator.kt"
+}
+
+api_change {
+    title = "ABI change in an api module"
+    tasks = [":app:assembleDevelopDebug"]
+    apply-abi-change-to = "service/weather/api/src/main/java/se/gustavkarlsson/skylight/android/service/weather/WeatherProvider.kt"
+}
+
+core_change {
+    title = "ABI change in :core:common"
+    tasks = [":app:assembleDevelopDebug"]
+    apply-abi-change-to = "core/common/src/main/java/se/gustavkarlsson/skylight/android/core/common/utils/FlowUtils.kt"
+}
+
+feature_ui_change {
+    title = "Change inside a feature's UI (no ABI change)"
+    tasks = [":app:assembleDevelopDebug"]
+    apply-non-abi-change-to = "feature/main/impl/src/main/java/se/gustavkarlsson/skylight/android/feature/main/impl/view/Ready.kt"
+}
+
+baseline_clean_build = ${clean_build}
+
+baseline_impl_change = ${impl_change} {
+    apply-non-abi-change-to = "lib/weather/src/main/java/se/gustavkarlsson/skylight/android/lib/weather/WeatherEvaluator.kt"
+}
+
+baseline_impl_abi_change = ${impl_abi_change} {
+    apply-abi-change-to = "lib/weather/src/main/java/se/gustavkarlsson/skylight/android/lib/weather/WeatherEvaluator.kt"
+}
+
+baseline_api_change = ${api_change} {
+    apply-abi-change-to = "lib/weather/src/main/java/se/gustavkarlsson/skylight/android/lib/weather/WeatherProvider.kt"
+}
+
+baseline_core_change = ${core_change} {
+    apply-abi-change-to = "core/src/main/java/se/gustavkarlsson/skylight/android/core/utils/FlowUtils.kt"
+}
+
+baseline_feature_ui_change = ${feature_ui_change} {
+    apply-non-abi-change-to = "feature/main/src/main/java/se/gustavkarlsson/skylight/android/feature/main/view/Ready.kt"
+}

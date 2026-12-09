@@ -5,7 +5,7 @@ import logcat.AndroidLogcatLogger
 import logcat.LogPriority
 import logcat.asLog
 import logcat.logcat
-import se.gustavkarlsson.skylight.android.core.logging.Logger
+import se.gustavkarlsson.skylight.android.core.common.logging.Logger
 
 internal object AndroidLogger : Logger {
 

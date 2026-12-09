@@ -1,0 +1,80 @@
+# Architecture
+
+Skylight is a multi-module Gradle build. This document covers the layers modules live in, how they are wired together at runtime (Hilt, navigation), and the conventions code follows. How a module is split into `api`/`impl`, and how to add one, is in [modularization.md](modularization.md).
+
+## Layers
+
+Every module except `:app` belongs to one of three layers, given by the first segment of its path.
+
+| Layer | Holds | Examples |
+|---|---|---|
+| `core/*` | Domain-neutral building blocks: things any Android app could use. | `common` (DI scopes, qualifiers, logging, `Loadable`), `navigation`, `scopedservice`, `ui`, `ui-compose`, `location`, `permissions`, `time`, `okhttp`, `runversion` |
+| `service/*` | Skylight's domain data: the aurora factors, places and settings. | `chance`, `aurora`, `darkness`, `geomaglocation`, `kpindex`, `weather`, `geocoder`, `reversegeocoder`, `places`, `settings` |
+| `feature/*` | User-facing slices: screens, or a background behaviour. | `main`, `settings`, `about`, `intro`, `privacypolicy`, `googleplayservices`, `background` |
+| `:app` | The composition root: `Application`, `MainActivity`, the start screen, and the dependency on every `impl` module. | |
+
+Choosing a layer for new code: if another Android app could use it unchanged, it is `core`. If it is Skylight data or logic with no UI flow of its own, it is `service`. If it is a screen or something the user experiences, it is `feature`. Glue that must know about several features belongs in `:app`.
+
+## Dependency rules
+
+Dependencies point down the layers (`feature` → `service` → `core`) or sideways within a layer, through `api` modules:
+
+| From | May depend on |
+|---|---|
+| `core/*` | other `core/*` modules |
+| `service/*` | `core/*`, other `service/*` modules |
+| `feature/*:impl` | `core/*`, `service/*`, other features' `api` modules |
+| `feature/*:api` | `:core:navigation:api` only (a feature api holds only destination keys) |
+| `:app` | everything |
+
+On top of that, whatever the layer:
+
+- Only `:app` depends on an `impl` module. Everyone else depends on the `api`.
+- `fake` modules are used only by test source sets.
+
+These rules are enforced: every module has a `checkModuleDependencies` task (part of `./gradlew check`) that fails on a violation. The rules live in `build-logic/convention/src/main/kotlin/ModuleRules.kt`; change the table above and that file together.
+
+`./gradlew check` also runs the [Dependency Analysis Gradle Plugin](https://github.com/autonomousapps/dependency-analysis-gradle-plugin) (`buildHealth`), which fails when a module declares a dependency it does not use, uses one it does not declare, or uses `api` where `implementation` would do. `./gradlew fixDependencies` applies its advice to the build files. Its configuration (bundles, exclusions) is in the root `build.gradle.kts`.
+
+## Package and namespace
+
+A module's Kotlin package and Android `namespace` mirror its path: `:service:weather:impl` → `se.gustavkarlsson.skylight.android.service.weather.impl`, `:core:ui-compose` → `…core.ui.compose`. An `api` module drops the `api` segment: `:service:weather:api` → `…service.weather`. The convention plugins set the namespace from the path, so build files do not declare it. Sources live under `src/main/java/`.
+
+One exception: `NotifyWorker` in `:feature:background:impl` keeps its old package (`…feature.background.scheduling`), because WorkManager stores the worker's class name in its database for already-scheduled work.
+
+## Visibility
+
+Every module except `:app` uses Kotlin explicit API mode, so each declaration states its visibility:
+
+- In an `api` or library module, `public` declarations are the module's API. Keep a declaration `internal` or `private` only when nothing outside the module needs it.
+- In an `impl` module, everything is `internal` or `private`. Nothing outside the module may compile against it.
+
+An `internal` member of an `api` type is invisible to its own `impl` module. When the implementation needs it, either make it `public` (if it is genuinely part of the API) or move the logic into the `impl` (as `core:permissions` does with the Android permission strings).
+
+## Dependency injection (Hilt)
+
+DI uses [Hilt](https://dagger.dev/hilt/) with KSP. The `skylight.impl` convention plugin (and `skylight.hilt`, for a library module that declares bindings) adds KSP, `hilt-android` and `hilt-compiler`. Only `:app` applies the Hilt Gradle plugin (`@HiltAndroidApp` on `Skylight`, `@AndroidEntryPoint` on `MainActivity`).
+
+- Each `impl` module has one `internal` `@Module @InstallIn(SingletonComponent::class)` named `<Name>Module` (`KpIndexModule`). It binds the `api`'s interfaces to the implementations with `@Binds`; use `@Provides` (in an `object` or a `companion object`) for anything that needs construction code. Classes use `@Inject constructor(...)`. Because `:app` depends on every `impl`, Hilt picks the module up with no further wiring.
+- Bindings that must be shared (clients, stores, repositories with state) use `@Singleton`; the rest stay unscoped. Inject the application context as `@ApplicationContext context: Context`.
+- Kotlin function types, `Set`s and `Map`s in injected parameters need `@JvmSuppressWildcards` (`getLocale: @JvmSuppressWildcards () -> Locale`, `Set<@JvmSuppressWildcards NavigationOverride>`), or Dagger sees a wildcard type and reports a missing binding.
+- Code Hilt does not create (the WorkManager worker, top-level helpers) reaches the graph through an `internal` `@EntryPoint` and `EntryPointAccessors.fromApplication(context)`. Entry points live in `impl` modules (an `api` module has no KSP). Entry point getter names must be unique across the app, because one generated component implements them all.
+- Screen view models live in `ScreenViewModelComponent` (`:core:common`), a child of `SingletonComponent` scoped with `@ViewModelScope` and built once per view model. A feature declares `@EntryPoint @InstallIn(ScreenViewModelComponent::class) internal interface <Name>ViewModelEntryPoint { val <name>ViewModel: <Name>ViewModel }`, and its screen renderer creates it with `serviceCatalog.getOrRegisterService(id, tag) { activity.createViewModelEntryPoint<<Name>ViewModelEntryPoint>().<name>ViewModel }`. View-model-scoped bindings go in a module installed in `ScreenViewModelComponent` (`MainViewModelModule`).
+- A module that must run code at app start contributes a `ModuleStarter` (from `:core:common`) with `@IntoSet`; `Skylight` starts them all.
+- `:app`'s `AppModule` provides what only the app knows: `@VersionCode`, `@VersionName`, the activity class and the start `Screen`.
+
+## Screens and navigation
+
+A screen is split across a feature's two modules:
+
+- The **destination key**, in the feature's `api`: a `@Parcelize` object or class implementing `core.navigation.Screen` (`public data object SettingsScreen : Screen`). Other features navigate to it by depending on that `api`: `navigator.goTo(SettingsScreen)`. A screen nobody else navigates to (`IntroScreen`, `GooglePlayServicesScreen`) keeps its key `internal` in the `impl`, and the feature needs no `api` module.
+- The **renderer**, in the feature's `impl`: an `internal class <Name>ScreenRenderer @Inject constructor(...) : ScreenRenderer` with the composable `Content`, bound into a map keyed by the key's class:
+
+  ```kotlin
+  @Binds @IntoMap @ClassKey(SettingsScreen::class)
+  fun screenRenderer(impl: SettingsScreenRenderer): ScreenRenderer
+  ```
+
+  The renderer gets `Navigator` and `ServiceCatalog` injected. `:app`'s `Renderer` looks up the renderer for the screen on top of the backstack.
+
+Flows that intercept navigation (the intro, the Google Play services check) contribute a `NavigationOverride` with `@Binds @IntoSet` in their own module, and recognise screens by type (`it is MainScreen`).
