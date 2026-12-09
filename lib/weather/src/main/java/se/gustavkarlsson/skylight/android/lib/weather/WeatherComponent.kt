@@ -27,19 +27,19 @@ import kotlin.time.Duration.Companion.seconds
 
 @Component
 @WeatherScope
-abstract class WeatherComponent internal constructor(
+public abstract class WeatherComponent internal constructor(
     @Component internal val coreComponent: CoreComponent,
     @Component internal val okhttpComponent: OkHttpComponent,
     @Component internal val timeComponent: TimeComponent,
 ) {
 
-    abstract val weatherProvider: WeatherProvider
+    public abstract val weatherProvider: WeatherProvider
 
     @get:Provides
-    val weatherFormatter: Formatter<Weather> = WeatherFormatter
+    public val weatherFormatter: Formatter<Weather> = WeatherFormatter
 
     @get:Provides
-    val weatherEvaluator: ChanceEvaluator<Weather> = WeatherEvaluator
+    public val weatherEvaluator: ChanceEvaluator<Weather> = WeatherEvaluator
 
     @Provides
     @WeatherScope
@@ -86,8 +86,8 @@ abstract class WeatherComponent internal constructor(
         )
     }
 
-    companion object {
-        val instance: WeatherComponent = WeatherComponent::class.create(
+    public companion object {
+        public val instance: WeatherComponent = WeatherComponent::class.create(
             coreComponent = CoreComponent.instance,
             okhttpComponent = OkHttpComponent.instance,
             timeComponent = TimeComponent.instance,
@@ -97,4 +97,4 @@ abstract class WeatherComponent internal constructor(
 
 @Scope
 @Target(CLASS, FUNCTION, PROPERTY_GETTER)
-annotation class WeatherScope
+private annotation class WeatherScope

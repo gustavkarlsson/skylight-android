@@ -7,23 +7,23 @@ import se.gustavkarlsson.skylight.android.core.services.ChanceEvaluator
 import se.gustavkarlsson.skylight.android.core.services.Formatter
 
 @Component
-abstract class GeomagLocationComponent internal constructor(
+public abstract class GeomagLocationComponent internal constructor(
     @Component internal val coreComponent: CoreComponent,
 ) {
 
     @get:Provides
-    val geomagLocationChanceEvaluator: ChanceEvaluator<GeomagLocation> = GeomagLocationEvaluator
+    public val geomagLocationChanceEvaluator: ChanceEvaluator<GeomagLocation> = GeomagLocationEvaluator
 
     @get:Provides
-    val geomagLocationProvider: GeomagLocationProvider = GeomagLocationProviderImpl
+    public val geomagLocationProvider: GeomagLocationProvider = GeomagLocationProviderImpl
 
-    abstract val geomagLocationFormatter: Formatter<GeomagLocation>
+    public abstract val geomagLocationFormatter: Formatter<GeomagLocation>
 
     @Provides
     internal fun geomagLocationFormatter(impl: GeomagLocationFormatter): Formatter<GeomagLocation> = impl
 
-    companion object {
-        val instance: GeomagLocationComponent = GeomagLocationComponent::class.create(
+    public companion object {
+        public val instance: GeomagLocationComponent = GeomagLocationComponent::class.create(
             coreComponent = CoreComponent.instance,
         )
     }

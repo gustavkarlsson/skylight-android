@@ -10,13 +10,13 @@ import kotlin.annotation.AnnotationTarget.PROPERTY_GETTER
 
 @Component
 @PermissionsScope
-abstract class PermissionsComponent internal constructor(
+public abstract class PermissionsComponent internal constructor(
     @Component internal val coreComponent: CoreComponent,
 ) {
 
-    abstract val permissionChecker: PermissionChecker
+    public abstract val permissionChecker: PermissionChecker
 
-    abstract val permissionRequester: PermissionRequester
+    public abstract val permissionRequester: PermissionRequester
 
     @Provides
     internal fun permissionChecker(impl: PermissionManager): PermissionChecker = impl
@@ -24,8 +24,8 @@ abstract class PermissionsComponent internal constructor(
     @Provides
     internal fun permissionRequester(impl: PermissionManager): PermissionRequester = impl
 
-    companion object {
-        val instance: PermissionsComponent = PermissionsComponent::class.create(
+    public companion object {
+        public val instance: PermissionsComponent = PermissionsComponent::class.create(
             coreComponent = CoreComponent.instance,
         )
     }
@@ -33,4 +33,4 @@ abstract class PermissionsComponent internal constructor(
 
 @Scope
 @Target(CLASS, FUNCTION, PROPERTY_GETTER)
-annotation class PermissionsScope
+internal annotation class PermissionsScope

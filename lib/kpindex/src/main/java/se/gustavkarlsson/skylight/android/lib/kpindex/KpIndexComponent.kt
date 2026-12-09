@@ -26,19 +26,19 @@ import kotlin.time.Duration.Companion.seconds
 
 @Component
 @KpIndexScope
-abstract class KpIndexComponent internal constructor(
+public abstract class KpIndexComponent internal constructor(
     @Component internal val coreComponent: CoreComponent,
     @Component internal val timeComponent: TimeComponent,
     @Component internal val okhttpComponent: OkHttpComponent,
 ) {
 
     @get:Provides
-    val kpIndexFormatter: Formatter<KpIndex> = KpIndexFormatter
+    public val kpIndexFormatter: Formatter<KpIndex> = KpIndexFormatter
 
     @get:Provides
-    val kpIndexEvaluator: ChanceEvaluator<KpIndex> = KpIndexEvaluator
+    public val kpIndexEvaluator: ChanceEvaluator<KpIndex> = KpIndexEvaluator
 
-    abstract val kpIndexProvider: KpIndexProvider
+    public abstract val kpIndexProvider: KpIndexProvider
 
     @Provides
     @KpIndexScope
@@ -73,8 +73,8 @@ abstract class KpIndexComponent internal constructor(
         return StoreKpIndexProvider(store = store)
     }
 
-    companion object {
-        val instance: KpIndexComponent = KpIndexComponent::class.create(
+    public companion object {
+        public val instance: KpIndexComponent = KpIndexComponent::class.create(
             coreComponent = CoreComponent.instance,
             timeComponent = TimeComponent.instance,
             okhttpComponent = OkHttpComponent.instance,
@@ -84,4 +84,4 @@ abstract class KpIndexComponent internal constructor(
 
 @Scope
 @Target(CLASS, FUNCTION, PROPERTY_GETTER)
-annotation class KpIndexScope
+private annotation class KpIndexScope

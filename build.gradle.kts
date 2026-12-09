@@ -30,7 +30,10 @@ allprojects {
     }
 
     afterEvaluate {
-        extensions.findByType<KotlinProjectExtension>()?.jvmToolchain(17)
+        extensions.findByType<KotlinProjectExtension>()?.apply {
+            jvmToolchain(17)
+            if (path != ":app") explicitApi()
+        }
     }
 }
 

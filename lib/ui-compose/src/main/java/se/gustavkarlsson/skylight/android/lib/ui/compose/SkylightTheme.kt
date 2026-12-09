@@ -14,7 +14,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-data class SkylightColors(
+public data class SkylightColors(
     val material: Colors,
     val onSurfaceWeaker: Color,
 ) {
@@ -70,7 +70,7 @@ private val skylightTypography = Typography().run {
 }
 
 @Composable
-fun SkylightTheme(
+internal fun SkylightTheme(
     darkMode: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
@@ -86,17 +86,17 @@ fun SkylightTheme(
     }
 }
 
-val Colors: SkylightColors
+public val Colors: SkylightColors
     @Composable
     get() = LocalColors.current
 
-val Shapes: Shapes
+internal val Shapes: Shapes
     @Composable
     get() = MaterialTheme.shapes
 
-val Typography: Typography
+public val Typography: Typography
     @Composable
     get() = MaterialTheme.typography
 
-val Icons: Icons.Filled = Icons.Default
-val AutoMirroredIcons: Icons.AutoMirrored.Filled = Icons.AutoMirrored.Default
+public val Icons: Icons.Filled = Icons.Default
+public val AutoMirroredIcons: Icons.AutoMirrored.Filled = Icons.AutoMirrored.Default

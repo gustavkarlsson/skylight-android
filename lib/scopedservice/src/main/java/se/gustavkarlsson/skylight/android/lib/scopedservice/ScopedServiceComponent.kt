@@ -9,11 +9,11 @@ import kotlin.annotation.AnnotationTarget.PROPERTY_GETTER
 
 @Component
 @ScopedServiceScope
-abstract class ScopedServiceComponent {
+public abstract class ScopedServiceComponent {
 
-    abstract val serviceCatalog: ServiceCatalog
+    public abstract val serviceCatalog: ServiceCatalog
 
-    abstract val serviceClearer: ServiceClearer
+    public abstract val serviceClearer: ServiceClearer
 
     @Provides
     internal fun serviceCatalog(impl: ServiceRegistry): ServiceCatalog = impl
@@ -22,11 +22,11 @@ abstract class ScopedServiceComponent {
     internal fun serviceClearer(impl: ServiceRegistry): ServiceClearer = impl
 
     // TODO Should this be a singleton? Should there be a way to save/restore state when activity is killed?
-    companion object {
-        val instance: ScopedServiceComponent = ScopedServiceComponent::class.create()
+    public companion object {
+        public val instance: ScopedServiceComponent = ScopedServiceComponent::class.create()
     }
 }
 
 @Scope
 @Target(CLASS, FUNCTION, PROPERTY_GETTER)
-annotation class ScopedServiceScope
+internal annotation class ScopedServiceScope

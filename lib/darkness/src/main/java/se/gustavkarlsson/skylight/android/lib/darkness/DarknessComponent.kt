@@ -7,23 +7,23 @@ import se.gustavkarlsson.skylight.android.core.services.Formatter
 import se.gustavkarlsson.skylight.android.lib.time.TimeComponent
 
 @Component
-abstract class DarknessComponent internal constructor(
+public abstract class DarknessComponent internal constructor(
     @Component internal val timeComponent: TimeComponent,
 ) {
 
     @get:Provides
-    val darknessFormatter: Formatter<Darkness> = DarknessFormatter
+    public val darknessFormatter: Formatter<Darkness> = DarknessFormatter
 
     @get:Provides
-    val darknessEvaluator: ChanceEvaluator<Darkness> = DarknessEvaluator
+    public val darknessEvaluator: ChanceEvaluator<Darkness> = DarknessEvaluator
 
-    abstract val darknessProvider: DarknessProvider
+    public abstract val darknessProvider: DarknessProvider
 
     @Provides
     internal fun darknessProvider(impl: KlausBrunnerDarknessProvider): DarknessProvider = impl
 
-    companion object {
-        val instance: DarknessComponent = DarknessComponent::class.create(
+    public companion object {
+        public val instance: DarknessComponent = DarknessComponent::class.create(
             timeComponent = TimeComponent.instance,
         )
     }

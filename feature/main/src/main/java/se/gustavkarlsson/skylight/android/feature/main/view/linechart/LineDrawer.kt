@@ -11,11 +11,11 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 
-fun interface LineDrawer {
-    fun DrawScope.drawLine(offsets: List<Offset>)
+internal fun interface LineDrawer {
+    public fun DrawScope.drawLine(offsets: List<Offset>)
 }
 
-data class StraightLineDrawer(
+internal data class StraightLineDrawer(
     val color: Color,
     val strokeWidth: Float = 4f,
     val pointColor: Color = Color.Transparent,
@@ -50,7 +50,7 @@ data class StraightLineDrawer(
     }
 }
 
-data class CurvedLineDrawer(
+internal data class CurvedLineDrawer(
     val color: Color,
     val strokeWidth: Float = 4f,
     val pathEffect: PathEffect? = null,
@@ -80,6 +80,6 @@ data class CurvedLineDrawer(
     }
 }
 
-object NoLineDrawer : LineDrawer {
+private object NoLineDrawer : LineDrawer {
     override fun DrawScope.drawLine(offsets: List<Offset>) {}
 }

@@ -11,19 +11,19 @@ import se.gustavkarlsson.skylight.android.lib.kpindex.KpIndexComponent
 import se.gustavkarlsson.skylight.android.lib.weather.WeatherComponent
 
 @Component
-abstract class AuroraComponent internal constructor(
+public abstract class AuroraComponent internal constructor(
     @Component internal val darknessComponent: DarknessComponent,
     @Component internal val geomagLocationComponent: GeomagLocationComponent,
     @Component internal val kpIndexComponent: KpIndexComponent,
     @Component internal val weatherComponent: WeatherComponent,
 ) {
 
-    abstract val completeAuroraReportChanceEvaluator: ChanceEvaluator<CompleteAuroraReport>
+    public abstract val completeAuroraReportChanceEvaluator: ChanceEvaluator<CompleteAuroraReport>
 
-    abstract val auroraReportProvider: AuroraReportProvider
+    public abstract val auroraReportProvider: AuroraReportProvider
 
     @get:Provides
-    val chanceLevelFormatter: Formatter<ChanceLevel> = ChanceLevelFormatter
+    public val chanceLevelFormatter: Formatter<ChanceLevel> = ChanceLevelFormatter
 
     @Provides
     internal fun auroraReportProvider(
@@ -35,8 +35,8 @@ abstract class AuroraComponent internal constructor(
         impl: CompleteAuroraReportEvaluator,
     ): ChanceEvaluator<CompleteAuroraReport> = impl
 
-    companion object {
-        val instance: AuroraComponent = AuroraComponent::class.create(
+    public companion object {
+        public val instance: AuroraComponent = AuroraComponent::class.create(
             darknessComponent = DarknessComponent.instance,
             geomagLocationComponent = GeomagLocationComponent.instance,
             kpIndexComponent = KpIndexComponent.instance,

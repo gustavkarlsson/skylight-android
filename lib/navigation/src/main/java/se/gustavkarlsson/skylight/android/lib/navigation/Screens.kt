@@ -1,8 +1,8 @@
 package se.gustavkarlsson.skylight.android.lib.navigation
 
-interface Screens {
-    val main: Screen
-    val about: Screen
-    val settings: Screen
-    val privacyPolicy: Screen
+public interface Screens {
+    public val main: Screen
+    public val about: Screen
+    public val settings: Screen
+    public val privacyPolicy: Screen
 }

@@ -8,7 +8,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextDecoration
 
 @Composable
-fun ClickableText(
+private fun ClickableText(
     text: String,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,

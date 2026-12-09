@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import java.text.DecimalFormat
 
-data class Label(
+internal data class Label(
     val value: Double,
     val text: String,
     val color: Color,
@@ -16,11 +16,11 @@ data class Label(
     }
 }
 
-fun interface LabelFactory {
-    fun create(visibleRange: ClosedRange<Double>): List<Label>
+internal fun interface LabelFactory {
+    public fun create(visibleRange: ClosedRange<Double>): List<Label>
 }
 
-data class AutomaticLabelFactory(
+internal data class AutomaticLabelFactory(
     val targetCount: Double = 4.0,
     val baseInterval: Double = 1.0,
     val factor: Double = 2.0,
@@ -46,6 +46,6 @@ data class AutomaticLabelFactory(
     }
 }
 
-object EmptyLabelFactory : LabelFactory {
+private object EmptyLabelFactory : LabelFactory {
     override fun create(visibleRange: ClosedRange<Double>): List<Label> = emptyList()
 }

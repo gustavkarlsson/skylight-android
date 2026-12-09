@@ -9,7 +9,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun ErrorSnackbar(
+public fun ErrorSnackbar(
     modifier: Modifier = Modifier,
     action: @Composable (() -> Unit)? = null,
     actionOnNewLine: Boolean = false,
@@ -30,7 +30,7 @@ fun ErrorSnackbar(
 }
 
 @Composable
-fun ErrorSnackbar(
+public fun ErrorSnackbar(
     snackbarData: SnackbarData,
     modifier: Modifier = Modifier,
     actionOnNewLine: Boolean = false,

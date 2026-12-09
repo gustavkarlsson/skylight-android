@@ -4,25 +4,25 @@ import java.util.regex.Pattern
 
 private val loggers = mutableListOf<Logger>()
 
-fun addLogger(logger: Logger) = loggers.add(logger)
+public fun addLogger(logger: Logger): Boolean = loggers.add(logger)
 
-fun logVerbose(throwable: Throwable? = null, message: (() -> String)? = null) {
+private fun logVerbose(throwable: Throwable? = null, message: (() -> String)? = null) {
     log(Logger.Level.VERBOSE, throwable, message)
 }
 
-fun logDebug(throwable: Throwable? = null, message: (() -> String)? = null) {
+public fun logDebug(throwable: Throwable? = null, message: (() -> String)? = null) {
     log(Logger.Level.DEBUG, throwable, message)
 }
 
-fun logInfo(throwable: Throwable? = null, message: (() -> String)? = null) {
+public fun logInfo(throwable: Throwable? = null, message: (() -> String)? = null) {
     log(Logger.Level.INFO, throwable, message)
 }
 
-fun logWarn(throwable: Throwable? = null, message: (() -> String)? = null) {
+public fun logWarn(throwable: Throwable? = null, message: (() -> String)? = null) {
     log(Logger.Level.WARN, throwable, message)
 }
 
-fun logError(throwable: Throwable? = null, message: (() -> String)? = null) {
+public fun logError(throwable: Throwable? = null, message: (() -> String)? = null) {
     log(Logger.Level.ERROR, throwable, message)
 }
 

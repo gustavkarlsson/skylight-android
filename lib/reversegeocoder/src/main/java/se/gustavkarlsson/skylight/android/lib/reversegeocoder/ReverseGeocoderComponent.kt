@@ -17,11 +17,11 @@ import kotlin.time.Duration.Companion.seconds
 
 @Component
 @ReverseGeocoderScope
-abstract class ReverseGeocoderComponent internal constructor(
+public abstract class ReverseGeocoderComponent internal constructor(
     @Component internal val coreComponent: CoreComponent,
 ) {
 
-    abstract val reverseGeocoder: ReverseGeocoder
+    public abstract val reverseGeocoder: ReverseGeocoder
 
     @Provides
     internal fun getAndroidGeocoder(
@@ -43,8 +43,8 @@ abstract class ReverseGeocoderComponent internal constructor(
         return StoreReverseGeocoder(store, retryDelay = 10.seconds, approximationMeters = 1000.0)
     }
 
-    companion object {
-        val instance: ReverseGeocoderComponent = ReverseGeocoderComponent::class.create(
+    public companion object {
+        public val instance: ReverseGeocoderComponent = ReverseGeocoderComponent::class.create(
             coreComponent = CoreComponent.instance,
         )
     }
@@ -52,4 +52,4 @@ abstract class ReverseGeocoderComponent internal constructor(
 
 @Scope
 @Target(CLASS, FUNCTION, PROPERTY_GETTER)
-annotation class ReverseGeocoderScope
+private annotation class ReverseGeocoderScope

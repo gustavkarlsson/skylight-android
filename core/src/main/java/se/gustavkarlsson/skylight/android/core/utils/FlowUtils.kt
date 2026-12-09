@@ -19,7 +19,7 @@ import kotlin.time.TimeSource
 
 // TODO Replace these with built-in once available
 
-fun <T> Flow<T>.windowed(size: Int): Flow<NonEmptyList<T>> {
+private fun <T> Flow<T>.windowed(size: Int): Flow<NonEmptyList<T>> {
     require(size > 0) { "Requested size $size is non-positive." }
     return scan(emptyList<T>()) { oldItems, newItem ->
         oldItems.takeLast(size - 1) + newItem
@@ -30,7 +30,7 @@ fun <T> Flow<T>.windowed(size: Int): Flow<NonEmptyList<T>> {
     }
 }
 
-fun <T> Flow<T>.throttleLatest(minDelay: Duration): Flow<T> = channelFlow {
+public fun <T> Flow<T>.throttleLatest(minDelay: Duration): Flow<T> = channelFlow {
     val lastEmitTimeRef = AtomicReference<TimeMark?>(null)
     collectLatest { value ->
         val lastEmitTime = lastEmitTimeRef.get()
@@ -45,7 +45,7 @@ fun <T> Flow<T>.throttleLatest(minDelay: Duration): Flow<T> = channelFlow {
 
 private fun now(): TimeMark = TimeSource.Monotonic.markNow()
 
-fun <T, R> StateFlow<T>.mapState(
+public fun <T, R> StateFlow<T>.mapState(
     transform: (value: T) -> R,
 ): StateFlow<R> = MappedStateFlow(this, transform)
 

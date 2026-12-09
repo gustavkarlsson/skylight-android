@@ -1,5 +1,5 @@
 package se.gustavkarlsson.skylight.android.lib.reversegeocoder
 
-enum class ReverseGeocodingError {
+public enum class ReverseGeocodingError {
     NotFound, Io, Unknown,
 }

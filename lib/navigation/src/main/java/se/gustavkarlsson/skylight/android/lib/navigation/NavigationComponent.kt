@@ -9,12 +9,12 @@ import kotlin.annotation.AnnotationTarget.PROPERTY_GETTER
 
 @Component
 @NavigationScope
-abstract class NavigationComponent internal constructor(
-    @get:Provides val screens: Screens,
-    @get:Provides val navigationOverrides: Set<NavigationOverride>,
+public abstract class NavigationComponent internal constructor(
+    @get:Provides public val screens: Screens,
+    @get:Provides internal val navigationOverrides: Set<NavigationOverride>,
 ) {
 
-    abstract val navigator: Navigator
+    public abstract val navigator: Navigator
 
     @Provides
     internal fun provideNavigator(impl: DefaultNavigator): Navigator = impl
@@ -22,11 +22,11 @@ abstract class NavigationComponent internal constructor(
     @Provides
     internal fun provideDefaultScreen(screens: Screens): Screen = screens.main
 
-    companion object {
-        lateinit var instance: NavigationComponent
+    public companion object {
+        public lateinit var instance: NavigationComponent
     }
 }
 
 @Scope
 @Target(CLASS, FUNCTION, PROPERTY_GETTER)
-annotation class NavigationScope
+internal annotation class NavigationScope

@@ -4,11 +4,11 @@ import android.content.Intent
 
 private const val KEY_PLACE_ID = "placeId"
 
-fun Intent.setPlaceId(placeId: PlaceId) {
+public fun Intent.setPlaceId(placeId: PlaceId) {
     putExtra(KEY_PLACE_ID, placeId.value)
 }
 
-fun Intent.getPlaceId(): PlaceId? {
+public fun Intent.getPlaceId(): PlaceId? {
     val value = getLongExtra(KEY_PLACE_ID, Long.MIN_VALUE)
     return if (value == Long.MIN_VALUE) {
         null

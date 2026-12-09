@@ -16,14 +16,14 @@ import kotlin.annotation.AnnotationTarget.PROPERTY_GETTER
 
 @Component
 @PlacesScope
-abstract class PlacesComponent internal constructor(
+public abstract class PlacesComponent internal constructor(
     @Component internal val coreComponent: CoreComponent,
     @Component internal val timeComponent: TimeComponent,
 ) {
 
-    abstract val placesRepository: PlacesRepository
+    public abstract val placesRepository: PlacesRepository
 
-    abstract val selectedPlaceRepository: SelectedPlaceRepository
+    public abstract val selectedPlaceRepository: SelectedPlaceRepository
 
     @Provides
     @PlacesScope
@@ -40,8 +40,8 @@ abstract class PlacesComponent internal constructor(
     @Provides
     internal fun placeSelectionStorage(impl: PlacesRepoSelectedPlaceRepository): SelectedPlaceRepository = impl
 
-    companion object {
-        val instance: PlacesComponent = PlacesComponent::class.create(
+    public companion object {
+        public val instance: PlacesComponent = PlacesComponent::class.create(
             coreComponent = CoreComponent.instance,
             timeComponent = TimeComponent.instance,
         )
@@ -50,4 +50,4 @@ abstract class PlacesComponent internal constructor(
 
 @Scope
 @Target(CLASS, FUNCTION, PROPERTY_GETTER)
-annotation class PlacesScope
+private annotation class PlacesScope

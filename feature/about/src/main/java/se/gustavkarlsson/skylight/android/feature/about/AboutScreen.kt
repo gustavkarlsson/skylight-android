@@ -41,7 +41,7 @@ import se.gustavkarlsson.skylight.android.lib.ui.R as UiR
 private val VIEW_MODE_ID = ServiceId("aboutViewModel")
 
 @Parcelize
-object AboutScreen : Screen {
+public object AboutScreen : Screen {
     override val type: Screen.Type get() = Screen.Type.About
 
     @Composable

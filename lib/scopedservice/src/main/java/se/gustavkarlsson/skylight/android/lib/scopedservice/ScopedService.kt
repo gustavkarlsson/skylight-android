@@ -1,5 +1,5 @@
 package se.gustavkarlsson.skylight.android.lib.scopedservice
 
-interface ScopedService {
-    fun onCleared() = Unit
+public interface ScopedService {
+    public fun onCleared(): Unit = Unit
 }

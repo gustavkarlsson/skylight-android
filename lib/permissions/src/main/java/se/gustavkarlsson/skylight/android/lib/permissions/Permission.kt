@@ -7,9 +7,9 @@ import arrow.core.NonEmptyList
 import arrow.core.nonEmptyListOf
 import se.gustavkarlsson.skylight.android.core.utils.nonEmptyUnsafe
 
-enum class Permission(
-    val checkKey: String,
-    val requestKeys: NonEmptyList<String>,
+public enum class Permission(
+    internal val checkKey: String,
+    internal val requestKeys: NonEmptyList<String>,
 ) {
     Location(
         checkKey = Manifest.permission.ACCESS_COARSE_LOCATION,

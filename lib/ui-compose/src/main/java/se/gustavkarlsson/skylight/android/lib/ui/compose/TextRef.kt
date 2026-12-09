@@ -5,6 +5,6 @@ import androidx.compose.ui.platform.LocalContext
 import com.ioki.textref.TextRef
 
 @Composable
-fun textRef(textRef: TextRef): String {
+public fun textRef(textRef: TextRef): String {
     return textRef.resolve(LocalContext.current)
 }

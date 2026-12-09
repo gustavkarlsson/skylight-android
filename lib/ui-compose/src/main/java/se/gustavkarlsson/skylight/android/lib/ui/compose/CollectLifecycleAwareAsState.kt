@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 
 @Composable
-fun <T> StateFlow<T>.collectAsLifecycleAwareState(
+public fun <T> StateFlow<T>.collectAsLifecycleAwareState(
     minActiveState: Lifecycle.State = Lifecycle.State.STARTED,
 ): State<T> {
     val lifecycleOwner = LocalLifecycleOwner.current

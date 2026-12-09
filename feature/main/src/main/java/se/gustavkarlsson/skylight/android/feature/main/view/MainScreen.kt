@@ -38,10 +38,10 @@ import se.gustavkarlsson.skylight.android.lib.ui.getService
 private val VIEW_MODEL_ID = ServiceId("mainViewModel")
 
 @Parcelize
-object MainScreen : Screen {
+public object MainScreen : Screen {
     override val type: Screen.Type get() = Screen.Type.Main
 
-    override val scopeStart get() = "main"
+    override val scopeStart: String get() = "main"
 
     private val optionalViewModel get() = getService<MainViewModel>(VIEW_MODEL_ID)
 

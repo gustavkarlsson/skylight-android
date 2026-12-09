@@ -5,17 +5,17 @@ import me.tatarka.inject.annotations.Provides
 import se.gustavkarlsson.skylight.android.core.CoreComponent
 
 @Component
-abstract class RunVersionComponent internal constructor(
+public abstract class RunVersionComponent internal constructor(
     @Component internal val coreComponent: CoreComponent,
 ) {
 
-    abstract val runVersionManager: RunVersionManager
+    public abstract val runVersionManager: RunVersionManager
 
     @Provides
     internal fun runVersionManager(impl: DataStoreRunVersionManager): RunVersionManager = impl
 
-    companion object {
-        val instance: RunVersionComponent = RunVersionComponent::class.create(
+    public companion object {
+        public val instance: RunVersionComponent = RunVersionComponent::class.create(
             coreComponent = CoreComponent.instance,
         )
     }

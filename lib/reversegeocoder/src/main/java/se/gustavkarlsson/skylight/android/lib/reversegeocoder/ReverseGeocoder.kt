@@ -4,7 +4,7 @@ import kotlinx.coroutines.flow.Flow
 import se.gustavkarlsson.skylight.android.core.entities.Loadable
 import se.gustavkarlsson.skylight.android.lib.location.Location
 
-interface ReverseGeocoder {
-    suspend fun get(location: Location): ReverseGeocodingResult
-    fun stream(location: Location): Flow<Loadable<ReverseGeocodingResult>>
+public interface ReverseGeocoder {
+    public suspend fun get(location: Location): ReverseGeocodingResult
+    public fun stream(location: Location): Flow<Loadable<ReverseGeocodingResult>>
 }

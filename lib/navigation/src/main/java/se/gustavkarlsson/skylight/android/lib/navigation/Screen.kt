@@ -5,14 +5,14 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.Composable
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceTag
 
-interface Screen : Parcelable {
-    val type: Type
-    val scopeStart: String? get() = null
+public interface Screen : Parcelable {
+    public val type: Type
+    public val scopeStart: String? get() = null
 
     @Composable
-    fun Content(activity: AppCompatActivity, tag: ServiceTag)
+    public fun Content(activity: AppCompatActivity, tag: ServiceTag)
 
-    enum class Type {
+    public enum class Type {
         Intro,
         GooglePlayServices,
         Main,

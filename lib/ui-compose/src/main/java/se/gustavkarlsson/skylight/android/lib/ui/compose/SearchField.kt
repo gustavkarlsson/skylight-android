@@ -42,7 +42,7 @@ private fun PreviewSearchField() {
 // TODO Fix flickering when focus changes
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun SearchField(
+public fun SearchField(
     modifier: Modifier = Modifier,
     state: SearchFieldState,
     inactiveText: String,
@@ -118,7 +118,7 @@ fun SearchField(
     )
 }
 
-sealed interface SearchFieldState {
-    object Inactive : SearchFieldState
-    data class Active(val text: String) : SearchFieldState
+public sealed interface SearchFieldState {
+    public object Inactive : SearchFieldState
+    public data class Active(val text: String) : SearchFieldState
 }

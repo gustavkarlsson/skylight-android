@@ -3,7 +3,7 @@ package se.gustavkarlsson.skylight.android.lib.permissions
 import se.gustavkarlsson.skylight.android.lib.permissions.Permission.BackgroundLocation
 import se.gustavkarlsson.skylight.android.lib.permissions.Permission.Location
 
-class Permissions internal constructor(
+public class Permissions internal constructor(
     internal val map: Map<Permission, Access>,
 ) {
     init {
@@ -14,7 +14,7 @@ class Permissions internal constructor(
         }
     }
 
-    operator fun get(permission: Permission): Access {
+    public operator fun get(permission: Permission): Access {
         return checkNotNull(map[permission])
     }
 

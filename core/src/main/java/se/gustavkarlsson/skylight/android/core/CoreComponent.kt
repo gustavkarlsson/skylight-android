@@ -17,33 +17,33 @@ import java.util.Locale
 
 @Component
 @CoreScope
-abstract class CoreComponent internal constructor(
-    @get:Provides @get:CoreScope val application: Application,
-    @get:Provides @get:VersionCode val versionCode: Int,
-    @get:Provides @get:VersionName val versionName: String,
-    @get:Provides val activityClass: Class<out Activity>,
+public abstract class CoreComponent internal constructor(
+    @get:Provides @get:CoreScope internal val application: Application,
+    @get:Provides @get:VersionCode public val versionCode: Int,
+    @get:Provides @get:VersionName public val versionName: String,
+    @get:Provides public val activityClass: Class<out Activity>,
 ) {
-    val context: Context
+    public val context: Context
         @Provides get() = application
 
     @OptIn(DelicateCoroutinesApi::class)
     @get:Provides
     @get:Global
-    val globalScope: CoroutineScope = GlobalScope
+    public val globalScope: CoroutineScope = GlobalScope
 
-    val mainDispatcher: CoroutineDispatcher
+    public val mainDispatcher: CoroutineDispatcher
         @Provides
         @Main
         get() = Dispatchers.Main
 
-    val ioDispatcher: CoroutineDispatcher
+    public val ioDispatcher: CoroutineDispatcher
         @Provides
         @Io
         get() = Dispatchers.IO
 
-    abstract val getLocales: () -> NonEmptyList<Locale>
+    public abstract val getLocales: () -> NonEmptyList<Locale>
 
-    abstract val getLocale: () -> Locale
+    public abstract val getLocale: () -> Locale
 
     @Provides
     internal fun getLocales(context: Context): () -> NonEmptyList<Locale> = {
@@ -62,8 +62,8 @@ abstract class CoreComponent internal constructor(
         getLocales().head
     }
 
-    companion object {
+    public companion object {
         @SuppressLint("StaticFieldLeak") // App context is okay
-        lateinit var instance: CoreComponent
+        public lateinit var instance: CoreComponent
     }
 }

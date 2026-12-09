@@ -8,8 +8,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ScopedService
 
-abstract class CoroutineScopedService : ScopedService {
-    protected val scope = CoroutineScope(
+public abstract class CoroutineScopedService : ScopedService {
+    protected val scope: CoroutineScope = CoroutineScope(
         SupervisorJob() + Dispatchers.Main.immediate + CoroutineName(javaClass.simpleName),
     )
 

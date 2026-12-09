@@ -4,12 +4,12 @@ import me.tatarka.inject.annotations.Component
 import me.tatarka.inject.annotations.Provides
 
 @Component
-abstract class TimeComponent {
+public abstract class TimeComponent {
 
     @get:Provides
-    val time: Time = SystemTime
+    public val time: Time = SystemTime
 
-    companion object {
-        val instance: TimeComponent = TimeComponent::class.create()
+    public companion object {
+        public val instance: TimeComponent = TimeComponent::class.create()
     }
 }

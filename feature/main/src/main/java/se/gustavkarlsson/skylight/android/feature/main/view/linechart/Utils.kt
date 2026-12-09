@@ -3,7 +3,7 @@ package se.gustavkarlsson.skylight.android.feature.main.view.linechart
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-fun findInterval(
+internal fun findInterval(
     baseInterval: Double,
     targetCount: Double,
     factor: Double,
@@ -34,7 +34,7 @@ private tailrec fun findIntervalRecurse(
     }
 }
 
-fun generateValuesAtInterval(
+internal fun generateValuesAtInterval(
     valueRange: ClosedRange<Double>,
     interval: Double,
 ): List<Double> = buildList {
@@ -45,4 +45,4 @@ fun generateValuesAtInterval(
     }
 }
 
-val ClosedRange<Double>.size: Double get() = endInclusive - start
+internal val ClosedRange<Double>.size: Double get() = endInclusive - start

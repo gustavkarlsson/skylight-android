@@ -3,14 +3,14 @@ package se.gustavkarlsson.skylight.android.lib.places
 import se.gustavkarlsson.skylight.android.lib.location.Location
 import kotlin.time.Instant
 
-sealed interface Place {
-    val id: PlaceId
+public sealed interface Place {
+    public val id: PlaceId
 
-    object Current : Place {
-        override val id = PlaceId.Current
+    public object Current : Place {
+        override val id: PlaceId.Current = PlaceId.Current
     }
 
-    data class Saved(
+    public data class Saved(
         override val id: PlaceId.Saved,
         val name: String,
         val location: Location,
@@ -18,27 +18,27 @@ sealed interface Place {
     ) : Place
 }
 
-val Place.savedLocation: Location?
+public val Place.savedLocation: Location?
     get() = when (this) {
         Place.Current -> null
         is Place.Saved -> location
     }
 
-sealed interface PlaceId {
-    val value: Long
+public sealed interface PlaceId {
+    public val value: Long
 
-    object Current : PlaceId {
+    public object Current : PlaceId {
         override val value: Long = -1
     }
 
-    data class Saved(override val value: Long) : PlaceId {
+    public data class Saved(override val value: Long) : PlaceId {
         init {
             require(value >= 0) { "Saved place ID:s must be non-negative: $value" }
         }
     }
 
-    companion object {
-        fun fromLong(longId: Long): PlaceId {
+    public companion object {
+        public fun fromLong(longId: Long): PlaceId {
             return when (longId) {
                 Current.value -> Current
                 else -> Saved(longId)

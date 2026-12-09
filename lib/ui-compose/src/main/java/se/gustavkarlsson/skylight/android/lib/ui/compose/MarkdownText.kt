@@ -7,7 +7,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import io.noties.markwon.Markwon
 
 @Composable
-fun MarkdownText(
+public fun MarkdownText(
     modifier: Modifier = Modifier,
     markdownText: String,
 ) {

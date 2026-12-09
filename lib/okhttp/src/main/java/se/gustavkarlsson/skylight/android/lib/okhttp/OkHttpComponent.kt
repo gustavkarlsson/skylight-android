@@ -12,9 +12,9 @@ import kotlin.time.toJavaDuration
 
 @Component
 @OkHttpScope
-abstract class OkHttpComponent {
+public abstract class OkHttpComponent {
 
-    abstract val okHttpClient: OkHttpClient
+    public abstract val okHttpClient: OkHttpClient
 
     @Provides
     @OkHttpScope
@@ -25,8 +25,8 @@ abstract class OkHttpComponent {
             .writeTimeout(TIMEOUT)
             .build()
 
-    companion object {
-        val instance: OkHttpComponent = OkHttpComponent::class.create()
+    public companion object {
+        public val instance: OkHttpComponent = OkHttpComponent::class.create()
     }
 }
 
@@ -34,4 +34,4 @@ private val TIMEOUT = 30.seconds.toJavaDuration()
 
 @Scope
 @Target(CLASS, FUNCTION, PROPERTY_GETTER)
-annotation class OkHttpScope
+private annotation class OkHttpScope

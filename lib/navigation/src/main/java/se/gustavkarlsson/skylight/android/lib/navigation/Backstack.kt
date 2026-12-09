@@ -7,8 +7,8 @@ import kotlinx.parcelize.Parcelize
 import se.gustavkarlsson.skylight.android.core.utils.nonEmptyUnsafe
 
 @Parcelize
-class Backstack private constructor(private val _screens: List<Screen>) : Parcelable {
-    val screens: NonEmptyList<Screen> get() = _screens.nonEmptyUnsafe()
+public class Backstack private constructor(private val _screens: List<Screen>) : Parcelable {
+    public val screens: NonEmptyList<Screen> get() = _screens.nonEmptyUnsafe()
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -27,13 +27,13 @@ class Backstack private constructor(private val _screens: List<Screen>) : Parcel
         return "Backstack(screens=$screens)"
     }
 
-    companion object {
-        fun ofScreens(screens: NonEmptyList<Screen>) = Backstack(screens.toList())
-        fun ofScreen(screen: Screen) = Backstack(nonEmptyListOf(screen))
+    public companion object {
+        internal fun ofScreens(screens: NonEmptyList<Screen>) = Backstack(screens.toList())
+        public fun ofScreen(screen: Screen): Backstack = Backstack(nonEmptyListOf(screen))
     }
 }
 
-fun Backstack.update(block: (NonEmptyList<Screen>) -> NonEmptyList<Screen>): Backstack {
+private fun Backstack.update(block: (NonEmptyList<Screen>) -> NonEmptyList<Screen>): Backstack {
     val newScreens = block(screens)
     return Backstack.ofScreens(newScreens)
 }

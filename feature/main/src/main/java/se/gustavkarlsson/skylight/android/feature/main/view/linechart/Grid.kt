@@ -2,9 +2,9 @@ package se.gustavkarlsson.skylight.android.feature.main.view.linechart
 
 import androidx.compose.ui.graphics.Color
 
-val DefaultGridLine = StraightLineDrawer(Color.Black, 0f)
+private val DefaultGridLine = StraightLineDrawer(Color.Black, 0f)
 
-data class GridLine(
+internal data class GridLine(
     val value: Double,
     val drawer: LineDrawer = DefaultGridLine,
 ) {
@@ -13,11 +13,11 @@ data class GridLine(
     }
 }
 
-fun interface GridFactory {
-    fun create(visibleRange: ClosedRange<Double>): List<GridLine>
+internal fun interface GridFactory {
+    public fun create(visibleRange: ClosedRange<Double>): List<GridLine>
 }
 
-data class AutomaticGridFactory(
+internal data class AutomaticGridFactory(
     val targetCount: Double = 4.0,
     val baseInterval: Double = 1.0,
     val factor: Double = 2.0,
@@ -47,6 +47,6 @@ data class AutomaticGridFactory(
     }
 }
 
-object EmptyGridFactory : GridFactory {
+private object EmptyGridFactory : GridFactory {
     override fun create(visibleRange: ClosedRange<Double>): List<GridLine> = emptyList()
 }

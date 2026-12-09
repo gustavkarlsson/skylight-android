@@ -1,5 +1,5 @@
 package se.gustavkarlsson.skylight.android.lib.geocoder
 
-enum class GeocodingError {
+public enum class GeocodingError {
     Io, Server, Unknown
 }

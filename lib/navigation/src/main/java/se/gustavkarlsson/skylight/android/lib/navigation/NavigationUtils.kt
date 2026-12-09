@@ -1,5 +1,5 @@
 package se.gustavkarlsson.skylight.android.lib.navigation
 
-val navigator: Navigator get() = NavigationComponent.instance.navigator
+public val navigator: Navigator get() = NavigationComponent.instance.navigator
 
-val screens: Screens get() = NavigationComponent.instance.screens
+public val screens: Screens get() = NavigationComponent.instance.screens

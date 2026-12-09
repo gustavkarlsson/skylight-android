@@ -9,7 +9,7 @@ import se.gustavkarlsson.skylight.android.lib.kpindex.KpIndexResult
 import se.gustavkarlsson.skylight.android.lib.location.Location
 import se.gustavkarlsson.skylight.android.lib.weather.WeatherResult
 
-data class LoadableAuroraReport(
+public data class LoadableAuroraReport(
     val location: Location?,
     val kpIndex: Loadable<KpIndexResult>,
     val geomagLocation: Loadable<GeomagLocation>,
@@ -17,7 +17,7 @@ data class LoadableAuroraReport(
     val weather: Loadable<WeatherResult>,
 ) {
 
-    fun toCompleteAuroraReport(): CompleteAuroraReport? =
+    public fun toCompleteAuroraReport(): CompleteAuroraReport? =
         if (location != null &&
             kpIndex is Loaded &&
             geomagLocation is Loaded &&
@@ -35,8 +35,8 @@ data class LoadableAuroraReport(
             null
         }
 
-    companion object {
-        val LOADING = LoadableAuroraReport(
+    public companion object {
+        public val LOADING: LoadableAuroraReport = LoadableAuroraReport(
             null,
             Loading,
             Loading,

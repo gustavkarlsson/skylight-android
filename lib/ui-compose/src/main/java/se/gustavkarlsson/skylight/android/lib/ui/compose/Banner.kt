@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun Banner(
+public fun Banner(
     modifier: Modifier = Modifier,
     backgroundColor: Color = Colors.surface,
     contentColor: Color = contentColorFor(backgroundColor),

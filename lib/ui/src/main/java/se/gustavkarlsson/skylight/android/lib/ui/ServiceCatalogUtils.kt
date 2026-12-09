@@ -5,12 +5,13 @@ import se.gustavkarlsson.skylight.android.lib.scopedservice.ScopedServiceCompone
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceId
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceTag
 
-fun registerService(id: ServiceId, tag: ServiceTag, service: ScopedService) {
+@PublishedApi
+internal fun registerService(id: ServiceId, tag: ServiceTag, service: ScopedService) {
     val serviceCatalog = ScopedServiceComponent.instance.serviceCatalog
     serviceCatalog.register(id, tag, service)
 }
 
-inline fun <reified T : ScopedService> getService(id: ServiceId): T? {
+public inline fun <reified T : ScopedService> getService(id: ServiceId): T? {
     val serviceCatalog = ScopedServiceComponent.instance.serviceCatalog
     val service = serviceCatalog[id] ?: return null
     check(service is T) {
@@ -19,7 +20,7 @@ inline fun <reified T : ScopedService> getService(id: ServiceId): T? {
     return service
 }
 
-inline fun <reified T : ScopedService> getOrRegisterService(
+public inline fun <reified T : ScopedService> getOrRegisterService(
     id: ServiceId,
     tag: ServiceTag,
     createService: () -> T,
