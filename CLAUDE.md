@@ -24,6 +24,8 @@ A Gradle property can be set in any of these places:
 - the module's own `gradle.properties` (gitignored in both modules);
 - an `ORG_GRADLE_PROJECT_<name>` env var.
 
+Prefer `~/.gradle/gradle.properties`: every checkout and worktree then gets the same keys, so they share build cache entries.
+
 Release-only:
 - `app/play-service-account.json` for publishing;
 - the signing properties `android_store_file`, `android_store_password`, `android_key_alias` and `android_key_password`. Without them, `app/dummy-keystore.jks` is used.
