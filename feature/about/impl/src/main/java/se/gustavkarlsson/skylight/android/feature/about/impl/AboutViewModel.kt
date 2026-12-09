@@ -51,12 +51,13 @@ internal class AboutViewModel(
             TextRef.stringRes(R.string.about_app_by, TextRef.stringRes(R.string.author)),
             TextRef.stringRes(R.string.about_version_name, versionName),
             ifDevelop { TextRef.stringRes(R.string.about_version_code, versionCode) },
-            ifDevelop { getBuildTime() },
-            ifDevelop { TextRef.stringRes(R.string.about_branch, gitBranch) },
-            ifDevelop { TextRef.stringRes(R.string.about_sha1, gitSha1.substring(0, 7)) },
+            // Build time and git info are only set in release builds (see build.gradle.kts)
+            ifDevelop { getBuildTime().takeIf { buildTime.toEpochMilliseconds() != 0L } },
+            ifDevelop { TextRef.stringRes(R.string.about_branch, gitBranch).takeIf { gitBranch.isNotEmpty() } },
+            ifDevelop { TextRef.stringRes(R.string.about_sha1, gitSha1.take(7)).takeIf { gitSha1.isNotEmpty() } },
         )
 
-    private fun ifDevelop(text: () -> TextRef): TextRef? = if (showDevelopData) text() else null
+    private fun ifDevelop(text: () -> TextRef?): TextRef? = if (showDevelopData) text() else null
 
     private fun getBuildTime(): TextRef {
         val formatter = DateTimeFormatter.ISO_LOCAL_DATE_TIME

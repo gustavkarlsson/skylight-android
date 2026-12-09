@@ -1,12 +1,4 @@
 import com.android.build.api.variant.BuildConfigField
-import org.eclipse.jgit.api.Git
-import org.eclipse.jgit.lib.RepositoryBuilder
-
-buildscript {
-    dependencies {
-        classpath(libs.jgit)
-    }
-}
 
 plugins {
     id("skylight.impl")
@@ -14,30 +6,21 @@ plugins {
     alias(libs.plugins.kotlin.parcelize)
 }
 
-/** Reads the git branch and commit of [Parameters.rootDir], re-evaluated on every build. */
-abstract class GitInfoValueSource : ValueSource<String, GitInfoValueSource.Parameters> {
-    interface Parameters : ValueSourceParameters {
-        val rootDir: DirectoryProperty
-    }
+// Git and build time info is only baked into release builds. Debug builds get empty values, so that they don't
+// rebuild on every commit and can share build cache entries across branches and worktrees.
+fun git(vararg args: String): Provider<String> = providers.exec {
+    commandLine("git", *args)
+    isIgnoreExitValue = true
+}.standardOutput.asText.map { it.trim() }
 
-    override fun obtain(): String {
-        val repo = RepositoryBuilder().run {
-            readEnvironment()
-            findGitDir(parameters.rootDir.get().asFile)
-            build()
-        }
-        val head = repo.exactRef("HEAD")
-        val branch = Git(repo).branchList().call()
-            .find { it.objectId == head.objectId }
-            ?.name?.replace(".*/".toRegex(), "")
-            ?: "None"
-        return "$branch ${head.objectId.name}"
-    }
-}
+val gitSha1 = git("rev-parse", "HEAD")
 
-val gitInfo = providers.of(GitInfoValueSource::class) {
-    parameters.rootDir.set(rootProject.layout.projectDirectory)
-}
+val gitBranch = git("rev-parse", "--abbrev-ref", "HEAD")
+    .map { if (it.isEmpty() || it == "HEAD") "None" else it }
+
+// The commit time rather than the current time, so that building the same commit gives the same output
+val gitCommitTimeMillis = git("log", "-1", "--format=%ct")
+    .map { it.toLongOrNull()?.times(1000) ?: 0L }
 
 android {
     buildFeatures.buildConfig = true
@@ -59,17 +42,19 @@ android {
 
 androidComponents {
     onVariants { variant ->
+        val isRelease = variant.buildType == "release"
+        fun releaseOnly(value: Provider<String>) = if (isRelease) value else provider { "" }
         variant.buildConfigFields?.put(
             "GIT_BRANCH",
-            gitInfo.map { BuildConfigField("String", "\"${it.substringBefore(' ')}\"", null) },
+            releaseOnly(gitBranch).map { BuildConfigField("String", "\"$it\"", null) },
         )
         variant.buildConfigFields?.put(
             "GIT_SHA1",
-            gitInfo.map { BuildConfigField("String", "\"${it.substringAfter(' ')}\"", null) },
+            releaseOnly(gitSha1).map { BuildConfigField("String", "\"$it\"", null) },
         )
         variant.buildConfigFields?.put(
             "BUILD_TIME_MILLIS",
-            providers.provider { BuildConfigField("long", "${System.currentTimeMillis()}L", null) },
+            (if (isRelease) gitCommitTimeMillis else provider { 0L }).map { BuildConfigField("long", "${it}L", null) },
         )
     }
 }

@@ -3,7 +3,6 @@
 # Tooling
 androidGradlePlugin = "9.5.3"
 dependencyAnalysis = "3.20.0"
-jgit = "7.8.1.202611041320-r"
 kotlin = "2.5.0"
 ktlintGradle = "12.3.0"
 playPublisher = "4.1.2"
@@ -113,7 +112,6 @@ store = { module = "org.mobilenativefoundation.store:store5", version.ref = "sto
 textref = { module = "com.github.ioki-mobility.TextRef:textref", version.ref = "textref" }
 
 # Builds
-jgit = { module = "org.eclipse.jgit:org.eclipse.jgit", version.ref = "jgit" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "androidGradlePlugin" }
