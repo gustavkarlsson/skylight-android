@@ -34,16 +34,16 @@ private val locationRequest: LocationRequest =
 
 @Component
 @LocationScope
-abstract class LocationComponent internal constructor(
+public abstract class LocationComponent internal constructor(
     @Component internal val coreComponent: CoreComponent,
     @Component internal val permissionsComponent: PermissionsComponent,
 ) {
 
-    abstract val locationProvider: LocationProvider
+    public abstract val locationProvider: LocationProvider
 
-    abstract val locationSettingsResolver: LocationSettingsResolver
+    public abstract val locationSettingsResolver: LocationSettingsResolver
 
-    abstract val locationServiceStatusProvider: LocationServiceStatusProvider
+    public abstract val locationServiceStatusProvider: LocationServiceStatusProvider
 
     @Provides
     @LocationScope
@@ -80,8 +80,8 @@ abstract class LocationComponent internal constructor(
     internal fun locationServiceStatusProvider(impl: LocationManagerStatusProvider): LocationServiceStatusProvider =
         impl
 
-    companion object {
-        val instance: LocationComponent = LocationComponent::class.create(
+    public companion object {
+        public val instance: LocationComponent = LocationComponent::class.create(
             coreComponent = CoreComponent.instance,
             permissionsComponent = PermissionsComponent.instance,
         )
@@ -90,4 +90,4 @@ abstract class LocationComponent internal constructor(
 
 @Scope
 @Target(CLASS, FUNCTION, PROPERTY_GETTER)
-annotation class LocationScope
+private annotation class LocationScope

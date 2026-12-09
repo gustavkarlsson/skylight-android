@@ -30,7 +30,7 @@ import kotlin.math.min
 import kotlin.random.Random
 
 @Composable
-fun Aurora(
+private fun Aurora(
     modifier: Modifier = Modifier,
     flareDistance: Dp = 5.dp,
     flareWidthDps: ClosedRange<Dp> = 40.dp..80.dp,

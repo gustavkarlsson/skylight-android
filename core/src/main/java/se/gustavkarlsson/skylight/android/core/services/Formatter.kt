@@ -2,6 +2,6 @@ package se.gustavkarlsson.skylight.android.core.services
 
 import com.ioki.textref.TextRef
 
-fun interface Formatter<T> {
-    fun format(value: T): TextRef
+public fun interface Formatter<T> {
+    public fun format(value: T): TextRef
 }

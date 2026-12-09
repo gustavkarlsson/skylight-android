@@ -1,5 +1,5 @@
 package se.gustavkarlsson.skylight.android.core
 
-fun interface ModuleStarter {
-    fun start()
+public fun interface ModuleStarter {
+    public fun start()
 }

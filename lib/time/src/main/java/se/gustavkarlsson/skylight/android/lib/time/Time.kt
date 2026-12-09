@@ -3,7 +3,7 @@ package se.gustavkarlsson.skylight.android.lib.time
 import kotlinx.datetime.TimeZone
 import kotlin.time.Instant
 
-interface Time {
-    fun now(): Instant
-    fun timeZone(): TimeZone
+public interface Time {
+    public fun now(): Instant
+    public fun timeZone(): TimeZone
 }

@@ -8,24 +8,24 @@ import kotlin.annotation.AnnotationTarget.VALUE_PARAMETER
 
 @Qualifier
 @Target(PROPERTY_GETTER, FUNCTION, VALUE_PARAMETER, TYPE)
-annotation class Main
+public annotation class Main
 
 @Qualifier
 @Target(PROPERTY_GETTER, FUNCTION, VALUE_PARAMETER, TYPE)
-annotation class Io
+public annotation class Io
 
 @Qualifier
 @Target(PROPERTY_GETTER, FUNCTION, VALUE_PARAMETER, TYPE)
-annotation class Computation
+private annotation class Computation
 
 @Qualifier
 @Target(PROPERTY_GETTER, FUNCTION, VALUE_PARAMETER, TYPE)
-annotation class Global
+public annotation class Global
 
 @Qualifier
 @Target(PROPERTY_GETTER, FUNCTION, VALUE_PARAMETER, TYPE)
-annotation class VersionCode
+public annotation class VersionCode
 
 @Qualifier
 @Target(PROPERTY_GETTER, FUNCTION, VALUE_PARAMETER, TYPE)
-annotation class VersionName
+public annotation class VersionName

@@ -40,7 +40,7 @@ private val pointXAxisComparator = compareBy<Point> { it.x }
 // FIXME support RTL?
 // FIXME zoom/scale?
 @Composable
-fun LineChart(
+private fun LineChart(
     modifier: Modifier = Modifier,
     lines: List<Line>,
     viewportFactory: ViewportFactory = AutomaticViewportFactory(),
@@ -225,7 +225,7 @@ private fun ChartScope.drawYLabels(maxSizePx: Float) {
 
 @Preview
 @Composable
-fun PreviewAnimatedLineChart() {
+private fun PreviewAnimatedLineChart() {
     MaterialTheme(colors = lightColors()) {
         Surface {
             LineChart(
@@ -292,7 +292,7 @@ private fun animateRandomViewport(): ViewportFactory {
 
 @Preview
 @Composable
-fun PreviewEmptyLineChart() {
+private fun PreviewEmptyLineChart() {
     MaterialTheme(colors = lightColors()) {
         Surface {
             LineChart(

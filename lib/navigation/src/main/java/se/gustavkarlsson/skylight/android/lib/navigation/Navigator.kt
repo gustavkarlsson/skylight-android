@@ -2,12 +2,12 @@ package se.gustavkarlsson.skylight.android.lib.navigation
 
 import kotlinx.coroutines.flow.StateFlow
 
-interface Navigator {
-    val backstackChanges: StateFlow<BackstackChange>
-    fun setBackstack(newBackstack: Backstack)
-    fun goTo(screen: Screen)
-    fun closeScreenAndGoTo(screen: Screen)
-    fun closeScopeAndGoTo(scope: String, screen: Screen)
-    fun closeScreen()
-    fun closeScope(scope: String)
+public interface Navigator {
+    public val backstackChanges: StateFlow<BackstackChange>
+    public fun setBackstack(newBackstack: Backstack)
+    public fun goTo(screen: Screen)
+    public fun closeScreenAndGoTo(screen: Screen)
+    public fun closeScopeAndGoTo(scope: String, screen: Screen)
+    public fun closeScreen()
+    public fun closeScope(scope: String)
 }

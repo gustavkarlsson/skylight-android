@@ -15,14 +15,14 @@ import se.gustavkarlsson.skylight.android.lib.places.PlacesRepository
 import se.gustavkarlsson.skylight.android.lib.settings.proto.SettingsMessage
 
 @Component
-abstract class SettingsComponent internal constructor(
+public abstract class SettingsComponent internal constructor(
     @Component internal val coreComponent: CoreComponent,
     @Component internal val placesComponent: PlacesComponent,
 ) {
 
-    abstract val settingsRepository: SettingsRepository
+    public abstract val settingsRepository: SettingsRepository
 
-    abstract val moduleStarter: ModuleStarter
+    public abstract val moduleStarter: ModuleStarter
 
     @Provides
     internal fun settings(
@@ -43,8 +43,8 @@ abstract class SettingsComponent internal constructor(
         return SettingsModuleStarter(driver, settingsRepository, dispatcher)
     }
 
-    companion object {
-        val instance: SettingsComponent = SettingsComponent::class.create(
+    public companion object {
+        public val instance: SettingsComponent = SettingsComponent::class.create(
             coreComponent = CoreComponent.instance,
             placesComponent = PlacesComponent.instance,
         )

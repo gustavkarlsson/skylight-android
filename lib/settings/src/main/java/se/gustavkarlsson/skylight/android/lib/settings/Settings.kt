@@ -3,9 +3,9 @@ package se.gustavkarlsson.skylight.android.lib.settings
 import se.gustavkarlsson.skylight.android.core.entities.TriggerLevel
 import se.gustavkarlsson.skylight.android.lib.places.PlaceId
 
-class Settings internal constructor(
-    val notificationTriggerLevel: TriggerLevel,
-    val placeIdsWithNotification: Set<PlaceId>,
+public class Settings internal constructor(
+    public val notificationTriggerLevel: TriggerLevel,
+    public val placeIdsWithNotification: Set<PlaceId>,
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

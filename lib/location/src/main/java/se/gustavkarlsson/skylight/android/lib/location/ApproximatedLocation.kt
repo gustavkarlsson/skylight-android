@@ -2,9 +2,9 @@ package se.gustavkarlsson.skylight.android.lib.location
 
 import kotlin.math.roundToInt
 
-class ApproximatedLocation(exactLocation: Location, approximationMeters: Double) {
-    val latitude: Double = approximate(exactLocation.latitude, approximationMeters)
-    val longitude: Double = approximate(exactLocation.longitude, approximationMeters)
+public class ApproximatedLocation(exactLocation: Location, approximationMeters: Double) {
+    public val latitude: Double = approximate(exactLocation.latitude, approximationMeters)
+    public val longitude: Double = approximate(exactLocation.longitude, approximationMeters)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -29,7 +29,7 @@ class ApproximatedLocation(exactLocation: Location, approximationMeters: Double)
     }
 }
 
-fun Location.approximate(distanceMeters: Double): ApproximatedLocation {
+public fun Location.approximate(distanceMeters: Double): ApproximatedLocation {
     return ApproximatedLocation(this, distanceMeters)
 }
 

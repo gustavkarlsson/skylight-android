@@ -6,7 +6,7 @@ import se.gustavkarlsson.skylight.android.lib.kpindex.KpIndexResult
 import se.gustavkarlsson.skylight.android.lib.location.Location
 import se.gustavkarlsson.skylight.android.lib.weather.WeatherResult
 
-data class CompleteAuroraReport(
+public data class CompleteAuroraReport(
     val location: Location,
     val kpIndex: KpIndexResult,
     val geomagLocation: GeomagLocation,

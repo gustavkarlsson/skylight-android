@@ -39,7 +39,7 @@ import se.gustavkarlsson.skylight.android.lib.ui.compose.ScreenBackground
 import se.gustavkarlsson.skylight.android.core.R as CoreR
 
 @Parcelize
-object PrivacyPolicyScreen : Screen {
+public object PrivacyPolicyScreen : Screen {
     override val type: Screen.Type get() = Screen.Type.PrivacyPolicy
 
     @Composable

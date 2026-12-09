@@ -1,6 +1,6 @@
 package se.gustavkarlsson.skylight.android.core.entities
 
-enum class ChanceLevel {
+public enum class ChanceLevel {
     UNKNOWN,
     NONE,
     LOW,
@@ -8,7 +8,7 @@ enum class ChanceLevel {
     HIGH,
     ;
 
-    infix fun isGreaterOrEqual(triggerLevel: TriggerLevel): Boolean =
+    public infix fun isGreaterOrEqual(triggerLevel: TriggerLevel): Boolean =
         when (this) {
             UNKNOWN, NONE -> false
             LOW -> triggerLevel == TriggerLevel.LOW
@@ -16,8 +16,8 @@ enum class ChanceLevel {
             HIGH -> triggerLevel in (listOf(TriggerLevel.LOW, TriggerLevel.MEDIUM, TriggerLevel.HIGH))
         }
 
-    companion object {
-        fun fromChance(chance: Chance): ChanceLevel {
+    public companion object {
+        public fun fromChance(chance: Chance): ChanceLevel {
             return when (chance) {
                 Chance.UNKNOWN -> UNKNOWN
                 Chance.IMPOSSIBLE -> NONE

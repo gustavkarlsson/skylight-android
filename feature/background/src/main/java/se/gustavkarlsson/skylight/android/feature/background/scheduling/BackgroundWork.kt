@@ -1,5 +1,5 @@
 package se.gustavkarlsson.skylight.android.feature.background.scheduling
 
-fun interface BackgroundWork {
-    suspend operator fun invoke()
+internal fun interface BackgroundWork {
+    public suspend operator fun invoke()
 }

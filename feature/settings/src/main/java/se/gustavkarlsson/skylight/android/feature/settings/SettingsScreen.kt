@@ -50,7 +50,7 @@ import se.gustavkarlsson.skylight.android.core.R as CoreR
 private val VIEW_MODE_ID = ServiceId("settingsViewModel")
 
 @Parcelize
-object SettingsScreen : Screen {
+public object SettingsScreen : Screen {
     override val type: Screen.Type get() = Screen.Type.Settings
 
     @Composable

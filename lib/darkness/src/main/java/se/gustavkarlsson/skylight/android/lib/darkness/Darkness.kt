@@ -2,7 +2,7 @@ package se.gustavkarlsson.skylight.android.lib.darkness
 
 import kotlin.time.Instant
 
-data class Darkness(
+public data class Darkness(
     val sunZenithAngle: Double,
     val timestamp: Instant,
 )

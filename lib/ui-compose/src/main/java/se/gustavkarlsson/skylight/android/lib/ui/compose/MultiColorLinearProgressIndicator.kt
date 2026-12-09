@@ -7,7 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 
 @Composable
-fun MultiColorLinearProgressIndicator(
+public fun MultiColorLinearProgressIndicator(
     modifier: Modifier,
     progress: Float?,
 ) {

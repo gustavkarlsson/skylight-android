@@ -4,6 +4,6 @@ import arrow.core.None
 import arrow.core.Option
 import arrow.core.Some
 
-typealias Loadable<T> = Option<T>
-typealias Loading = None
-typealias Loaded<T> = Some<T>
+public typealias Loadable<T> = Option<T>
+public typealias Loading = None
+public typealias Loaded<T> = Some<T>

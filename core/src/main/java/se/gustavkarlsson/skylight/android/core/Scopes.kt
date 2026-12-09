@@ -7,8 +7,8 @@ import kotlin.annotation.AnnotationTarget.PROPERTY_GETTER
 
 @Scope
 @Target(CLASS, FUNCTION, PROPERTY_GETTER)
-annotation class ViewModelScope
+public annotation class ViewModelScope
 
 @Scope
 @Target(CLASS, FUNCTION, PROPERTY_GETTER)
-annotation class CoreScope
+internal annotation class CoreScope

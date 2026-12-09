@@ -1,5 +1,5 @@
 package se.gustavkarlsson.skylight.android.lib.geomaglocation
 
-data class GeomagLocation(
+public data class GeomagLocation(
     val latitude: Double,
 )

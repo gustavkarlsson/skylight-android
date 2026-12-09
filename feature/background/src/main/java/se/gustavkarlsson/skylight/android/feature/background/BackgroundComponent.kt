@@ -29,7 +29,7 @@ import se.gustavkarlsson.skylight.android.lib.settings.SettingsComponent
 import se.gustavkarlsson.skylight.android.lib.time.TimeComponent
 
 @Component
-abstract class BackgroundComponent(
+public abstract class BackgroundComponent(
     @Component internal val coreComponent: CoreComponent,
     @Component internal val timeComponent: TimeComponent,
     @Component internal val placesComponent: PlacesComponent,
@@ -38,9 +38,9 @@ abstract class BackgroundComponent(
     @Component internal val auroraComponent: AuroraComponent,
 ) {
 
-    abstract val backgroundWork: BackgroundWork
+    internal abstract val backgroundWork: BackgroundWork
 
-    abstract val moduleStarter: ModuleStarter
+    public abstract val moduleStarter: ModuleStarter
 
     @Provides
     internal fun backgroundWork(impl: BackgroundWorkImpl): BackgroundWork = impl
@@ -82,8 +82,8 @@ abstract class BackgroundComponent(
     internal fun lastNotificationRepository(impl: DataStoreLastNotificationRepository): LastNotificationRepository =
         impl
 
-    companion object {
-        val instance: BackgroundComponent = BackgroundComponent::class.create(
+    public companion object {
+        public val instance: BackgroundComponent = BackgroundComponent::class.create(
             coreComponent = CoreComponent.instance,
             timeComponent = TimeComponent.instance,
             placesComponent = PlacesComponent.instance,
@@ -96,8 +96,8 @@ abstract class BackgroundComponent(
 
 @Qualifier
 @Retention(AnnotationRetention.RUNTIME)
-annotation class AuroraAlertsChannelName
+internal annotation class AuroraAlertsChannelName
 
 @Qualifier
 @Retention(AnnotationRetention.RUNTIME)
-annotation class AuroraAlertsChannelId
+internal annotation class AuroraAlertsChannelId

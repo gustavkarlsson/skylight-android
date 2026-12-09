@@ -38,7 +38,7 @@ private fun PreviewLargeDialog() {
 }
 
 @Composable
-fun LargeDialog(
+public fun LargeDialog(
     modifier: Modifier = Modifier,
     image: @Composable ColumnScope.() -> Unit,
     title: String,

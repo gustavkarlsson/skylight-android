@@ -29,12 +29,12 @@ Package and Android `namespace` mirror the module path: `:lib:kpindex` → `se.g
 
 ## Visibility convention
 
-In every module except `:app`, a declaration's visibility states whether it is part of the module's API:
+Every module except `:app` uses Kotlin explicit API mode (`explicitApi()`, set in the root `build.gradle.kts`), so each declaration states its visibility, and that visibility says whether it is part of the module's API:
 
-- Default (public) visibility = the module's API, consumed by other modules: the component, its exposed interfaces and models (e.g. `KpIndexProvider`, `KpIndex`).
-- `internal` = implementation detail: implementations (`internal class StoreKpIndexProvider`), `@Provides` functions, component constructors (`abstract class KpIndexComponent internal constructor(...)`), and the component's dependency properties.
+- `public` = the module's API, consumed by other modules: the component, its exposed interfaces and models (e.g. `KpIndexProvider`, `KpIndex`).
+- `internal` = implementation detail: implementations (`internal class StoreKpIndexProvider`), `@Provides` functions, component constructors (`public abstract class KpIndexComponent internal constructor(...)`), and the component's dependency properties.
 
-Make a new declaration `internal` unless another module needs it. This is a convention, not compiler-enforced (no `explicitApi()`), so it relies on review. `:app` has no consumers, so its visibility carries no API meaning (its classes are `internal` anyway).
+Give a new declaration the narrowest visibility that compiles: `private` if only its file or class uses it, `internal` if only its module does, `public` only when another module needs it. The compiler forces you to write a modifier, but choosing a narrow one still relies on review. `:app` has no consumers, so its visibility carries no API meaning (its classes are `internal` anyway).
 
 ## Dependency injection (kotlin-inject)
 

@@ -4,8 +4,8 @@ import kotlinx.coroutines.flow.Flow
 import se.gustavkarlsson.skylight.android.core.entities.TriggerLevel
 import se.gustavkarlsson.skylight.android.lib.places.PlaceId
 
-interface SettingsRepository {
-    suspend fun setNotificationTriggerLevel(level: TriggerLevel)
-    suspend fun setPlaceNotification(placeId: PlaceId, enabled: Boolean)
-    fun stream(): Flow<Settings>
+public interface SettingsRepository {
+    public suspend fun setNotificationTriggerLevel(level: TriggerLevel)
+    public suspend fun setPlaceNotification(placeId: PlaceId, enabled: Boolean)
+    public fun stream(): Flow<Settings>
 }
