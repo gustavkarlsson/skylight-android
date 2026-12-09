@@ -23,6 +23,10 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
+// Set explicitly: it defaults to the directory name, which differs between worktrees and would make
+// tasks that use the project group (like lint) miss the build cache.
+rootProject.name = "skylight-android"
+
 // Module layout and rules: docs/modularization.md
 include(
     ":app",
