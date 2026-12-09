@@ -55,7 +55,7 @@ public object PrivacyPolicyScreen : Screen {
         }
         Content(
             markdownText = markdownText,
-            onBackClicked = { navigator.closeScreen() },
+            onBackClicked = { activity.navigator.closeScreen() },
         )
     }
 }

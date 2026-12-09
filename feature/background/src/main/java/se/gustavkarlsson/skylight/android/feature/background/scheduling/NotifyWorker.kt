@@ -3,10 +3,13 @@ package se.gustavkarlsson.skylight.android.feature.background.scheduling
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CancellationException
 import se.gustavkarlsson.skylight.android.core.logging.logError
 import se.gustavkarlsson.skylight.android.core.logging.logInfo
-import se.gustavkarlsson.skylight.android.feature.background.BackgroundComponent
 import kotlin.time.TimeSource
 
 internal class NotifyWorker(
@@ -15,7 +18,7 @@ internal class NotifyWorker(
 ) : CoroutineWorker(appContext, workerParams) {
 
     override suspend fun doWork(): Result {
-        val work = BackgroundComponent.instance.backgroundWork
+        val work = EntryPointAccessors.fromApplication<NotifyWorkerEntryPoint>(applicationContext).backgroundWork
         logInfo { "Starting work" }
         val startTime = TimeSource.Monotonic.markNow()
         return try {
@@ -33,4 +36,10 @@ internal class NotifyWorker(
             Result.failure()
         }
     }
+}
+
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+internal interface NotifyWorkerEntryPoint {
+    val backgroundWork: BackgroundWork
 }

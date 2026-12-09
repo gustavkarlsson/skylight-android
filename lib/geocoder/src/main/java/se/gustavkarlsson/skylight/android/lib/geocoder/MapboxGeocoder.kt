@@ -13,7 +13,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import me.tatarka.inject.annotations.Inject
+import javax.inject.Inject
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -33,7 +33,7 @@ internal class MapboxGeocoder(
 
     @Inject
     constructor(
-        getLocales: () -> NonEmptyList<Locale>,
+        getLocales: @JvmSuppressWildcards () -> NonEmptyList<Locale>,
         @Io dispatcher: CoroutineDispatcher,
     ) : this(
         accessToken = BuildConfig.MAPBOX_API_KEY,

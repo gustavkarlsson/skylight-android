@@ -1,13 +1,13 @@
 package se.gustavkarlsson.skylight.android.feature.googleplayservices
 
 import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
-import me.tatarka.inject.annotations.Inject
+import javax.inject.Inject
 
-@Inject
-internal class GmsGooglePlayServicesChecker(
-    private val context: Context,
+internal class GmsGooglePlayServicesChecker @Inject constructor(
+    @ApplicationContext private val context: Context,
 ) : GooglePlayServicesChecker {
 
     override val isAvailable: Boolean

@@ -60,5 +60,5 @@ dependencies {
     implementation(project(":lib:ui-compose"))
     implementation(project(":lib:time"))
 
-    ksp(libs.kotlin.inject.compiler)
+    ksp(libs.hilt.compiler)
 }

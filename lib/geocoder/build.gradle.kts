@@ -39,5 +39,5 @@ dependencies {
 
     implementation(libs.mapbox.services)
 
-    ksp(libs.kotlin.inject.compiler)
+    ksp(libs.hilt.compiler)
 }

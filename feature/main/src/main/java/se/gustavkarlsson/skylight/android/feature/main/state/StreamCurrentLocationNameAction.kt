@@ -6,14 +6,13 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import me.tatarka.inject.annotations.Inject
+import javax.inject.Inject
 import se.gustavkarlsson.conveyor.Action
 import se.gustavkarlsson.conveyor.AtomicStateFlow
 import se.gustavkarlsson.skylight.android.core.entities.Loading
 import se.gustavkarlsson.skylight.android.lib.reversegeocoder.ReverseGeocoder
 
-@Inject
-internal class StreamCurrentLocationNameAction(
+internal class StreamCurrentLocationNameAction @Inject constructor(
     private val reverseGeocoder: ReverseGeocoder,
 ) : Action<State> {
 

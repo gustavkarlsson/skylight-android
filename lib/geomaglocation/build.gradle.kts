@@ -12,7 +12,7 @@ dependencies {
     implementation(project(":core"))
     implementation(project(":lib:location"))
 
-    ksp(libs.kotlin.inject.compiler)
+    ksp(libs.hilt.compiler)
 
     // Testing
     testImplementation(libs.junit)

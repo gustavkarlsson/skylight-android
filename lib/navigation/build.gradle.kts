@@ -17,5 +17,5 @@ dependencies {
 
     implementation(libs.compose.runtime)
 
-    ksp(libs.kotlin.inject.compiler)
+    ksp(libs.hilt.compiler)
 }

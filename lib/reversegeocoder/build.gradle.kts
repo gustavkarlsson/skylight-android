@@ -14,5 +14,5 @@ dependencies {
 
     implementation(libs.bundles.store)
 
-    ksp(libs.kotlin.inject.compiler)
+    ksp(libs.hilt.compiler)
 }

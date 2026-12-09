@@ -1,6 +1,7 @@
 package se.gustavkarlsson.skylight.android.lib.places
 
 import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -10,12 +11,11 @@ import arrow.core.NonEmptyList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
-import me.tatarka.inject.annotations.Inject
+import javax.inject.Inject
 
-@Inject
-internal class PlacesRepoSelectedPlaceRepository(
+internal class PlacesRepoSelectedPlaceRepository @Inject constructor(
     placesRepo: PlacesRepository,
-    context: Context,
+    @ApplicationContext context: Context,
 ) : SelectedPlaceRepository {
 
     private val selectedIdDatastore = context.dataStore

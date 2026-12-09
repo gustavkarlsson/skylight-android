@@ -24,9 +24,9 @@ firebaseBom = "34.2.0"
 crashlyticsGradle = "3.0.8" # Make sure this matches the bom: https://firebase.google.com/support/release-notes/android
 dataStore = "1.1.7"
 googleServices = "4.6.0"
+hilt = "2.61"
 kotlinDateTime = "0.7.1"
 ksp = "2.3.15"
-kotlinInject = "0.7.2"
 kotlinxCoroutines = "1.10.2"
 kotlinxSerialization = "1.9.0"
 leakcanary = "2.14"
@@ -78,10 +78,11 @@ constraintlayout-compose = { module = "androidx.constraintlayout:constraintlayou
 conveyor-core = { module = "com.github.gustavkarlsson.conveyor:conveyor-core", version.ref = "conveyor" }
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
+hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
+hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hilt" }
 junit = { module = "junit:junit", version.ref = "junit" }
-kotlin-inject-compiler = { module = "me.tatarka.inject:kotlin-inject-compiler-ksp", version.ref = "kotlinInject" }
-kotlin-inject-runtime = { module = "me.tatarka.inject:kotlin-inject-runtime", version.ref = "kotlinInject" }
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+kotlin-metadata-jvm = { module = "org.jetbrains.kotlin:kotlin-metadata-jvm", version.ref = "kotlin" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
 kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "kotlinxCoroutines" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinDateTime" }
@@ -112,6 +113,7 @@ protobuf = { id = "com.google.protobuf", version.ref = "protobufGradle" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }
 sqldelight = { id = "app.cash.sqldelight", version.ref = "sqldelight" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 googleservices = { id = "com.google.gms.google-services", version.ref = "googleServices" }
 crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "crashlyticsGradle" }
 playpublisher = { id = "com.github.triplet.play", version.ref = "playPublisher" }

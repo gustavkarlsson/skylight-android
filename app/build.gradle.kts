@@ -3,6 +3,7 @@ import com.android.build.api.variant.ResValue
 plugins {
     id("com.android.application")
     alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt)
     kotlin("plugin.parcelize")
     alias(libs.plugins.googleservices)
     alias(libs.plugins.crashlytics)
@@ -199,7 +200,10 @@ dependencies {
     implementation(libs.androidx.annotation)
 
     // DI
-    ksp(libs.kotlin.inject.compiler)
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+    // Hilt 2.61 bundles a kotlin-metadata-jvm that cannot read the metadata of our Kotlin version
+    annotationProcessor(libs.kotlin.metadata.jvm)
 
     // Crashlytics
     implementation(libs.firebase.crashlytics)

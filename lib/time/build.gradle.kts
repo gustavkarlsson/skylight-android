@@ -11,5 +11,5 @@ android {
 dependencies {
     implementation(project(":core"))
 
-    ksp(libs.kotlin.inject.compiler)
+    ksp(libs.hilt.compiler)
 }

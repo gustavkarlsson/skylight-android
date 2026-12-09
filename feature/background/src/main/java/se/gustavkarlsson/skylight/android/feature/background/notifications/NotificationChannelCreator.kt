@@ -3,12 +3,11 @@ package se.gustavkarlsson.skylight.android.feature.background.notifications
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import me.tatarka.inject.annotations.Inject
+import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.feature.background.AuroraAlertsChannelId
 import se.gustavkarlsson.skylight.android.feature.background.AuroraAlertsChannelName
 
-@Inject
-internal class NotificationChannelCreator(
+internal class NotificationChannelCreator @Inject constructor(
     private val notificationManager: NotificationManager,
     @AuroraAlertsChannelId private val id: String,
     @AuroraAlertsChannelName private val name: String,

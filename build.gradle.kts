@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.sqldelight) apply false
     alias(libs.plugins.ktlint) apply false
     alias(libs.plugins.ksp) apply false
+    alias(libs.plugins.hilt) apply false
     alias(libs.plugins.protobuf) apply false
     alias(libs.plugins.googleservices) apply false
     alias(libs.plugins.crashlytics) apply false

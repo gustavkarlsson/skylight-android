@@ -4,13 +4,14 @@ import android.app.Activity
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import android.content.Intent
 import android.content.res.Resources
 import android.util.TypedValue
 import androidx.annotation.AttrRes
 import androidx.annotation.ColorInt
 import androidx.core.app.NotificationCompat
-import me.tatarka.inject.annotations.Inject
+import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.entities.ChanceLevel
 import se.gustavkarlsson.skylight.android.core.services.Formatter
 import se.gustavkarlsson.skylight.android.feature.background.AuroraAlertsChannelId
@@ -18,9 +19,8 @@ import se.gustavkarlsson.skylight.android.feature.background.R
 import se.gustavkarlsson.skylight.android.lib.places.setPlaceId
 import android.R as AndroidR
 
-@Inject
-internal class NotifierImpl(
-    private val context: Context,
+internal class NotifierImpl @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val notificationManager: NotificationManager,
     private val notificationFormatter: Formatter<Notification>,
     private val activityClass: Class<out Activity>,

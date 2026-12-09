@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
-import me.tatarka.inject.annotations.Inject
+import javax.inject.Inject
 import se.gustavkarlsson.conveyor.Action
 import se.gustavkarlsson.conveyor.AtomicStateFlow
 import se.gustavkarlsson.conveyor.Store
@@ -21,9 +21,8 @@ import se.gustavkarlsson.skylight.android.core.logging.logError
 import se.gustavkarlsson.skylight.android.core.utils.mapState
 import se.gustavkarlsson.skylight.android.lib.ui.CoroutineScopedService
 
-@Inject
 @ViewModelScope
-internal class GooglePlayServicesViewModel(
+internal class GooglePlayServicesViewModel @Inject constructor(
     @Main private val dispatcher: CoroutineDispatcher,
 ) : CoroutineScopedService() {
 

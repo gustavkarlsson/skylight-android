@@ -1,5 +1,6 @@
 package se.gustavkarlsson.skylight.android.feature.main.view
 
+import android.content.Context
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
@@ -16,17 +17,22 @@ import androidx.lifecycle.lifecycleScope
 import com.ioki.textref.TextRef
 import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
+import se.gustavkarlsson.skylight.android.core.createViewModelEntryPoint
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.AppBarState
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.ContentState
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.Event
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.MainViewModel
-import se.gustavkarlsson.skylight.android.feature.main.viewmodel.MainViewModelComponent
+import se.gustavkarlsson.skylight.android.feature.main.viewmodel.MainViewModelEntryPoint
 import se.gustavkarlsson.skylight.android.feature.main.viewmodel.ViewState
 import se.gustavkarlsson.skylight.android.lib.navigation.Screen
 import se.gustavkarlsson.skylight.android.lib.navigation.navigator
 import se.gustavkarlsson.skylight.android.lib.navigation.screens
 import se.gustavkarlsson.skylight.android.lib.permissions.Permission
-import se.gustavkarlsson.skylight.android.lib.permissions.PermissionsComponent
+import se.gustavkarlsson.skylight.android.lib.permissions.PermissionRequester
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.components.SingletonComponent
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceId
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceTag
 import se.gustavkarlsson.skylight.android.lib.ui.compose.ScreenBackground
@@ -43,7 +49,7 @@ public object MainScreen : Screen {
 
     override val scopeStart: String get() = "main"
 
-    private val optionalViewModel get() = getService<MainViewModel>(VIEW_MODEL_ID)
+    private fun optionalViewModel(context: Context) = context.getService<MainViewModel>(VIEW_MODEL_ID)
 
     private fun openAppDetails(activity: Activity) {
         val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
@@ -54,15 +60,15 @@ public object MainScreen : Screen {
 
     private fun requestPermission(activity: FragmentActivity, permission: Permission) {
         activity.lifecycleScope.launch {
-            PermissionsComponent.instance.permissionRequester
+            EntryPointAccessors.fromApplication<MainScreenEntryPoint>(activity).permissionRequester
                 .request(activity, permission)
         }
     }
 
     @Composable
     override fun Content(activity: AppCompatActivity, tag: ServiceTag) {
-        val viewModel = getOrRegisterService(VIEW_MODEL_ID, tag) {
-            MainViewModelComponent.build().viewModel
+        val viewModel = activity.getOrRegisterService(VIEW_MODEL_ID, tag) {
+            activity.createViewModelEntryPoint<MainViewModelEntryPoint>().mainViewModel
         }
         val state by viewModel.state.collectAsLifecycleAwareState()
         RefreshLocationPermission(activity)
@@ -76,7 +82,7 @@ public object MainScreen : Screen {
             },
             onClickOpenSettings = { openAppDetails(activity) },
             onClickTurnOffNotifications = { viewModel.onEvent(Event.TurnOffCurrentLocationNotifications) },
-            onSettingsClicked = { navigator.goTo(screens.settings) },
+            onSettingsClicked = { activity.navigator.goTo(activity.screens.settings) },
             onEvent = { event -> viewModel.onEvent(event) },
         )
     }
@@ -86,7 +92,7 @@ public object MainScreen : Screen {
         DisposableEffect(key1 = null) {
             val observer = object : DefaultLifecycleObserver {
                 override fun onStart(owner: LifecycleOwner) {
-                    optionalViewModel?.onEvent(Event.RefreshLocationPermission)
+                    optionalViewModel(activity)?.onEvent(Event.RefreshLocationPermission)
                 }
             }
             activity.lifecycle.addObserver(observer)
@@ -95,6 +101,12 @@ public object MainScreen : Screen {
             }
         }
     }
+}
+
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+internal interface MainScreenEntryPoint {
+    val permissionRequester: PermissionRequester
 }
 
 @Composable

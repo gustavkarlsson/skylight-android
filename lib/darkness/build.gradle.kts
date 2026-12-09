@@ -15,7 +15,7 @@ dependencies {
 
     implementation(libs.solarpositioning)
 
-    ksp(libs.kotlin.inject.compiler)
+    ksp(libs.hilt.compiler)
 
     // Testing
     testImplementation(libs.junit)

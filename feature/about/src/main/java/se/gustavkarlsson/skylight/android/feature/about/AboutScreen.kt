@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.parcelize.Parcelize
+import se.gustavkarlsson.skylight.android.core.createViewModelEntryPoint
 import se.gustavkarlsson.skylight.android.lib.navigation.Screen
 import se.gustavkarlsson.skylight.android.lib.navigation.navigator
 import se.gustavkarlsson.skylight.android.lib.scopedservice.ServiceId
@@ -46,13 +47,13 @@ public object AboutScreen : Screen {
 
     @Composable
     override fun Content(activity: AppCompatActivity, tag: ServiceTag) {
-        val viewModel = getOrRegisterService(VIEW_MODE_ID, tag) {
-            AboutViewModelComponent.build().viewModel
+        val viewModel = activity.getOrRegisterService(VIEW_MODE_ID, tag) {
+            activity.createViewModelEntryPoint<AboutViewModelEntryPoint>().aboutViewModel
         }
         val text = textRef(viewModel.detailsText)
         Content(
             text = text,
-            onBackClicked = { navigator.closeScreen() },
+            onBackClicked = { activity.navigator.closeScreen() },
         )
     }
 }

@@ -8,29 +8,33 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import se.gustavkarlsson.skylight.android.core.logging.logDebug
 import se.gustavkarlsson.skylight.android.lib.navigation.Backstack
-import se.gustavkarlsson.skylight.android.lib.navigation.NavigationComponent
 import se.gustavkarlsson.skylight.android.lib.navigation.Navigator
 import se.gustavkarlsson.skylight.android.lib.navigation.Screens
 import se.gustavkarlsson.skylight.android.lib.places.PlaceId
-import se.gustavkarlsson.skylight.android.lib.places.PlacesComponent
 import se.gustavkarlsson.skylight.android.lib.places.SelectedPlaceRepository
 import se.gustavkarlsson.skylight.android.lib.places.getPlaceId
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
-    private val navigator: Navigator = NavigationComponent.instance.navigator
+    @Inject
+    internal lateinit var navigator: Navigator
 
-    private val renderer: Renderer = MainActivityComponent.instance.renderer
+    @Inject
+    internal lateinit var renderer: Renderer
 
-    private val selectedPlaceRepository: SelectedPlaceRepository =
-        PlacesComponent.instance.selectedPlaceRepository
+    @Inject
+    internal lateinit var selectedPlaceRepository: SelectedPlaceRepository
 
-    private val screens: Screens = NavigationComponent.instance.screens
+    @Inject
+    internal lateinit var screens: Screens
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

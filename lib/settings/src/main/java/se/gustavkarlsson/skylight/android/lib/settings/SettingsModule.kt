@@ -4,29 +4,24 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.dataStore
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import dagger.Provides
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.multibindings.IntoSet
 import kotlinx.coroutines.CoroutineDispatcher
-import me.tatarka.inject.annotations.Component
-import me.tatarka.inject.annotations.Provides
-import se.gustavkarlsson.skylight.android.core.CoreComponent
 import se.gustavkarlsson.skylight.android.core.Io
 import se.gustavkarlsson.skylight.android.core.ModuleStarter
-import se.gustavkarlsson.skylight.android.lib.places.PlacesComponent
 import se.gustavkarlsson.skylight.android.lib.places.PlacesRepository
 import se.gustavkarlsson.skylight.android.lib.settings.proto.SettingsMessage
 
-@Component
-public abstract class SettingsComponent internal constructor(
-    @Component internal val coreComponent: CoreComponent,
-    @Component internal val placesComponent: PlacesComponent,
-) {
-
-    public abstract val settingsRepository: SettingsRepository
-
-    public abstract val moduleStarter: ModuleStarter
-
+@Module
+@InstallIn(SingletonComponent::class)
+internal object SettingsModule {
     @Provides
-    internal fun settings(
-        context: Context,
+    fun settings(
+        @ApplicationContext context: Context,
         placesRepository: PlacesRepository,
     ): SettingsRepository {
         val dataStore = context.settingsDataStore
@@ -34,20 +29,14 @@ public abstract class SettingsComponent internal constructor(
     }
 
     @Provides
-    internal fun moduleStarter(
-        context: Context,
+    @IntoSet
+    fun moduleStarter(
+        @ApplicationContext context: Context,
         @Io dispatcher: CoroutineDispatcher,
         settingsRepository: SettingsRepository,
     ): ModuleStarter {
         val driver = AndroidSqliteDriver(Database.Schema, context, "settings.db")
         return SettingsModuleStarter(driver, settingsRepository, dispatcher)
-    }
-
-    public companion object {
-        public val instance: SettingsComponent = SettingsComponent::class.create(
-            coreComponent = CoreComponent.instance,
-            placesComponent = PlacesComponent.instance,
-        )
     }
 }
 

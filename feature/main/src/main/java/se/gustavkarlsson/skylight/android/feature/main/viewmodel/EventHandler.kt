@@ -1,7 +1,7 @@
 package se.gustavkarlsson.skylight.android.feature.main.viewmodel
 
 import kotlinx.coroutines.channels.SendChannel
-import me.tatarka.inject.annotations.Inject
+import javax.inject.Inject
 import se.gustavkarlsson.conveyor.Store
 import se.gustavkarlsson.conveyor.issue
 import se.gustavkarlsson.skylight.android.core.logging.logError
@@ -17,8 +17,7 @@ import se.gustavkarlsson.skylight.android.lib.places.SelectedPlaceRepository
 import se.gustavkarlsson.skylight.android.lib.settings.SettingsRepository
 import se.gustavkarlsson.skylight.android.lib.ui.compose.SearchFieldState
 
-@Inject
-internal class EventHandler(
+internal class EventHandler @Inject constructor(
     private val store: Store<State>,
     private val placesRepository: PlacesRepository,
     private val settingsRepository: SettingsRepository,

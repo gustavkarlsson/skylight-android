@@ -19,5 +19,5 @@ dependencies {
     implementation(project(":lib:places"))
     implementation(project(":lib:settings"))
 
-    ksp(libs.kotlin.inject.compiler)
+    ksp(libs.hilt.compiler)
 }

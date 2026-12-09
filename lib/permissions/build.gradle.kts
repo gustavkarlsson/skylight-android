@@ -13,5 +13,5 @@ dependencies {
 
     implementation(libs.assent.coroutines)
 
-    ksp(libs.kotlin.inject.compiler)
+    ksp(libs.hilt.compiler)
 }

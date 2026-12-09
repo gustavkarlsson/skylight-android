@@ -2,7 +2,7 @@
 
 Android app that notifies users when aurora (northern lights) spotting conditions are good. Published on the [Google Play Store](https://play.google.com/store/apps/details?id=se.gustavkarlsson.skylight.android).
 
-Kotlin, Jetpack Compose, kotlin-inject (KSP), coroutines. Multi-module Gradle build: `:app`, `:core`, `:lib:*`, `:feature:*` — see the `architecture` skill before adding or moving modules.
+Kotlin, Jetpack Compose, Hilt (KSP), coroutines. Multi-module Gradle build: `:app`, `:core`, `:lib:*`, `:feature:*` — see the `architecture` skill before adding or moving modules.
 
 - Verify with `./gradlew check` (tests + ktlint; same as CI).
 - Flavors: `production` and `develop`.

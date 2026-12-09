@@ -18,11 +18,11 @@ dependencies {
     api(libs.androidx.core.ktx)
     api(libs.kotlinx.datetime)
     api(libs.arrow.core)
-    api(libs.kotlin.inject.runtime)
+    api(libs.hilt.android)
     api(libs.textref)
     api(libs.kotlinx.coroutines.core)
     api(libs.androidx.appcompat)
     api(libs.androidx.activity.compose)
 
-    ksp(libs.kotlin.inject.compiler)
+    ksp(libs.hilt.compiler)
 }

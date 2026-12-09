@@ -1,11 +1,12 @@
 package se.gustavkarlsson.skylight.android.feature.background
 
 import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import me.tatarka.inject.annotations.Inject
+import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.Global
 import se.gustavkarlsson.skylight.android.core.ModuleStarter
 import se.gustavkarlsson.skylight.android.feature.background.notifications.NotificationChannelCreator
@@ -13,9 +14,8 @@ import se.gustavkarlsson.skylight.android.feature.background.scheduling.Schedule
 import se.gustavkarlsson.skylight.android.lib.settings.SettingsRepository
 import java.io.File
 
-@Inject
-internal class BackgroundModuleStarter(
-    private val context: Context,
+internal class BackgroundModuleStarter @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val scheduler: Scheduler,
     private val settingsRepository: SettingsRepository,
     private val notificationChannelCreator: NotificationChannelCreator,

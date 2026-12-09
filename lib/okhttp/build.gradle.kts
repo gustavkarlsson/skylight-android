@@ -13,5 +13,5 @@ dependencies {
 
     api(libs.okhttp)
 
-    ksp(libs.kotlin.inject.compiler)
+    ksp(libs.hilt.compiler)
 }
