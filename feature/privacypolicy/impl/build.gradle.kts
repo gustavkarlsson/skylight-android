@@ -7,7 +7,6 @@ plugins {
 dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:navigation:api"))
-    implementation(project(":core:scopedservice:api"))
     implementation(project(":core:ui-compose"))
     implementation(project(":feature:privacypolicy:api"))
 

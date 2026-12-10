@@ -13,7 +13,7 @@ androidAnnotation = "1.9.1"
 androidAppcompat = "1.7.1"
 androidCore = "1.17.0"
 androidFragment = "1.5.4"
-androidLifecycle = "2.10.0"
+androidLifecycle = "2.11.1"
 androidWorkManager = "2.12.0"
 arrow = "2.1.2"
 assent = "3.0.2"
@@ -26,6 +26,7 @@ crashlyticsGradle = "3.0.8" # Make sure this matches the bom: https://firebase.g
 dataStore = "1.1.7"
 googleServices = "4.6.0"
 hilt = "2.61"
+hiltAndroidx = "1.4.0"
 kotlinDateTime = "0.7.1"
 ksp = "2.3.15"
 kotlinxCoroutines = "1.10.2"
@@ -61,6 +62,8 @@ androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidC
 androidx-fragment = { module = "androidx.fragment:fragment", version.ref = "androidFragment" }
 androidx-lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel", version.ref = "androidLifecycle" }
 androidx-lifecycle-viewmodel-savedstate = { module = "androidx.lifecycle:lifecycle-viewmodel-savedstate", version.ref = "androidLifecycle" }
+androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "androidLifecycle" }
+androidx-lifecycle-viewmodel-navigation3 = { module = "androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "androidLifecycle" }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "androidLifecycle" }
 androidx-datastore = { module = "androidx.datastore:datastore", version.ref = "dataStore" }
 androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "dataStore" }
@@ -88,6 +91,7 @@ firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "fir
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
 hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hilt" }
+hilt-lifecycle-viewmodel-compose = { module = "androidx.hilt:hilt-lifecycle-viewmodel-compose", version.ref = "hiltAndroidx" }
 junit = { module = "junit:junit", version.ref = "junit" }
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
 ksp-gradle-plugin = { module = "com.google.devtools.ksp:symbol-processing-gradle-plugin", version.ref = "ksp" }

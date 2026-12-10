@@ -4,16 +4,15 @@ import android.content.Context
 import android.os.Build
 import dagger.Module
 import dagger.Provides
-import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
+import dagger.hilt.android.components.ViewModelComponent
 import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.android.scopes.ViewModelScoped
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.channels.SendChannel
 import se.gustavkarlsson.conveyor.Action
 import se.gustavkarlsson.conveyor.Store
-import se.gustavkarlsson.skylight.android.core.common.ScreenViewModelComponent
-import se.gustavkarlsson.skylight.android.core.common.ViewModelScope
 import se.gustavkarlsson.skylight.android.core.common.entities.Loading
 import se.gustavkarlsson.skylight.android.feature.main.impl.R
 import se.gustavkarlsson.skylight.android.feature.main.impl.state.ContinuouslySearchAction
@@ -34,10 +33,10 @@ import se.gustavkarlsson.skylight.android.core.ui.compose.SearchFieldState
 import javax.inject.Qualifier
 
 @Module
-@InstallIn(ScreenViewModelComponent::class)
+@InstallIn(ViewModelComponent::class)
 internal object MainViewModelModule {
     @Provides
-    @ViewModelScope
+    @ViewModelScoped
     fun provideSearchChannel(): Channel<SearchFieldState> = Channel(Channel.CONFLATED)
 
     @Provides
@@ -101,17 +100,11 @@ internal object MainViewModelModule {
     }
 
     @Provides
-    @ViewModelScope
+    @ViewModelScoped
     fun store(
         initialState: State,
         startActions: List<@JvmSuppressWildcards Action<State>>,
     ): Store<State> = Store(initialState, startActions)
-}
-
-@EntryPoint
-@InstallIn(ScreenViewModelComponent::class)
-internal interface MainViewModelEntryPoint {
-    val mainViewModel: MainViewModel
 }
 
 @Qualifier

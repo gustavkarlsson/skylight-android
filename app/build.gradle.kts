@@ -176,8 +176,6 @@ dependencies {
     implementation(project(":core:permissions:impl"))
     implementation(project(":core:runversion:api"))
     implementation(project(":core:runversion:impl"))
-    implementation(project(":core:scopedservice:api"))
-    implementation(project(":core:scopedservice:impl"))
     implementation(project(":core:time:api"))
     implementation(project(":core:time:impl"))
     implementation(project(":core:ui-compose"))
@@ -233,6 +231,7 @@ dependencies {
     // Navigation
     implementation(libs.navigation3.runtime)
     implementation(libs.navigation3.ui)
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.navigationevent)
 
     // Testing

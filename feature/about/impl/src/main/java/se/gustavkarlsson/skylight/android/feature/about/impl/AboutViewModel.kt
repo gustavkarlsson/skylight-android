@@ -1,18 +1,18 @@
 package se.gustavkarlsson.skylight.android.feature.about.impl
 
+import androidx.lifecycle.ViewModel
 import com.ioki.textref.TextRef
+import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.common.VersionCode
 import se.gustavkarlsson.skylight.android.core.common.VersionName
-import se.gustavkarlsson.skylight.android.core.common.ViewModelScope
-import se.gustavkarlsson.skylight.android.core.scopedservice.ScopedService
 
-@ViewModelScope
+@HiltViewModel
 internal class AboutViewModel(
     private val showDevelopData: Boolean,
     private val versionCode: Int,
     private val versionName: String,
-) : ScopedService {
+) : ViewModel() {
 
     @Inject
     constructor(

@@ -1,7 +1,7 @@
 package se.gustavkarlsson.skylight.android.core.navigation.impl
 
+import dagger.hilt.android.scopes.ActivityRetainedScoped
 import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,7 +12,7 @@ import se.gustavkarlsson.skylight.android.core.navigation.NavigationOverride
 import se.gustavkarlsson.skylight.android.core.navigation.Navigator
 import se.gustavkarlsson.skylight.android.core.navigation.Screen
 
-@Singleton // TODO Scope to the activity (retained) when moving to ViewModels
+@ActivityRetainedScoped
 internal class DefaultNavigator @Inject constructor(
     defaultScreen: Screen,
     overrides: Set<@JvmSuppressWildcards NavigationOverride>,

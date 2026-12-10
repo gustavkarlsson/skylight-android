@@ -5,7 +5,6 @@ import se.gustavkarlsson.skylight.android.core.navigation.closeScreen
 import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.navigation.Navigator
 import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
-import se.gustavkarlsson.skylight.android.core.scopedservice.ServiceCatalog
 import se.gustavkarlsson.skylight.android.feature.privacypolicy.PrivacyPolicyScreen
 
 import androidx.compose.foundation.layout.Column
@@ -35,7 +34,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import se.gustavkarlsson.skylight.android.core.scopedservice.LocalServiceTag
 import se.gustavkarlsson.skylight.android.core.ui.compose.AutoMirroredIcons
 import se.gustavkarlsson.skylight.android.core.ui.compose.MarkdownText
 import se.gustavkarlsson.skylight.android.core.ui.compose.ScreenBackground
@@ -43,7 +41,6 @@ import se.gustavkarlsson.skylight.android.core.common.R as CoreR
 
 internal class PrivacyPolicyScreenRenderer @Inject constructor(
     private val navigator: Navigator,
-    private val serviceCatalog: ServiceCatalog,
 ) : ScreenRenderer<PrivacyPolicyScreen> {
 
     @Composable

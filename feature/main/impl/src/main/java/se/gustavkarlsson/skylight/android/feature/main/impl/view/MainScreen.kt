@@ -1,12 +1,11 @@
 package se.gustavkarlsson.skylight.android.feature.main.impl.view
 
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.activity.compose.LocalActivity
 import se.gustavkarlsson.skylight.android.core.navigation.goTo
 import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.navigation.Navigator
 import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
-import se.gustavkarlsson.skylight.android.core.scopedservice.ServiceCatalog
-import se.gustavkarlsson.skylight.android.core.scopedservice.getService
 import se.gustavkarlsson.skylight.android.feature.main.MainScreen
 import se.gustavkarlsson.skylight.android.feature.settings.SettingsScreen
 
@@ -25,12 +24,10 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.ioki.textref.TextRef
 import kotlinx.coroutines.launch
-import se.gustavkarlsson.skylight.android.core.common.createViewModelEntryPoint
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.AppBarState
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.ContentState
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.Event
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.MainViewModel
-import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.MainViewModelEntryPoint
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.ViewState
 import se.gustavkarlsson.skylight.android.core.permissions.Permission
 import se.gustavkarlsson.skylight.android.core.permissions.PermissionRequester
@@ -38,21 +35,13 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
-import se.gustavkarlsson.skylight.android.core.scopedservice.ServiceId
-import se.gustavkarlsson.skylight.android.core.scopedservice.LocalServiceTag
 import se.gustavkarlsson.skylight.android.core.ui.compose.ScreenBackground
 import se.gustavkarlsson.skylight.android.core.ui.compose.ToggleButtonState
 import se.gustavkarlsson.skylight.android.core.ui.compose.collectAsLifecycleAwareState
-import se.gustavkarlsson.skylight.android.core.scopedservice.getOrRegisterService
-
-private val VIEW_MODEL_ID = ServiceId("mainViewModel")
 
 internal class MainScreenRenderer @Inject constructor(
     private val navigator: Navigator,
-    private val serviceCatalog: ServiceCatalog,
 ) : ScreenRenderer<MainScreen> {
-
-    private fun optionalViewModel() = serviceCatalog.getService<MainViewModel>(VIEW_MODEL_ID)
 
     private fun openAppDetails(activity: Activity) {
         val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
@@ -71,11 +60,9 @@ internal class MainScreenRenderer @Inject constructor(
     @Composable
     override fun Content(screen: MainScreen) {
         val activity = LocalActivity.current as AppCompatActivity
-        val viewModel = serviceCatalog.getOrRegisterService(VIEW_MODEL_ID, LocalServiceTag.current) {
-            activity.createViewModelEntryPoint<MainViewModelEntryPoint>().mainViewModel
-        }
+        val viewModel = hiltViewModel<MainViewModel>()
         val state by viewModel.state.collectAsLifecycleAwareState()
-        RefreshLocationPermission(activity)
+        RefreshLocationPermission(activity, viewModel)
         Content(
             state = state,
             onClickGrantLocationPermission = {
@@ -92,11 +79,11 @@ internal class MainScreenRenderer @Inject constructor(
     }
 
     @Composable
-    private fun RefreshLocationPermission(activity: AppCompatActivity) {
-        DisposableEffect(key1 = null) {
+    private fun RefreshLocationPermission(activity: AppCompatActivity, viewModel: MainViewModel) {
+        DisposableEffect(activity, viewModel) {
             val observer = object : DefaultLifecycleObserver {
                 override fun onStart(owner: LifecycleOwner) {
-                    optionalViewModel()?.onEvent(Event.RefreshLocationPermission)
+                    viewModel.onEvent(Event.RefreshLocationPermission)
                 }
             }
             activity.lifecycle.addObserver(observer)

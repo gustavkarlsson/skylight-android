@@ -1,22 +1,23 @@
 package se.gustavkarlsson.skylight.android.feature.settings.impl
 
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.ioki.textref.TextRef
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import se.gustavkarlsson.skylight.android.core.common.ViewModelScope
 import se.gustavkarlsson.skylight.android.service.chance.TriggerLevel
 import se.gustavkarlsson.skylight.android.service.settings.Settings
 import se.gustavkarlsson.skylight.android.service.settings.SettingsRepository
-import se.gustavkarlsson.skylight.android.core.ui.CoroutineScopedService
 
-@ViewModelScope
+@HiltViewModel
 internal class SettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
-) : CoroutineScopedService() {
+) : ViewModel() {
     val state: StateFlow<ViewState> = settingsRepository.stream()
         .map { settings ->
             ViewState(
@@ -25,10 +26,10 @@ internal class SettingsViewModel @Inject constructor(
                 triggerLevelItems = createTriggerLevelItems(settings.notificationTriggerLevel),
             )
         }
-        .stateIn(scope, started = SharingStarted.WhileSubscribed(), ViewState.INITIAL)
+        .stateIn(viewModelScope, started = SharingStarted.WhileSubscribed(), ViewState.INITIAL)
 
     fun onTriggerLevelChanged(triggerLevel: TriggerLevel) {
-        scope.launch {
+        viewModelScope.launch {
             settingsRepository.setNotificationTriggerLevel(triggerLevel)
         }
     }

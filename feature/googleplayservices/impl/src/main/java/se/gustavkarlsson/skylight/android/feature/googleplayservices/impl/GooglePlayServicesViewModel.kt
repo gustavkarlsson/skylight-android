@@ -1,7 +1,10 @@
 package se.gustavkarlsson.skylight.android.feature.googleplayservices.impl
 
 import android.app.Activity
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.google.android.gms.common.GoogleApiAvailability
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineName
@@ -16,18 +19,16 @@ import se.gustavkarlsson.conveyor.AtomicStateFlow
 import se.gustavkarlsson.conveyor.Store
 import se.gustavkarlsson.conveyor.issue
 import se.gustavkarlsson.skylight.android.core.common.Main
-import se.gustavkarlsson.skylight.android.core.common.ViewModelScope
 import se.gustavkarlsson.skylight.android.core.common.logging.logError
 import se.gustavkarlsson.skylight.android.core.common.utils.mapState
-import se.gustavkarlsson.skylight.android.core.ui.CoroutineScopedService
 
-@ViewModelScope
+@HiltViewModel
 internal class GooglePlayServicesViewModel @Inject constructor(
     @Main private val dispatcher: CoroutineDispatcher,
-) : CoroutineScopedService() {
+) : ViewModel() {
 
     private val store = Store(Install.Idle).apply {
-        start(scope)
+        start(viewModelScope)
     }
 
     val error: StateFlow<Boolean> = store.state.mapState { state -> state == Install.Error }
