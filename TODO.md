@@ -46,6 +46,15 @@
 * Wear OS App, Tablet, Chrome OS, Leanback apps
 * Allow reporting of false negatives/positives
 
+## Unverified AI suggestions
+* `.githooks/pre-commit` lacked the executable bit, so git ignored it (fixed in #110: `git update-index --chmod=+x .githooks/pre-commit`)
+* Incremental KSP in `:app` sometimes fails with "Number of loaded files in snapshots differs" after a dependency's ABI changes; deleting `app/build/kspCaches` fixes it. Try a newer KSP, report upstream, or disable incremental KSP for `:app` only (slower)
+* Remove the `publish*` API key checks in `:service:weather:impl` and `:service:geocoder:impl`; they never run since those modules have no publish tasks
+* Speed up ktlint (2.5 min on CI): the build loads Kotlin compiler 1.8.22 for it, suggesting an old ktlint. Upgrade ktlint and the ktlint Gradle plugin
+* Check PR CI times once a `master` run has filled the new setup-gradle cache (cold run was ~8 min)
+* Add a separate instrumented test job to CI once `src/androidTest` sources exist
+* Pin the daemon JVM version (daemon JVM criteria) if Gradle starts picking the wrong JDK; skipped since it may not work well on NixOS
+
 Factor card ideas:
 Change question mark to warning icon. Add CTA for fixing location problem, with same action name as in banner
 Put warning icon
