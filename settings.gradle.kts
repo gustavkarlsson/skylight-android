@@ -35,6 +35,11 @@ dependencyResolutionManagement {
 
 plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+    // Workaround for gradle/gradle#26020: puts build-logic and, through its runtime dependencies, every plugin the build
+    // uses on the settings classloader, above the generated version catalog accessors. Otherwise adding or removing a
+    // catalog entry makes nearly every task miss the build cache. Apply plugins by id without a version. See
+    // docs/gradle-plugins.md, including how to remove this once Gradle fixes the issue.
+    id("skylight.library") apply false
 }
 
 // Set explicitly: it defaults to the directory name, which differs between worktrees and would make

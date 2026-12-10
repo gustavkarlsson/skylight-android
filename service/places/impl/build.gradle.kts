@@ -1,6 +1,6 @@
 plugins {
     id("skylight.impl")
-    alias(libs.plugins.sqldelight)
+    id("app.cash.sqldelight")
 }
 
 dependencies {

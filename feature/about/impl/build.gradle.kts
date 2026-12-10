@@ -1,7 +1,7 @@
 plugins {
     id("skylight.impl")
     id("skylight.compose")
-    alias(libs.plugins.kotlin.parcelize)
+    id("org.jetbrains.kotlin.plugin.parcelize")
 }
 
 android {

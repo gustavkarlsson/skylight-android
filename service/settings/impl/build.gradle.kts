@@ -1,7 +1,7 @@
 plugins {
     id("skylight.impl")
-    alias(libs.plugins.sqldelight)
-    alias(libs.plugins.protobuf)
+    id("app.cash.sqldelight")
+    id("com.google.protobuf")
 }
 
 dependencies {
