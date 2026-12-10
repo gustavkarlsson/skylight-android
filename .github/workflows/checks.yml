@@ -95,13 +95,15 @@ jobs:
           path: |
             **/build/reports/
 
-  # setup-gradle saves a new Gradle cache entry per job and run. Keep only the newest entry of each job for this branch
-  # or PR, so that its runs build on its own latest cache and old ones don't push others out of the cache storage.
-  # A PR's first run restores from master's entry. Entries shared by content (dependencies, wrapper) are left alone.
+  # setup-gradle saves a new entry for each job's Gradle User Home on every run, plus content-keyed entries
+  # (dependencies, transforms, build cache, ...) that the home entries refer to. For this branch or PR, keep only each
+  # job's newest home entry and the content entries this run restored or saved, so that the next run builds on this
+  # run's cache and old entries don't push others out of the cache storage. A PR's first run restores master's cache.
+  # Only prunes after a successful run, so that a failed one never removes what the newest cache needs.
   prune-cache:
     name: Prune Gradle cache
     needs: [ktlint, verify]
-    if: ${{ always() }}
+    if: ${{ !cancelled() && needs.ktlint.result == 'success' && needs.verify.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       actions: write
@@ -111,11 +113,16 @@ jobs:
     steps:
       - name: Delete older cache entries
         run: |
-          for job in ktlint verify; do
-            gh cache list --ref "$GITHUB_REF" --limit 100 --sort created_at --order desc --json id,key \
-              --jq "[.[] | select(.key | contains(\"|${job}[\"))] | .[1:] | .[] | \"\(.id) \(.key)\"" |
-            while read -r id key; do
-              echo "Deleting $key"
-              gh cache delete "$id"
-            done
+          started=$(gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at)
+          gh cache list --ref "$GITHUB_REF" --limit 200 --sort created_at --order desc \
+            --json id,key,lastAccessedAt > caches.json
+          jq -r --arg started "$started" '
+            [.[] | select(.key | startswith("gradle-home-"))] as $homes
+            | ($homes | group_by(.key | split("[")[0]) | map(.[1:][]))
+              + [.[] | select((.key | startswith("gradle-home-") | not) and .lastAccessedAt < $started)]
+            | .[] | "\(.id) \(.key)"
+          ' caches.json |
+          while read -r id key; do
+            echo "Deleting $key"
+            gh cache delete "$id"
           done
