@@ -52,7 +52,7 @@ class MainActivity : AppCompatActivity() {
         onNewPlaceJob?.cancel()
         onNewPlaceJob = lifecycleScope.launch {
             selectedPlaceRepository.set(placeId)
-            navigator.setBackstack(listOf(MainScreen))
+            navigator.setBackstack(listOf(MainScreen()))
         }
     }
 }

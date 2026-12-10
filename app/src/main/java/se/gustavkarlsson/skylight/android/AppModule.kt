@@ -26,5 +26,5 @@ internal object AppModule {
 
     // The screen the app starts on
     @Provides
-    fun defaultScreen(): Screen = MainScreen
+    fun defaultScreen(): Screen = MainScreen()
 }

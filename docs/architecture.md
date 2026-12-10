@@ -67,7 +67,7 @@ DI uses [Hilt](https://dagger.dev/hilt/) with KSP. The `skylight.impl` conventio
 
 Navigation runs on [Navigation 3](https://developer.android.com/guide/navigation/navigation-3). A screen is split across a feature's two modules:
 
-- The **destination key**, in the feature's `api`: a `@Parcelize` object or class implementing `core.navigation.Screen` (`public data object SettingsScreen : Screen`). Other features navigate to it by depending on that `api`: `navigator.goTo(SettingsScreen)`. A screen nobody else navigates to (`IntroScreen`, `GooglePlayServicesScreen`) keeps its key `internal` in the `impl`, and the feature needs no `api` module. Keys do not depend on Navigation 3.
+- The **destination key**, in the feature's `api`: a `@Parcelize` data class implementing `core.navigation.Screen`, whose last constructor parameter is `override val screenId: ScreenId = ScreenId.generate()` (`public data class SettingsScreen(override val screenId: ScreenId = ScreenId.generate()) : Screen`). The random `screenId` is the entry's content key, so every instance gets its own state and services, even when its arguments equal another instance's. Other features navigate to it by depending on that `api`: `navigator.goTo(SettingsScreen())`. A screen nobody else navigates to (`IntroScreen`, `GooglePlayServicesScreen`) keeps its key `internal` in the `impl`, and the feature needs no `api` module. Keys do not depend on Navigation 3.
 - The **renderer**, in the feature's `impl`: an `internal class <Name>ScreenRenderer @Inject constructor(...) : ScreenRenderer<<Name>Screen>` with the composable `Content(screen)`, bound into a map keyed by the key's class:
 
   ```kotlin
@@ -77,7 +77,7 @@ Navigation runs on [Navigation 3](https://developer.android.com/guide/navigation
 
   The renderer gets `Navigator` and `ServiceCatalog` injected, reads the screen's `ServiceTag` from `LocalServiceTag`, and gets the activity or context from `LocalActivity`/`LocalContext`. It may override `metadata` to customise its Navigation 3 entry (such as its transitions).
 
-`Navigator` (`:core:navigation:api`) owns the backstack: `backstack: StateFlow<List<Screen>>`, and `update { screens -> newScreens }` to change it. `goTo`, `closeScreen`, `closeScreenAndGoTo` and `setBackstack` are extensions built on `update`. Every update applies the `NavigationOverride`s, collapses consecutive duplicate screens, and is ignored if it would empty the backstack. Inject `Navigator` wherever navigation happens, including screen view models.
+`Navigator` (`:core:navigation:api`) owns the backstack: `backstack: StateFlow<List<Screen>>`, and `update { screens -> newScreens }` to change it. `goTo`, `closeScreen`, `closeScreenAndGoTo` and `setBackstack` are extensions built on `update`. Every update applies the `NavigationOverride`s, keeps only the last of consecutive screens of the same type (so a double-tapped `goTo` pushes once, with the latest arguments), and is ignored if it would empty the backstack. Inject `Navigator` wherever navigation happens, including screen view models.
 
 `:app`'s `NavigationHost` collects the backstack into a `NavDisplay`, which handles back and predictive back gestures (`onBack` calls `closeScreen()`) and builds each entry from its renderer. Its `ScopedServiceNavEntryDecorator` provides `LocalServiceTag` per entry, and clears the entry's scoped services once the entry has been popped, after its exit animation or back gesture has finished.
 

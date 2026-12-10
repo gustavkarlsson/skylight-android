@@ -46,8 +46,8 @@ internal class NavigationHost @Inject constructor(
         }
         @Suppress("UNCHECKED_CAST")
         renderer as ScreenRenderer<Screen>
-        // Screens with different arguments get different content keys, and with them separate state and services
-        return NavEntry(key = screen, contentKey = screen.toString(), metadata = renderer.metadata) {
+        // Every screen instance gets its own content key, and with it separate state and services
+        return NavEntry(key = screen, contentKey = screen.screenId.value, metadata = renderer.metadata) {
             renderer.Content(it)
         }
     }

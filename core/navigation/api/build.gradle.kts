@@ -1,6 +1,7 @@
 plugins {
     id("skylight.api")
     id("skylight.compose")
+    alias(libs.plugins.kotlin.parcelize)
 }
 
 dependencies {

@@ -76,8 +76,8 @@ internal class SettingsScreenRenderer @Inject constructor(
                 viewModel.onTriggerLevelChanged(triggerLevel)
             },
             onBackClicked = { navigator.closeScreen() },
-            onAboutClicked = { navigator.goTo(AboutScreen) },
-        ) { navigator.goTo(PrivacyPolicyScreen) }
+            onAboutClicked = { navigator.goTo(AboutScreen()) },
+        ) { navigator.goTo(PrivacyPolicyScreen()) }
     }
 }
 

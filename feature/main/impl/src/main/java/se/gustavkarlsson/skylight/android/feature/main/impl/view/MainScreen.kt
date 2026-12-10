@@ -86,7 +86,7 @@ internal class MainScreenRenderer @Inject constructor(
             },
             onClickOpenSettings = { openAppDetails(activity) },
             onClickTurnOffNotifications = { viewModel.onEvent(Event.TurnOffCurrentLocationNotifications) },
-            onSettingsClicked = { navigator.goTo(SettingsScreen) },
+            onSettingsClicked = { navigator.goTo(SettingsScreen()) },
             onEvent = { event -> viewModel.onEvent(event) },
         )
     }

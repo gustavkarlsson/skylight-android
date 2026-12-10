@@ -7,13 +7,14 @@ import kotlinx.coroutines.flow.StateFlow
  */
 public interface Navigator {
     /**
-     * The current backstack. Never empty, and never contains the same screen twice in a row.
+     * The current backstack. Never empty, and never contains two screens of the same type in a row.
      */
     public val backstack: StateFlow<List<Screen>>
 
     /**
      * Atomically replaces the backstack with the result of [transform], after applying any
-     * [NavigationOverride]s. Consecutive duplicates in the result are collapsed into one. A result that would
+     * [NavigationOverride]s. Of consecutive screens of the same type in the result, only the last
+     * (the most recent) is kept, whatever their arguments. A result that would
      * leave the backstack empty is ignored.
      *
      * [transform] and the overrides may run more than once if the backstack is updated concurrently, so they

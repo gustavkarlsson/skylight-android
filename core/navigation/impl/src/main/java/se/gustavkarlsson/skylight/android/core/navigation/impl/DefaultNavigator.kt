@@ -43,10 +43,10 @@ internal class DefaultNavigator @Inject constructor(
         if (overridden != null) {
             logInfo { "Overrode $target with $overridden" }
         }
-        val new = (overridden ?: target).collapseConsecutiveDuplicates()
+        val new = (overridden ?: target).dropConsecutiveOfSameType()
         return new.ifEmpty { null }
     }
 }
 
-private fun List<Screen>.collapseConsecutiveDuplicates(): List<Screen> =
-    filterIndexed { index, screen -> index == 0 || this[index - 1] != screen }
+private fun List<Screen>.dropConsecutiveOfSameType(): List<Screen> =
+    filterIndexed { index, screen -> index == lastIndex || this[index + 1].javaClass != screen.javaClass }

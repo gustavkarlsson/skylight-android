@@ -6,6 +6,7 @@ import assertk.assertions.containsExactly
 import org.junit.Test
 import se.gustavkarlsson.skylight.android.core.navigation.NavigationOverride
 import se.gustavkarlsson.skylight.android.core.navigation.Screen
+import se.gustavkarlsson.skylight.android.core.navigation.Screen.ScreenId
 import se.gustavkarlsson.skylight.android.core.navigation.closeScreen
 import se.gustavkarlsson.skylight.android.core.navigation.closeScreenAndGoTo
 import se.gustavkarlsson.skylight.android.core.navigation.goTo
@@ -40,6 +41,17 @@ class DefaultNavigatorTest {
     }
 
     @Test
+    fun goToScreenOfSameTypeAsTopReplacesTop() {
+        val navigator = DefaultNavigator(A, emptySet())
+        val b2 = ScreenB(arg = "other")
+
+        navigator.goTo(B)
+        navigator.goTo(b2)
+
+        assertThat(navigator.backstack.value).containsExactly(A, b2)
+    }
+
+    @Test
     fun nonConsecutiveDuplicatesAreKept() {
         val navigator = DefaultNavigator(A, emptySet())
 
@@ -50,12 +62,14 @@ class DefaultNavigatorTest {
     }
 
     @Test
-    fun consecutiveDuplicatesAreCollapsed() {
+    fun onlyLastOfConsecutiveScreensOfSameTypeIsKept() {
         val navigator = DefaultNavigator(A, emptySet())
+        val a2 = ScreenA(arg = "other")
+        val b2 = ScreenB(arg = "other")
 
-        navigator.setBackstack(listOf(A, A, B, B, B, C, A))
+        navigator.setBackstack(listOf(A, a2, B, ScreenB(), b2, C, A))
 
-        assertThat(navigator.backstack.value).containsExactly(A, B, C, A)
+        assertThat(navigator.backstack.value).containsExactly(a2, b2, C, A)
     }
 
     @Test
@@ -103,7 +117,8 @@ class DefaultNavigatorTest {
 
         val navigator = DefaultNavigator(A, setOf(override))
 
-        assertThat(navigator.backstack.value).containsExactly(Wrapper(listOf(A)))
+        val wrapper = navigator.backstack.value.single() as Wrapper
+        assertThat(wrapper.target).containsExactly(A)
     }
 
     @Test
@@ -151,13 +166,14 @@ class DefaultNavigatorTest {
     }
 
     @Test
-    fun overrideResultIsCollapsed() {
-        val override = override(priority = 0) { _, target -> if (C in target) listOf(B, B) else null }
+    fun overrideResultDropsConsecutiveScreensOfSameType() {
+        val b2 = ScreenB(arg = "other")
+        val override = override(priority = 0) { _, target -> if (C in target) listOf(B, b2) else null }
         val navigator = DefaultNavigator(A, setOf(override))
 
         navigator.goTo(C)
 
-        assertThat(navigator.backstack.value).containsExactly(B)
+        assertThat(navigator.backstack.value).containsExactly(b2)
     }
 }
 
@@ -182,10 +198,28 @@ private abstract class TestScreen : Screen {
     override fun writeToParcel(dest: Parcel, flags: Int) = Unit
 }
 
-private data object A : TestScreen()
+private data class ScreenA(
+    val arg: String = "",
+    override val screenId: ScreenId = ScreenId.generate(),
+) : TestScreen()
 
-private data object B : TestScreen()
+private data class ScreenB(
+    val arg: String = "",
+    override val screenId: ScreenId = ScreenId.generate(),
+) : TestScreen()
 
-private data object C : TestScreen()
+private data class ScreenC(
+    val arg: String = "",
+    override val screenId: ScreenId = ScreenId.generate(),
+) : TestScreen()
 
-private data class Wrapper(val target: List<Screen>) : TestScreen()
+private val A = ScreenA()
+
+private val B = ScreenB()
+
+private val C = ScreenC()
+
+private data class Wrapper(
+    val target: List<Screen>,
+    override val screenId: ScreenId = ScreenId.generate(),
+) : TestScreen()

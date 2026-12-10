@@ -39,6 +39,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import se.gustavkarlsson.skylight.android.core.common.createViewModelEntryPoint
 import se.gustavkarlsson.skylight.android.core.navigation.Screen
+import se.gustavkarlsson.skylight.android.core.navigation.Screen.ScreenId
 import se.gustavkarlsson.skylight.android.core.scopedservice.ServiceId
 import se.gustavkarlsson.skylight.android.core.scopedservice.LocalServiceTag
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
@@ -156,4 +157,7 @@ private fun ErrorSnackbar(
 }
 
 @Parcelize
-internal data class GooglePlayServicesScreen(val target: List<Screen>) : Screen
+internal data class GooglePlayServicesScreen(
+    val target: List<Screen>,
+    override val screenId: ScreenId = ScreenId.generate(),
+) : Screen
