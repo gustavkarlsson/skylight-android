@@ -1,6 +1,6 @@
 plugins {
     id("skylight.impl")
-    alias(libs.plugins.kotlin.serialization)
+    id("org.jetbrains.kotlin.plugin.serialization")
 }
 
 val parsedOpenWeatherMapApiKey: String? by lazy {

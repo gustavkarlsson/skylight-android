@@ -3,9 +3,9 @@ import com.android.build.api.variant.ResValue
 plugins {
     id("skylight.app")
     id("skylight.compose")
-    alias(libs.plugins.googleservices)
-    alias(libs.plugins.crashlytics)
-    alias(libs.plugins.playpublisher)
+    id("com.google.gms.google-services")
+    id("com.google.firebase.crashlytics")
+    id("com.github.triplet.play")
 }
 
 val versionNameProperty: String? by lazy {

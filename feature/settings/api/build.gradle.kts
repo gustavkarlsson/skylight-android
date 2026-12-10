@@ -1,6 +1,6 @@
 plugins {
     id("skylight.api")
-    alias(libs.plugins.kotlin.parcelize)
+    id("org.jetbrains.kotlin.plugin.parcelize")
 }
 
 dependencies {

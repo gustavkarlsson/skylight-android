@@ -35,6 +35,12 @@ dependencyResolutionManagement {
 
 plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+    // Puts build-logic and, through its runtime dependencies, every plugin the build uses on the settings classloader.
+    // That loader is above the generated version catalog accessors, so adding or removing a catalog entry doesn't
+    // change the classloader of every plugin's tasks, which would make all of them miss the build cache
+    // (gradle/gradle#26020). This also makes all modules share one classloader for the plugins. Apply plugins by id
+    // without a version: a versioned request for a plugin already on the classpath fails.
+    id("skylight.library") apply false
 }
 
 // Set explicitly: it defaults to the directory name, which differs between worktrees and would make

@@ -1,19 +1,7 @@
 plugins {
-    // Declared here so that all modules share one classloader for them; applied by the modules or by build-logic.
-    alias(libs.plugins.android.application) apply false
-    alias(libs.plugins.android.library) apply false
-    alias(libs.plugins.kotlin.parcelize) apply false
-    alias(libs.plugins.kotlin.serialization) apply false
-    alias(libs.plugins.compose.compiler) apply false
-    alias(libs.plugins.sqldelight) apply false
-    alias(libs.plugins.ksp) apply false
-    alias(libs.plugins.hilt) apply false
-    alias(libs.plugins.protobuf) apply false
-    alias(libs.plugins.googleservices) apply false
-    alias(libs.plugins.crashlytics) apply false
-    alias(libs.plugins.playpublisher) apply false
-    alias(libs.plugins.ktlint)
-    alias(libs.plugins.dependency.analysis)
+    // On the settings classpath already (see settings.gradle.kts), so requested without a version.
+    id("org.jlleitschuh.gradle.ktlint")
+    id("com.autonomousapps.dependency-analysis")
 }
 
 dependencyAnalysis {
