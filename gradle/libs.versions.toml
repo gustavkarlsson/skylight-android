@@ -32,6 +32,7 @@ kotlinxCoroutines = "1.10.2"
 kotlinxSerialization = "1.9.0"
 leakcanary = "2.14"
 navigation3 = "1.2.2"
+navigationEvent = "1.1.1"
 logcat = "0.4"
 mapboxServices = "7.3.1"
 markwon = "4.6.2"
@@ -100,6 +101,7 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 leakcanary-android = { module = "com.squareup.leakcanary:leakcanary-android", version.ref = "leakcanary" }
 navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
 navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation3" }
+navigationevent = { module = "androidx.navigationevent:navigationevent", version.ref = "navigationEvent" }
 logcat = { module = "com.squareup.logcat:logcat", version.ref = "logcat" }
 mapbox-services = { module = "com.mapbox.mapboxsdk:mapbox-sdk-services", version.ref = "mapboxServices" }
 markwon-core = { module = "io.noties.markwon:core", version.ref = "markwon" }

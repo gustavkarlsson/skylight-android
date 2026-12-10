@@ -233,6 +233,7 @@ dependencies {
     // Navigation
     implementation(libs.navigation3.runtime)
     implementation(libs.navigation3.ui)
+    implementation(libs.navigationevent)
 
     // Testing
     // TODO Make version catalog bundle

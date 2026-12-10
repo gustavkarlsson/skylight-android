@@ -1,6 +1,9 @@
 package se.gustavkarlsson.skylight.android
 
 import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
@@ -10,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import androidx.navigationevent.NavigationEvent
 import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.navigation.Navigator
 import se.gustavkarlsson.skylight.android.core.navigation.Screen
@@ -35,7 +39,7 @@ internal class NavigationHost @Inject constructor(
             ),
             transitionSpec = { pushTransition() },
             popTransitionSpec = { popTransition() },
-            predictivePopTransitionSpec = { predictivePopTransition() },
+            predictivePopTransitionSpec = { swipeEdge -> predictivePopTransition(swipeEdge) },
             entryProvider = ::createEntry,
         )
     }
@@ -59,5 +63,18 @@ private fun pushTransition(): ContentTransform =
 private fun popTransition(): ContentTransform =
     slideInHorizontally { -it / 4 } togetherWith slideOutHorizontally { it }
 
-private fun predictivePopTransition(): ContentTransform =
-    slideInHorizontally { -it / 4 } togetherWith (scaleOut(targetScale = 0.9f) + slideOutHorizontally { it })
+/**
+ * Follows the Material predictive back pattern: while the gesture is in progress, the outgoing screen shrinks
+ * and nudges away from the edge the swipe started at, with the previous screen in place underneath. Once the
+ * gesture is committed, the outgoing screen fades out. The transition is seeked by gesture progress, so the
+ * fade, delayed to the end of the transition, only shows after release.
+ */
+private fun predictivePopTransition(@NavigationEvent.SwipeEdge swipeEdge: Int): ContentTransform {
+    val direction = if (swipeEdge == NavigationEvent.EDGE_RIGHT) -1 else 1
+    val exit = scaleOut(tween(PREDICTIVE_BACK_DURATION_MS), targetScale = 0.85f) +
+        slideOutHorizontally(tween(PREDICTIVE_BACK_DURATION_MS)) { direction * it / 8 } +
+        fadeOut(tween(durationMillis = PREDICTIVE_BACK_DURATION_MS / 3, delayMillis = PREDICTIVE_BACK_DURATION_MS * 2 / 3))
+    return EnterTransition.None togetherWith exit
+}
+
+private const val PREDICTIVE_BACK_DURATION_MS = 300
