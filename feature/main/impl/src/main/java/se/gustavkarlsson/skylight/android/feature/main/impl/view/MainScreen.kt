@@ -1,5 +1,7 @@
 package se.gustavkarlsson.skylight.android.feature.main.impl.view
 
+import androidx.activity.compose.LocalActivity
+import se.gustavkarlsson.skylight.android.core.navigation.goTo
 import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.navigation.Navigator
 import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
@@ -30,7 +32,6 @@ import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.Event
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.MainViewModel
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.MainViewModelEntryPoint
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.ViewState
-import se.gustavkarlsson.skylight.android.core.navigation.Screen
 import se.gustavkarlsson.skylight.android.core.permissions.Permission
 import se.gustavkarlsson.skylight.android.core.permissions.PermissionRequester
 import dagger.hilt.EntryPoint
@@ -38,7 +39,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import se.gustavkarlsson.skylight.android.core.scopedservice.ServiceId
-import se.gustavkarlsson.skylight.android.core.scopedservice.ServiceTag
+import se.gustavkarlsson.skylight.android.core.scopedservice.LocalServiceTag
 import se.gustavkarlsson.skylight.android.core.ui.compose.ScreenBackground
 import se.gustavkarlsson.skylight.android.core.ui.compose.ToggleButtonState
 import se.gustavkarlsson.skylight.android.core.ui.compose.collectAsLifecycleAwareState
@@ -49,7 +50,7 @@ private val VIEW_MODEL_ID = ServiceId("mainViewModel")
 internal class MainScreenRenderer @Inject constructor(
     private val navigator: Navigator,
     private val serviceCatalog: ServiceCatalog,
-) : ScreenRenderer {
+) : ScreenRenderer<MainScreen> {
 
     private fun optionalViewModel() = serviceCatalog.getService<MainViewModel>(VIEW_MODEL_ID)
 
@@ -68,8 +69,9 @@ internal class MainScreenRenderer @Inject constructor(
     }
 
     @Composable
-    override fun Content(screen: Screen, activity: AppCompatActivity, tag: ServiceTag) {
-        val viewModel = serviceCatalog.getOrRegisterService(VIEW_MODEL_ID, tag) {
+    override fun Content(screen: MainScreen) {
+        val activity = LocalActivity.current as AppCompatActivity
+        val viewModel = serviceCatalog.getOrRegisterService(VIEW_MODEL_ID, LocalServiceTag.current) {
             activity.createViewModelEntryPoint<MainViewModelEntryPoint>().mainViewModel
         }
         val state by viewModel.state.collectAsLifecycleAwareState()
@@ -84,7 +86,7 @@ internal class MainScreenRenderer @Inject constructor(
             },
             onClickOpenSettings = { openAppDetails(activity) },
             onClickTurnOffNotifications = { viewModel.onEvent(Event.TurnOffCurrentLocationNotifications) },
-            onSettingsClicked = { navigator.goTo(SettingsScreen) },
+            onSettingsClicked = { navigator.goTo(SettingsScreen()) },
             onEvent = { event -> viewModel.onEvent(event) },
         )
     }

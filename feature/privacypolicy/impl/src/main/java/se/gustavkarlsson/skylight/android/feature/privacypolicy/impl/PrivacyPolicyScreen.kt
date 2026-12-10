@@ -1,12 +1,13 @@
 package se.gustavkarlsson.skylight.android.feature.privacypolicy.impl
 
+import androidx.compose.ui.platform.LocalContext
+import se.gustavkarlsson.skylight.android.core.navigation.closeScreen
 import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.navigation.Navigator
 import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
 import se.gustavkarlsson.skylight.android.core.scopedservice.ServiceCatalog
 import se.gustavkarlsson.skylight.android.feature.privacypolicy.PrivacyPolicyScreen
 
-import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -34,8 +35,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import se.gustavkarlsson.skylight.android.core.navigation.Screen
-import se.gustavkarlsson.skylight.android.core.scopedservice.ServiceTag
+import se.gustavkarlsson.skylight.android.core.scopedservice.LocalServiceTag
 import se.gustavkarlsson.skylight.android.core.ui.compose.AutoMirroredIcons
 import se.gustavkarlsson.skylight.android.core.ui.compose.MarkdownText
 import se.gustavkarlsson.skylight.android.core.ui.compose.ScreenBackground
@@ -44,14 +44,15 @@ import se.gustavkarlsson.skylight.android.core.common.R as CoreR
 internal class PrivacyPolicyScreenRenderer @Inject constructor(
     private val navigator: Navigator,
     private val serviceCatalog: ServiceCatalog,
-) : ScreenRenderer {
+) : ScreenRenderer<PrivacyPolicyScreen> {
 
     @Composable
-    override fun Content(screen: Screen, activity: AppCompatActivity, tag: ServiceTag) {
+    override fun Content(screen: PrivacyPolicyScreen) {
+        val context = LocalContext.current
         var markdownText by remember { mutableStateOf("") }
         LaunchedEffect(key1 = null) {
             withContext(Dispatchers.IO) {
-                val privacyPolicyMarkdown = activity.resources.openRawResource(R.raw.privacy_policy)
+                val privacyPolicyMarkdown = context.resources.openRawResource(R.raw.privacy_policy)
                     .bufferedReader()
                     .readText()
                 markdownText = privacyPolicyMarkdown

@@ -11,7 +11,6 @@ dependencies {
     implementation(project(":core:ui-compose"))
     implementation(project(":feature:privacypolicy:api"))
 
-    implementation(libs.androidx.appcompat)
     implementation(libs.compose.foundation)
     implementation(libs.compose.material)
     implementation(libs.compose.material.icons.core)

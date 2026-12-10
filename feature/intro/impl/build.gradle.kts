@@ -13,8 +13,6 @@ dependencies {
     implementation(project(":core:ui-compose"))
     implementation(project(":feature:privacypolicy:api"))
 
-    implementation(libs.androidx.appcompat)
-    implementation(libs.arrow.core)
     implementation(libs.compose.foundation)
     implementation(libs.compose.runtime)
     implementation(libs.compose.ui)

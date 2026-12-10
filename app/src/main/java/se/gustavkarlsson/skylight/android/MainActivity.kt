@@ -2,19 +2,15 @@ package se.gustavkarlsson.skylight.android
 
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.OnBackPressedCallback
+import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import se.gustavkarlsson.skylight.android.core.common.logging.logDebug
-import se.gustavkarlsson.skylight.android.core.navigation.Backstack
 import se.gustavkarlsson.skylight.android.core.navigation.Navigator
+import se.gustavkarlsson.skylight.android.core.navigation.setBackstack
 import se.gustavkarlsson.skylight.android.feature.main.MainScreen
 import se.gustavkarlsson.skylight.android.service.places.PlaceId
 import se.gustavkarlsson.skylight.android.service.places.SelectedPlaceRepository
@@ -28,7 +24,7 @@ class MainActivity : AppCompatActivity() {
     internal lateinit var navigator: Navigator
 
     @Inject
-    internal lateinit var renderer: Renderer
+    internal lateinit var navigationHost: NavigationHost
 
     @Inject
     internal lateinit var selectedPlaceRepository: SelectedPlaceRepository
@@ -36,35 +32,11 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setupBackPressHandling()
         intent?.getPlaceId()?.let { placeId ->
             onNewPlaceId(placeId)
         }
-        renderer.render(this)
-    }
-
-    private fun setupBackPressHandling() {
-        val callback = object : OnBackPressedCallback(enabled = true) {
-            override fun handleOnBackPressed() {
-                logDebug { "Back press callback invoked. Closing screen." }
-                navigator.closeScreen()
-            }
-        }
-        // Ensure the callback intercepts back button presses when there is more than one screen on the back stack.
-        lifecycleScope.launch {
-            lifecycle.repeatOnLifecycle(Lifecycle.State.CREATED) {
-                navigator.backstackChanges
-                    .map { it.new.screens.size > 1 }
-                    .collect { hasMultipleScreens ->
-                        if (hasMultipleScreens && !onBackPressedDispatcher.hasEnabledCallbacks()) {
-                            onBackPressedDispatcher.addCallback(callback)
-                            logDebug { "Multiple screens on backstack. Adding back-press callback." }
-                        } else if (!hasMultipleScreens && onBackPressedDispatcher.hasEnabledCallbacks()) {
-                            callback.remove()
-                            logDebug { "Only one screen left on backstack. Removing back-press callback." }
-                        }
-                    }
-            }
+        setContent {
+            navigationHost.Content()
         }
     }
 
@@ -80,7 +52,7 @@ class MainActivity : AppCompatActivity() {
         onNewPlaceJob?.cancel()
         onNewPlaceJob = lifecycleScope.launch {
             selectedPlaceRepository.set(placeId)
-            navigator.setBackstack(Backstack.ofScreen(MainScreen))
+            navigator.setBackstack(listOf(MainScreen()))
         }
     }
 }

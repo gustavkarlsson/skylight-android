@@ -1,5 +1,6 @@
 package se.gustavkarlsson.skylight.android.feature.intro.impl
 
+import se.gustavkarlsson.skylight.android.core.navigation.goTo
 import kotlinx.parcelize.Parcelize
 
 import javax.inject.Inject
@@ -8,7 +9,6 @@ import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
 import se.gustavkarlsson.skylight.android.core.scopedservice.ServiceCatalog
 import se.gustavkarlsson.skylight.android.feature.privacypolicy.PrivacyPolicyScreen
 
-import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -26,10 +27,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import se.gustavkarlsson.skylight.android.core.common.createViewModelEntryPoint
-import se.gustavkarlsson.skylight.android.core.navigation.Backstack
 import se.gustavkarlsson.skylight.android.core.navigation.Screen
+import se.gustavkarlsson.skylight.android.core.navigation.Screen.ScreenId
 import se.gustavkarlsson.skylight.android.core.scopedservice.ServiceId
-import se.gustavkarlsson.skylight.android.core.scopedservice.ServiceTag
+import se.gustavkarlsson.skylight.android.core.scopedservice.LocalServiceTag
 import se.gustavkarlsson.skylight.android.core.ui.compose.LargeDialog
 import se.gustavkarlsson.skylight.android.core.ui.compose.ScreenBackground
 import se.gustavkarlsson.skylight.android.core.scopedservice.getOrRegisterService
@@ -41,17 +42,18 @@ private val VIEW_MODEL_ID = ServiceId("introViewModel")
 internal class IntroScreenRenderer @Inject constructor(
     private val navigator: Navigator,
     private val serviceCatalog: ServiceCatalog,
-) : ScreenRenderer {
+) : ScreenRenderer<IntroScreen> {
 
     @Composable
-    override fun Content(screen: Screen, activity: AppCompatActivity, tag: ServiceTag) {
-        val target = (screen as IntroScreen).target
-        val viewModel = serviceCatalog.getOrRegisterService(VIEW_MODEL_ID, tag) {
-            activity.createViewModelEntryPoint<IntroViewModelEntryPoint>().introViewModel
+    override fun Content(screen: IntroScreen) {
+        val context = LocalContext.current
+        val target = screen.target
+        val viewModel = serviceCatalog.getOrRegisterService(VIEW_MODEL_ID, LocalServiceTag.current) {
+            context.createViewModelEntryPoint<IntroViewModelEntryPoint>().introViewModel
         }
         Content(
             onPrivacyPolicyClicked = {
-                navigator.goTo(PrivacyPolicyScreen)
+                navigator.goTo(PrivacyPolicyScreen())
             },
             onContinueClicked = {
                 viewModel.registerScreenSeen(target)
@@ -101,4 +103,7 @@ private fun Content(
 }
 
 @Parcelize
-internal data class IntroScreen(val target: Backstack) : Screen
+internal data class IntroScreen(
+    val target: List<Screen>,
+    override val screenId: ScreenId = ScreenId.generate(),
+) : Screen

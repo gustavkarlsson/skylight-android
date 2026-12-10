@@ -15,5 +15,5 @@ internal interface SettingsModule {
     @Binds
     @IntoMap
     @ClassKey(SettingsScreen::class)
-    fun screenRenderer(impl: SettingsScreenRenderer): ScreenRenderer
+    fun screenRenderer(impl: SettingsScreenRenderer): ScreenRenderer<*>
 }

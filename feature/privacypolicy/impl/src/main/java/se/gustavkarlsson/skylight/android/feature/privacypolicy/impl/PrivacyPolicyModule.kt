@@ -15,5 +15,5 @@ internal interface PrivacyPolicyModule {
     @Binds
     @IntoMap
     @ClassKey(PrivacyPolicyScreen::class)
-    fun screenRenderer(impl: PrivacyPolicyScreenRenderer): ScreenRenderer
+    fun screenRenderer(impl: PrivacyPolicyScreenRenderer): ScreenRenderer<*>
 }

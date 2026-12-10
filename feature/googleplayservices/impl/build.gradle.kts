@@ -12,9 +12,9 @@ dependencies {
     implementation(project(":core:ui-compose"))
     implementation(project(":feature:main:api"))
 
+    implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.arrow.core)
     implementation(libs.compose.foundation)
     implementation(libs.compose.material)
     implementation(libs.compose.runtime)

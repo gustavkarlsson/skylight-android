@@ -22,7 +22,7 @@ internal interface GooglePlayServicesModule {
     @Binds
     @IntoMap
     @ClassKey(GooglePlayServicesScreen::class)
-    fun screenRenderer(impl: GooglePlayServicesScreenRenderer): ScreenRenderer
+    fun screenRenderer(impl: GooglePlayServicesScreenRenderer): ScreenRenderer<*>
 }
 
 @EntryPoint

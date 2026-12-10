@@ -8,17 +8,17 @@ ktlintGradle = "12.3.0"
 playPublisher = "4.1.2"
 
 # App
-androidActivity = "1.10.1"
+androidActivity = "1.12.4"
 androidAnnotation = "1.9.1"
 androidAppcompat = "1.7.1"
 androidCore = "1.17.0"
 androidFragment = "1.5.4"
-androidLifecycle = "2.9.3"
+androidLifecycle = "2.10.0"
 androidWorkManager = "2.12.0"
 arrow = "2.1.2"
 assent = "3.0.2"
 atomicfu = "0.29.0"
-composeBom = "2025.08.01"
+composeBom = "2026.09.00"
 composeConstraintLayout = "1.1.1"
 conveyor = "cc93e41adc" # TODO use release version
 firebaseBom = "34.2.0"
@@ -31,6 +31,8 @@ ksp = "2.3.15"
 kotlinxCoroutines = "1.10.2"
 kotlinxSerialization = "1.9.0"
 leakcanary = "2.14"
+navigation3 = "1.2.2"
+navigationEvent = "1.1.1"
 logcat = "0.4"
 mapboxServices = "7.3.1"
 markwon = "4.6.2"
@@ -76,6 +78,7 @@ compose-material = { module = "androidx.compose.material:material" }
 compose-material-icons-core = { module = "androidx.compose.material:material-icons-core" }
 compose-material-icons-extended = { module = "androidx.compose.material:material-icons-extended" }
 compose-runtime = { module = "androidx.compose.runtime:runtime" }
+compose-runtime-saveable = { module = "androidx.compose.runtime:runtime-saveable" }
 compose-ui = { module = "androidx.compose.ui:ui" }
 compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
 compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
@@ -96,6 +99,9 @@ kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-cor
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinDateTime" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
 leakcanary-android = { module = "com.squareup.leakcanary:leakcanary-android", version.ref = "leakcanary" }
+navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
+navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation3" }
+navigationevent = { module = "androidx.navigationevent:navigationevent", version.ref = "navigationEvent" }
 logcat = { module = "com.squareup.logcat:logcat", version.ref = "logcat" }
 mapbox-services = { module = "com.mapbox.mapboxsdk:mapbox-sdk-services", version.ref = "mapboxServices" }
 markwon-core = { module = "io.noties.markwon:core", version.ref = "markwon" }

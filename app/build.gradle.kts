@@ -230,17 +230,22 @@ dependencies {
     // Compose
     implementation(libs.compose.animation)
 
+    // Navigation
+    implementation(libs.navigation3.runtime)
+    implementation(libs.navigation3.ui)
+    implementation(libs.navigationevent)
+
     // Testing
     // TODO Make version catalog bundle
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.appcompat)
     implementation(libs.compose.runtime)
+    implementation(libs.compose.runtime.saveable)
     implementation(libs.compose.ui)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.fragment)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.savedstate)
     implementation(libs.androidx.lifecycle.viewmodel)
-    implementation(libs.arrow.core)
     implementation(libs.kotlinx.coroutines.core)
 }
