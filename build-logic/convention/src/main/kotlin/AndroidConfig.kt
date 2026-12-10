@@ -2,6 +2,8 @@ import com.android.build.api.dsl.CommonExtension
 import com.android.build.api.variant.AndroidComponentsExtension
 import com.android.build.api.variant.DeviceTestBuilder
 import com.android.build.api.variant.HasDeviceTestsBuilder
+import com.android.build.api.variant.HasHostTestsBuilder
+import com.android.build.api.variant.HostTestBuilder
 import org.gradle.api.Project
 import org.gradle.api.artifacts.VersionCatalog
 import org.gradle.api.artifacts.VersionCatalogsExtension
@@ -71,13 +73,19 @@ internal fun Project.configureKotlin(explicitApi: Boolean) {
 }
 
 /**
- * Turns off the device test (`androidTest`) component of a module that has no `androidTest` sources, so that its
- * tasks (compilation, lint analysis, ...) are not configured or run for nothing.
+ * Turns off the unit test and device test (`androidTest`) components of a module that has no sources for them, so
+ * that their tasks (compilation, lint analysis, test runs, ...) are not configured or run for nothing.
  */
-internal fun Project.disableDeviceTestsWithoutSources() {
-    if (file("src/androidTest").exists()) return
+internal fun Project.disableTestsWithoutSources() {
+    val hasUnitTests = file("src/test").exists()
+    val hasDeviceTests = file("src/androidTest").exists()
     val androidComponents = extensions.getByName("androidComponents") as AndroidComponentsExtension<*, *, *>
     androidComponents.beforeVariants { variant ->
-        (variant as? HasDeviceTestsBuilder)?.deviceTests?.get(DeviceTestBuilder.ANDROID_TEST_TYPE)?.enable = false
+        if (!hasUnitTests) {
+            (variant as? HasHostTestsBuilder)?.hostTests?.get(HostTestBuilder.UNIT_TEST_TYPE)?.enable = false
+        }
+        if (!hasDeviceTests) {
+            (variant as? HasDeviceTestsBuilder)?.deviceTests?.get(DeviceTestBuilder.ANDROID_TEST_TYPE)?.enable = false
+        }
     }
 }
