@@ -30,6 +30,8 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          # PRs save their own cache too (scoped to the PR); prune-cache keeps only the newest one.
+          cache-read-only: false
 
       - name: ktlint
         run: ./gradlew ktlintCheck
@@ -67,6 +69,8 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          # PRs save their own cache too (scoped to the PR); prune-cache keeps only the newest one.
+          cache-read-only: false
 
       - name: Module dependency rules
         run: ./gradlew checkModuleDependencies
@@ -90,3 +94,28 @@ jobs:
           name: reports
           path: |
             **/build/reports/
+
+  # setup-gradle saves a new Gradle cache entry per job and run. Keep only the newest entry of each job for this branch
+  # or PR, so that its runs build on its own latest cache and old ones don't push others out of the cache storage.
+  # A PR's first run restores from master's entry. Entries shared by content (dependencies, wrapper) are left alone.
+  prune-cache:
+    name: Prune Gradle cache
+    needs: [ktlint, verify]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Delete older cache entries
+        run: |
+          for job in ktlint verify; do
+            gh cache list --ref "$GITHUB_REF" --limit 100 --sort created_at --order desc --json id,key \
+              --jq "[.[] | select(.key | contains(\"|${job}[\"))] | .[1:] | .[] | \"\(.id) \(.key)\"" |
+            while read -r id key; do
+              echo "Deleting $key"
+              gh cache delete "$id"
+            done
+          done
