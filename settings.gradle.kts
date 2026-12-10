@@ -55,8 +55,6 @@ include(
     ":core:permissions:impl",
     ":core:runversion:api",
     ":core:runversion:impl",
-    ":core:scopedservice:api",
-    ":core:scopedservice:impl",
     ":core:time:api",
     ":core:time:impl",
     ":core:ui",

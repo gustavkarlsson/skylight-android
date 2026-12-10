@@ -1,5 +1,6 @@
 package se.gustavkarlsson.skylight.android.feature.googleplayservices.impl
 
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.activity.compose.LocalActivity
 import se.gustavkarlsson.skylight.android.core.navigation.setBackstack
 import kotlinx.parcelize.Parcelize
@@ -7,8 +8,6 @@ import kotlinx.parcelize.Parcelize
 import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.navigation.Navigator
 import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
-import se.gustavkarlsson.skylight.android.core.scopedservice.ServiceCatalog
-import se.gustavkarlsson.skylight.android.core.scopedservice.getService
 
 import android.content.Context
 import androidx.appcompat.app.AppCompatActivity
@@ -37,38 +36,27 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import se.gustavkarlsson.skylight.android.core.common.createViewModelEntryPoint
 import se.gustavkarlsson.skylight.android.core.navigation.Screen
 import se.gustavkarlsson.skylight.android.core.navigation.Screen.ScreenId
-import se.gustavkarlsson.skylight.android.core.scopedservice.ServiceId
-import se.gustavkarlsson.skylight.android.core.scopedservice.LocalServiceTag
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
 import se.gustavkarlsson.skylight.android.core.ui.compose.ErrorSnackbar
 import se.gustavkarlsson.skylight.android.core.ui.compose.ScreenBackground
 import se.gustavkarlsson.skylight.android.core.ui.compose.Typography
 import se.gustavkarlsson.skylight.android.core.ui.compose.collectAsLifecycleAwareState
-import se.gustavkarlsson.skylight.android.core.scopedservice.getOrRegisterService
 import se.gustavkarlsson.skylight.android.core.common.R as CoreR
-
-private val VIEW_MODEL_ID = ServiceId("googlePlayServicesViewModel")
 
 internal class GooglePlayServicesScreenRenderer @Inject constructor(
     private val navigator: Navigator,
-    private val serviceCatalog: ServiceCatalog,
 ) : ScreenRenderer<GooglePlayServicesScreen> {
-
-    private fun optionalViewModel() = serviceCatalog.getService<GooglePlayServicesViewModel>(VIEW_MODEL_ID)
 
     @Composable
     override fun Content(screen: GooglePlayServicesScreen) {
         val activity = LocalActivity.current as AppCompatActivity
         val target = screen.target
-        val viewModel = serviceCatalog.getOrRegisterService(VIEW_MODEL_ID, LocalServiceTag.current) {
-            activity.createViewModelEntryPoint<GooglePlayServicesViewModelEntryPoint>().googlePlayServicesViewModel
-        }
+        val viewModel = hiltViewModel<GooglePlayServicesViewModel>()
         val errorSnackbarVisible = viewModel.error.collectAsLifecycleAwareState()
-        LaunchedEffect(key1 = null) {
-            optionalViewModel()?.success?.collect {
+        LaunchedEffect(viewModel) {
+            viewModel.success.collect {
                 navigator.setBackstack(target)
             }
         }

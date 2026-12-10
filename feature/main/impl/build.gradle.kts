@@ -9,8 +9,6 @@ dependencies {
     implementation(project(":core:location:api"))
     implementation(project(":core:navigation:api"))
     implementation(project(":core:permissions:api"))
-    implementation(project(":core:scopedservice:api"))
-    implementation(project(":core:ui"))
     implementation(project(":core:ui-compose"))
     implementation(project(":feature:main:api"))
     implementation(project(":feature:settings:api"))
@@ -25,6 +23,9 @@ dependencies {
     implementation(project(":service:settings:api"))
     implementation(project(":service:weather:api"))
 
+    implementation(libs.androidx.lifecycle.viewmodel)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.hilt.lifecycle.viewmodel.compose)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.annotation)
     implementation(libs.androidx.appcompat)

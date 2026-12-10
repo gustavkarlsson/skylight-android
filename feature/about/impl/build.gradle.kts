@@ -25,11 +25,13 @@ android {
 dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:navigation:api"))
-    implementation(project(":core:scopedservice:api"))
     implementation(project(":core:ui"))
     implementation(project(":core:ui-compose"))
     implementation(project(":feature:about:api"))
 
+    implementation(libs.androidx.lifecycle.viewmodel)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.hilt.lifecycle.viewmodel.compose)
     implementation(libs.compose.foundation)
     implementation(libs.compose.material)
     implementation(libs.compose.material.icons.core)

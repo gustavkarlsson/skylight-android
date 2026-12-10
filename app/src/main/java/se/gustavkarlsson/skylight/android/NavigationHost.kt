@@ -10,6 +10,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
@@ -19,12 +20,10 @@ import se.gustavkarlsson.skylight.android.core.navigation.Navigator
 import se.gustavkarlsson.skylight.android.core.navigation.Screen
 import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
 import se.gustavkarlsson.skylight.android.core.navigation.closeScreen
-import se.gustavkarlsson.skylight.android.core.scopedservice.ServiceClearer
 import se.gustavkarlsson.skylight.android.core.ui.compose.collectAsLifecycleAwareState
 
 internal class NavigationHost @Inject constructor(
     private val navigator: Navigator,
-    private val serviceClearer: ServiceClearer,
     private val screenRenderers: Map<Class<*>, @JvmSuppressWildcards ScreenRenderer<*>>,
 ) {
     @Composable
@@ -35,7 +34,7 @@ internal class NavigationHost @Inject constructor(
             onBack = { navigator.closeScreen() },
             entryDecorators = listOf(
                 rememberSaveableStateHolderNavEntryDecorator(),
-                rememberScopedServiceNavEntryDecorator(serviceClearer),
+                rememberViewModelStoreNavEntryDecorator(),
             ),
             transitionSpec = { pushTransition() },
             popTransitionSpec = { popTransition() },
@@ -50,7 +49,7 @@ internal class NavigationHost @Inject constructor(
         }
         @Suppress("UNCHECKED_CAST")
         renderer as ScreenRenderer<Screen>
-        // Every screen instance gets its own content key, and with it separate state and services
+        // Every screen instance gets its own content key, and with it separate state and view models
         return NavEntry(key = screen, contentKey = screen.screenId.value, metadata = renderer.metadata) {
             renderer.Content(it)
         }
