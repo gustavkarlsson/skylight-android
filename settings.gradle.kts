@@ -9,19 +9,37 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
+        // Repositories that only host a few dependencies are limited to them, so that Gradle doesn't look
+        // up every other dependency there too.
+        exclusiveContent {
+            forRepository { maven { setUrl("https://jitpack.io") } }
+            filter {
+                includeGroup("com.github.gustavkarlsson.conveyor")
+                includeGroupByRegex("com\\.github\\.ioki-mobility.*")
+            }
+        }
+        exclusiveContent {
+            forRepository { maven { setUrl("https://api.mapbox.com/downloads/v2/releases/maven") } }
+            filter { includeGroup("com.mapbox.mapboxsdk") }
+        }
+        google {
+            content {
+                includeGroupByRegex("androidx\\..*")
+                includeGroupByRegex("com\\.android(\\..*)?")
+                includeGroupByRegex("com\\.google\\..*")
+            }
+        }
         mavenCentral()
-        google()
-        maven { setUrl("https://s3.amazonaws.com/repo.commonsware.com") }
-        maven { setUrl("https://jitpack.io") }
-        maven { setUrl("https://oss.sonatype.org/content/repositories/snapshots") }
-        maven { setUrl("https://plugins.gradle.org/m2/") }
-        maven { setUrl("https://api.mapbox.com/downloads/v2/releases/maven") }
     }
 }
 
 plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
+
+// Set explicitly: it defaults to the directory name, which differs between worktrees and would make
+// tasks that use the project group (like lint) miss the build cache.
+rootProject.name = "skylight-android"
 
 // Module layout and rules: docs/modularization.md
 include(

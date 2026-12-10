@@ -5,19 +5,58 @@ on:
     branches:
       - master
   pull_request:
-    branches:
-      - '*'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # A new push to a PR cancels the outdated run. Runs on master always finish, since they write the Gradle cache.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  test:
-    name: Check
+  # Doesn't compile anything, so it gives feedback quickly and costs little to run separately.
+  ktlint:
+    name: ktlint
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup JDK
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          # Unused until setup-gradle supports caching the configuration cache again (gradle/actions#21)
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          # PRs save their own cache too (scoped to the PR); prune-cache keeps only the newest one.
+          cache-read-only: false
+
+      - name: ktlint
+        run: ./gradlew ktlintCheck
+
+      - name: Upload reports
+        uses: actions/upload-artifact@v7
+        if: ${{ failure() }}
+        with:
+          name: ktlint-reports
+          path: |
+            **/build/reports/ktlint/
+
+  # The remaining checks of `./gradlew check`, as separate steps so that each one passes or fails on its own. They
+  # share one runner and Gradle daemon, so later steps reuse what earlier ones built. Every step runs even if an
+  # earlier one failed.
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup JDK
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
@@ -28,15 +67,64 @@ jobs:
         run: echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > app/google-services.json
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          # Unused until setup-gradle supports caching the configuration cache again (gradle/actions#21)
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          # PRs save their own cache too (scoped to the PR); prune-cache keeps only the newest one.
+          cache-read-only: false
 
-      - name: Run checks
-        run: ./gradlew check --no-daemon
+      - name: Module dependency rules
+        run: ./gradlew checkModuleDependencies
+
+      - name: Unit tests
+        if: ${{ !cancelled() }}
+        run: ./gradlew test
+
+      - name: Android lint
+        if: ${{ !cancelled() }}
+        run: ./gradlew lint
+
+      - name: Dependency analysis
+        if: ${{ !cancelled() }}
+        run: ./gradlew buildHealth
 
       - name: Upload reports
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: ${{ always() }}
         with:
           name: reports
           path: |
             **/build/reports/
+
+  # setup-gradle saves a new entry for each job's Gradle User Home on every run, plus content-keyed entries
+  # (dependencies, transforms, build cache, ...) that the home entries refer to. For this branch or PR, keep only each
+  # job's newest home entry and the content entries this run restored or saved, so that the next run builds on this
+  # run's cache and old entries don't push others out of the cache storage. A PR's first run restores master's cache.
+  # Only prunes after a successful run, so that a failed one never removes what the newest cache needs.
+  prune-cache:
+    name: Prune Gradle cache
+    needs: [ktlint, verify]
+    if: ${{ !cancelled() && needs.ktlint.result == 'success' && needs.verify.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Delete older cache entries
+        run: |
+          started=$(gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at)
+          gh cache list --ref "$GITHUB_REF" --limit 200 --sort created_at --order desc \
+            --json id,key,lastAccessedAt > caches.json
+          jq -r --arg started "$started" '
+            [.[] | select(.key | startswith("gradle-home-"))] as $homes
+            | ($homes | group_by(.key | split("[")[0]) | map(.[1:][]))
+              + [.[] | select((.key | startswith("gradle-home-") | not) and .lastAccessedAt < $started)]
+            | .[] | "\(.id) \(.key)"
+          ' caches.json |
+          while read -r id key; do
+            echo "Deleting $key"
+            gh cache delete "$id"
+          done

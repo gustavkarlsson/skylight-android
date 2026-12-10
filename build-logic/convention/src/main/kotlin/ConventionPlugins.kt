@@ -18,6 +18,7 @@ private fun Project.configureAndroidLibrary(expectedType: ModuleType) {
         commonConfig()
         namespace = derivedNamespace()
     }
+    disableTestsWithoutSources()
     configureKotlin(explicitApi = true)
     registerModuleDependencyCheck()
     pluginManager.apply("com.autonomousapps.dependency-analysis")
@@ -86,6 +87,7 @@ class AppConventionPlugin : Plugin<Project> {
             commonConfig()
             namespace = BASE_NAMESPACE
         }
+        disableTestsWithoutSources()
         configureKotlin(explicitApi = false)
         pluginManager.apply("com.google.devtools.ksp")
         pluginManager.apply("com.google.dagger.hilt.android")

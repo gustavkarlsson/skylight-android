@@ -1,4 +1,9 @@
 import com.android.build.api.dsl.CommonExtension
+import com.android.build.api.variant.AndroidComponentsExtension
+import com.android.build.api.variant.DeviceTestBuilder
+import com.android.build.api.variant.HasDeviceTestsBuilder
+import com.android.build.api.variant.HasHostTestsBuilder
+import com.android.build.api.variant.HostTestBuilder
 import org.gradle.api.Project
 import org.gradle.api.artifacts.VersionCatalog
 import org.gradle.api.artifacts.VersionCatalogsExtension
@@ -8,6 +13,7 @@ import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.dsl.KotlinProjectExtension
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.jlleitschuh.gradle.ktlint.KtlintExtension
+import java.io.File
 
 internal const val BASE_NAMESPACE = "se.gustavkarlsson.skylight.android"
 
@@ -66,3 +72,37 @@ internal fun Project.configureKotlin(explicitApi: Boolean) {
         if (explicitApi) explicitApi()
     }
 }
+
+/**
+ * Turns off the unit test and device test (`androidTest`) components of a module that has no sources for them, so
+ * that their tasks (compilation, lint analysis, test runs, ...) are not configured or run for nothing.
+ *
+ * Looks for source files in the directories configured for the `test*` and `androidTest*` source sets (including
+ * flavor and build type specific ones), so custom source directories count too. The source sets are matched by name
+ * because AGP exposes no other way to tell test source sets apart, and the variant API that knows a test component's
+ * sources (`onVariants`) runs too late to turn the component off.
+ */
+internal fun Project.disableTestsWithoutSources() {
+    val android = extensions.getByType<CommonExtension>()
+    fun hasSources(prefix: String): Boolean = android.sourceSets
+        .filter { it.name.startsWith(prefix) }
+        .flatMap { listOf(it.java, it.kotlin) }
+        .flatMap { it.directories }
+        .any { file(it).containsFiles() }
+    // Evaluated once, after the module's build script has configured its source sets
+    val hasUnitTests by lazy { hasSources("test") }
+    val hasDeviceTests by lazy { hasSources("androidTest") }
+    val androidComponents = extensions.getByType(AndroidComponentsExtension::class.java)
+    androidComponents.beforeVariants { variant ->
+        if (!hasUnitTests) {
+            (variant as? HasHostTestsBuilder)?.hostTests?.get(HostTestBuilder.UNIT_TEST_TYPE)?.enable = false
+        }
+        if (!hasDeviceTests) {
+            (variant as? HasDeviceTestsBuilder)?.deviceTests?.get(DeviceTestBuilder.ANDROID_TEST_TYPE)?.enable = false
+        }
+    }
+}
+
+// Calls listFiles() directly rather than walkTopDown(), so that the configuration cache tracks the directory contents
+// and notices when test files are added or removed.
+private fun File.containsFiles(): Boolean = listFiles()?.any { it.isFile || it.containsFiles() } ?: false
