@@ -75,10 +75,20 @@ internal fun Project.configureKotlin(explicitApi: Boolean) {
 /**
  * Turns off the unit test and device test (`androidTest`) components of a module that has no sources for them, so
  * that their tasks (compilation, lint analysis, test runs, ...) are not configured or run for nothing.
+ *
+ * Looks at the directories configured for the `test*` and `androidTest*` source sets (including flavor and build type
+ * specific ones), so custom source directories count too.
  */
 internal fun Project.disableTestsWithoutSources() {
-    val hasUnitTests = file("src/test").exists()
-    val hasDeviceTests = file("src/androidTest").exists()
+    val android = extensions.getByType<CommonExtension>()
+    fun hasSources(prefix: String): Boolean = android.sourceSets
+        .filter { it.name.startsWith(prefix) && !it.name.startsWith("testFixtures") }
+        .flatMap { listOf(it.java, it.kotlin, it.resources) }
+        .flatMap { it.directories }
+        .any { file(it).exists() }
+    // Evaluated once, after the module's build script has configured its source sets
+    val hasUnitTests by lazy { hasSources("test") }
+    val hasDeviceTests by lazy { hasSources("androidTest") }
     val androidComponents = extensions.getByName("androidComponents") as AndroidComponentsExtension<*, *, *>
     androidComponents.beforeVariants { variant ->
         if (!hasUnitTests) {
