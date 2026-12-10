@@ -7,7 +7,8 @@ kotlin {
 }
 
 // Every plugin the build uses is a runtime dependency, so that the main build's settings script puts them all on the
-// settings classloader by requesting one of the plugins below (see settings.gradle.kts).
+// settings classloader by requesting one of the plugins below (workaround for gradle/gradle#26020). A new plugin must be
+// added to the list below too. See docs/gradle-plugins.md.
 dependencies {
     implementation(libs.android.gradle.plugin)
     implementation(libs.kotlin.gradle.plugin)

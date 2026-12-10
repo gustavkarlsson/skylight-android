@@ -53,6 +53,7 @@ Other build settings serving the same goals:
 
 - The configuration cache is on (`gradle.properties`), so a repeated build skips configuration.
 - Build logic lives in the included build `build-logic/` instead of `buildSrc`, so changing it does not invalidate every module's build cache entries.
+- All Gradle plugins are loaded by the settings script, so adding or removing a version catalog entry does not invalidate every task's build cache entry (a Gradle issue, see [gradle-plugins.md](gradle-plugins.md)). The cost is that changing convention plugin code now does.
 - Each build file declares exactly the dependencies its module uses (enforced by `buildHealth`, see [architecture.md](architecture.md#dependency-rules)), so a module is not recompiled for a dependency it never touches.
 
 ## Adding a module
@@ -73,7 +74,7 @@ Other build settings serving the same goals:
    }
    ```
 
-   Libraries come from the version catalog `gradle/libs.versions.toml`. Shared Android configuration belongs in `build-logic/`, not in the module's build file.
+   Libraries come from the version catalog `gradle/libs.versions.toml`. Shared Android configuration belongs in `build-logic/`, not in the module's build file. Apply other Gradle plugins by id without a version, such as `id("org.jetbrains.kotlin.plugin.parcelize")`, never with `alias(libs.plugins.…)` ([gradle-plugins.md](gradle-plugins.md)).
 4. Put code under `src/main/java/` in the package matching the path ([architecture.md](architecture.md#package-and-namespace)). An `impl` module gets a Hilt module named `<Name>Module`.
 5. For an `impl` module, add `implementation(project("<path>"))` to `app/build.gradle.kts`; that is how its bindings reach the app.
 6. Run `./gradlew check`. If `buildHealth` fails, `./gradlew fixDependencies` corrects the dependency declarations.
