@@ -78,19 +78,21 @@ internal fun Project.configureKotlin(explicitApi: Boolean) {
  * that their tasks (compilation, lint analysis, test runs, ...) are not configured or run for nothing.
  *
  * Looks for source files in the directories configured for the `test*` and `androidTest*` source sets (including
- * flavor and build type specific ones), so custom source directories count too.
+ * flavor and build type specific ones), so custom source directories count too. The source sets are matched by name
+ * because AGP exposes no other way to tell test source sets apart, and the variant API that knows a test component's
+ * sources (`onVariants`) runs too late to turn the component off.
  */
 internal fun Project.disableTestsWithoutSources() {
     val android = extensions.getByType<CommonExtension>()
     fun hasSources(prefix: String): Boolean = android.sourceSets
-        .filter { it.name.startsWith(prefix) && !it.name.startsWith("testFixtures") }
+        .filter { it.name.startsWith(prefix) }
         .flatMap { listOf(it.java, it.kotlin) }
         .flatMap { it.directories }
         .any { file(it).containsFiles() }
     // Evaluated once, after the module's build script has configured its source sets
     val hasUnitTests by lazy { hasSources("test") }
     val hasDeviceTests by lazy { hasSources("androidTest") }
-    val androidComponents = extensions.getByName("androidComponents") as AndroidComponentsExtension<*, *, *>
+    val androidComponents = extensions.getByType(AndroidComponentsExtension::class.java)
     androidComponents.beforeVariants { variant ->
         if (!hasUnitTests) {
             (variant as? HasHostTestsBuilder)?.hostTests?.get(HostTestBuilder.UNIT_TEST_TYPE)?.enable = false
