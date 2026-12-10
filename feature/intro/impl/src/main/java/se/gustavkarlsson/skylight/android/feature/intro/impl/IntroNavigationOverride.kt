@@ -2,7 +2,7 @@ package se.gustavkarlsson.skylight.android.feature.intro.impl
 
 import kotlinx.coroutines.runBlocking
 import javax.inject.Inject
-import se.gustavkarlsson.skylight.android.core.navigation.Backstack
+import se.gustavkarlsson.skylight.android.core.navigation.Screen
 import se.gustavkarlsson.skylight.android.core.navigation.NavigationOverride
 import se.gustavkarlsson.skylight.android.core.runversion.RunVersionManager
 
@@ -11,10 +11,10 @@ internal class IntroNavigationOverride @Inject constructor(
 ) : NavigationOverride {
     override val priority = 10
 
-    override fun override(oldBackstack: Backstack, targetBackstack: Backstack): Backstack? {
-        val introScreenOnStack = targetBackstack.screens.any { it is IntroScreen }
+    override fun override(old: List<Screen>, target: List<Screen>): List<Screen>? {
+        val introScreenOnStack = target.any { it is IntroScreen }
         return when {
-            !introScreenOnStack && isFirstRun() -> Backstack.ofScreen(IntroScreen(targetBackstack))
+            !introScreenOnStack && isFirstRun() -> listOf(IntroScreen(target))
             else -> null
         }
     }

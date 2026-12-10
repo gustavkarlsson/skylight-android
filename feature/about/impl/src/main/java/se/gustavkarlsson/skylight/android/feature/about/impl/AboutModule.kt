@@ -15,5 +15,5 @@ internal interface AboutModule {
     @Binds
     @IntoMap
     @ClassKey(AboutScreen::class)
-    fun screenRenderer(impl: AboutScreenRenderer): ScreenRenderer
+    fun screenRenderer(impl: AboutScreenRenderer): ScreenRenderer<*>
 }

@@ -16,7 +16,6 @@ dependencies {
     implementation(project(":service:chance"))
     implementation(project(":service:settings:api"))
 
-    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.compose.foundation)
     implementation(libs.compose.material)

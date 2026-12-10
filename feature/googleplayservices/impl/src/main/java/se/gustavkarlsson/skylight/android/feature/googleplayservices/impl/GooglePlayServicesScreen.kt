@@ -1,5 +1,7 @@
 package se.gustavkarlsson.skylight.android.feature.googleplayservices.impl
 
+import androidx.activity.compose.LocalActivity
+import se.gustavkarlsson.skylight.android.core.navigation.setBackstack
 import kotlinx.parcelize.Parcelize
 
 import javax.inject.Inject
@@ -36,10 +38,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import se.gustavkarlsson.skylight.android.core.common.createViewModelEntryPoint
-import se.gustavkarlsson.skylight.android.core.navigation.Backstack
 import se.gustavkarlsson.skylight.android.core.navigation.Screen
 import se.gustavkarlsson.skylight.android.core.scopedservice.ServiceId
-import se.gustavkarlsson.skylight.android.core.scopedservice.ServiceTag
+import se.gustavkarlsson.skylight.android.core.scopedservice.LocalServiceTag
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
 import se.gustavkarlsson.skylight.android.core.ui.compose.ErrorSnackbar
 import se.gustavkarlsson.skylight.android.core.ui.compose.ScreenBackground
@@ -53,14 +54,15 @@ private val VIEW_MODEL_ID = ServiceId("googlePlayServicesViewModel")
 internal class GooglePlayServicesScreenRenderer @Inject constructor(
     private val navigator: Navigator,
     private val serviceCatalog: ServiceCatalog,
-) : ScreenRenderer {
+) : ScreenRenderer<GooglePlayServicesScreen> {
 
     private fun optionalViewModel() = serviceCatalog.getService<GooglePlayServicesViewModel>(VIEW_MODEL_ID)
 
     @Composable
-    override fun Content(screen: Screen, activity: AppCompatActivity, tag: ServiceTag) {
-        val target = (screen as GooglePlayServicesScreen).target
-        val viewModel = serviceCatalog.getOrRegisterService(VIEW_MODEL_ID, tag) {
+    override fun Content(screen: GooglePlayServicesScreen) {
+        val activity = LocalActivity.current as AppCompatActivity
+        val target = screen.target
+        val viewModel = serviceCatalog.getOrRegisterService(VIEW_MODEL_ID, LocalServiceTag.current) {
             activity.createViewModelEntryPoint<GooglePlayServicesViewModelEntryPoint>().googlePlayServicesViewModel
         }
         val errorSnackbarVisible = viewModel.error.collectAsLifecycleAwareState()
@@ -154,4 +156,4 @@ private fun ErrorSnackbar(
 }
 
 @Parcelize
-internal data class GooglePlayServicesScreen(val target: Backstack) : Screen
+internal data class GooglePlayServicesScreen(val target: List<Screen>) : Screen

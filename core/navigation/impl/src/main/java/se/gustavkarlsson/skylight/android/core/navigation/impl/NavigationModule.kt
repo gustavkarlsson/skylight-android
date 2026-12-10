@@ -19,5 +19,5 @@ internal abstract class NavigationModule {
     abstract fun navigationOverrides(): Set<NavigationOverride>
 
     @Multibinds
-    abstract fun screenRenderers(): Map<Class<*>, ScreenRenderer>
+    abstract fun screenRenderers(): Map<Class<*>, ScreenRenderer<*>>
 }

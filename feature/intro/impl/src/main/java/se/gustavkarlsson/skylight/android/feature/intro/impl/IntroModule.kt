@@ -22,7 +22,7 @@ internal interface IntroModule {
     @Binds
     @IntoMap
     @ClassKey(IntroScreen::class)
-    fun screenRenderer(impl: IntroScreenRenderer): ScreenRenderer
+    fun screenRenderer(impl: IntroScreenRenderer): ScreenRenderer<*>
 }
 
 @EntryPoint

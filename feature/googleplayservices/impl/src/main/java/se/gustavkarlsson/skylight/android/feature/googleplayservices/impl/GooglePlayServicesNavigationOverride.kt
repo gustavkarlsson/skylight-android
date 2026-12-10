@@ -1,7 +1,7 @@
 package se.gustavkarlsson.skylight.android.feature.googleplayservices.impl
 
 import javax.inject.Inject
-import se.gustavkarlsson.skylight.android.core.navigation.Backstack
+import se.gustavkarlsson.skylight.android.core.navigation.Screen
 import se.gustavkarlsson.skylight.android.core.navigation.NavigationOverride
 import se.gustavkarlsson.skylight.android.feature.main.MainScreen
 
@@ -13,14 +13,14 @@ internal class GooglePlayServicesNavigationOverride @Inject constructor(
     override val priority = 8
 
     override fun override(
-        oldBackstack: Backstack,
-        targetBackstack: Backstack,
-    ): Backstack? {
+        old: List<Screen>,
+        target: List<Screen>,
+    ): List<Screen>? {
         return when {
-            targetBackstack.screens.any { it is MainScreen } &&
-                targetBackstack.screens.none { it is GooglePlayServicesScreen } &&
+            target.any { it is MainScreen } &&
+                target.none { it is GooglePlayServicesScreen } &&
                 !googlePlayServicesChecker.isAvailable ->
-                Backstack.ofScreen(GooglePlayServicesScreen(targetBackstack))
+                listOf(GooglePlayServicesScreen(target))
             else -> null
         }
     }

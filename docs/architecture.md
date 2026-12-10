@@ -59,22 +59,26 @@ DI uses [Hilt](https://dagger.dev/hilt/) with KSP. The `skylight.impl` conventio
 - Bindings that must be shared (clients, stores, repositories with state) use `@Singleton`; the rest stay unscoped. Inject the application context as `@ApplicationContext context: Context`.
 - Kotlin function types, `Set`s and `Map`s in injected parameters need `@JvmSuppressWildcards` (`getLocale: @JvmSuppressWildcards () -> Locale`, `Set<@JvmSuppressWildcards NavigationOverride>`), or Dagger sees a wildcard type and reports a missing binding.
 - Code Hilt does not create (the WorkManager worker, top-level helpers) reaches the graph through an `internal` `@EntryPoint` and `EntryPointAccessors.fromApplication(context)`. Entry points live in `impl` modules (an `api` module has no KSP). Entry point getter names must be unique across the app, because one generated component implements them all.
-- Screen view models live in `ScreenViewModelComponent` (`:core:common`), a child of `SingletonComponent` scoped with `@ViewModelScope` and built once per view model. A feature declares `@EntryPoint @InstallIn(ScreenViewModelComponent::class) internal interface <Name>ViewModelEntryPoint { val <name>ViewModel: <Name>ViewModel }`, and its screen renderer creates it with `serviceCatalog.getOrRegisterService(id, tag) { activity.createViewModelEntryPoint<<Name>ViewModelEntryPoint>().<name>ViewModel }`. View-model-scoped bindings go in a module installed in `ScreenViewModelComponent` (`MainViewModelModule`).
+- Screen view models live in `ScreenViewModelComponent` (`:core:common`), a child of `SingletonComponent` scoped with `@ViewModelScope` and built once per view model. A feature declares `@EntryPoint @InstallIn(ScreenViewModelComponent::class) internal interface <Name>ViewModelEntryPoint { val <name>ViewModel: <Name>ViewModel }`, and its screen renderer creates it with `serviceCatalog.getOrRegisterService(id, LocalServiceTag.current) { context.createViewModelEntryPoint<<Name>ViewModelEntryPoint>().<name>ViewModel }`, where `context` is `LocalContext.current`. View-model-scoped bindings go in a module installed in `ScreenViewModelComponent` (`MainViewModelModule`).
 - A module that must run code at app start contributes a `ModuleStarter` (from `:core:common`) with `@IntoSet`; `Skylight` starts them all.
 - `:app`'s `AppModule` provides what only the app knows: `@VersionCode`, `@VersionName`, the activity class and the start `Screen`.
 
 ## Screens and navigation
 
-A screen is split across a feature's two modules:
+Navigation runs on [Navigation 3](https://developer.android.com/guide/navigation/navigation-3). A screen is split across a feature's two modules:
 
-- The **destination key**, in the feature's `api`: a `@Parcelize` object or class implementing `core.navigation.Screen` (`public data object SettingsScreen : Screen`). Other features navigate to it by depending on that `api`: `navigator.goTo(SettingsScreen)`. A screen nobody else navigates to (`IntroScreen`, `GooglePlayServicesScreen`) keeps its key `internal` in the `impl`, and the feature needs no `api` module.
-- The **renderer**, in the feature's `impl`: an `internal class <Name>ScreenRenderer @Inject constructor(...) : ScreenRenderer` with the composable `Content`, bound into a map keyed by the key's class:
+- The **destination key**, in the feature's `api`: a `@Parcelize` object or class implementing `core.navigation.Screen` (`public data object SettingsScreen : Screen`). Other features navigate to it by depending on that `api`: `navigator.goTo(SettingsScreen)`. A screen nobody else navigates to (`IntroScreen`, `GooglePlayServicesScreen`) keeps its key `internal` in the `impl`, and the feature needs no `api` module. Keys do not depend on Navigation 3.
+- The **renderer**, in the feature's `impl`: an `internal class <Name>ScreenRenderer @Inject constructor(...) : ScreenRenderer<<Name>Screen>` with the composable `Content(screen)`, bound into a map keyed by the key's class:
 
   ```kotlin
   @Binds @IntoMap @ClassKey(SettingsScreen::class)
-  fun screenRenderer(impl: SettingsScreenRenderer): ScreenRenderer
+  fun screenRenderer(impl: SettingsScreenRenderer): ScreenRenderer<*>
   ```
 
-  The renderer gets `Navigator` and `ServiceCatalog` injected. `:app`'s `Renderer` looks up the renderer for the screen on top of the backstack.
+  The renderer gets `Navigator` and `ServiceCatalog` injected, reads the screen's `ServiceTag` from `LocalServiceTag`, and gets the activity or context from `LocalActivity`/`LocalContext`. It may override `metadata` to customise its Navigation 3 entry (such as its transitions).
+
+`Navigator` (`:core:navigation:api`) owns the backstack: `backstack: StateFlow<List<Screen>>`, and `update { screens -> newScreens }` to change it. `goTo`, `closeScreen`, `closeScreenAndGoTo` and `setBackstack` are extensions built on `update`. Every update applies the `NavigationOverride`s, collapses consecutive duplicate screens, and is ignored if it would empty the backstack. Inject `Navigator` wherever navigation happens, including screen view models.
+
+`:app`'s `NavigationHost` collects the backstack into a `NavDisplay`, which handles back and predictive back gestures (`onBack` calls `closeScreen()`) and builds each entry from its renderer. Its `ScopedServiceNavEntryDecorator` provides `LocalServiceTag` per entry, and clears the entry's scoped services once the entry has been popped, after its exit animation or back gesture has finished.
 
 Flows that intercept navigation (the intro, the Google Play services check) contribute a `NavigationOverride` with `@Binds @IntoSet` in their own module, and recognise screens by type (`it is MainScreen`).

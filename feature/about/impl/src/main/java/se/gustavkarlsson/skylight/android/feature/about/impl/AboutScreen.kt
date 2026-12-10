@@ -1,12 +1,12 @@
 package se.gustavkarlsson.skylight.android.feature.about.impl
 
+import se.gustavkarlsson.skylight.android.core.navigation.closeScreen
 import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.navigation.Navigator
 import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
 import se.gustavkarlsson.skylight.android.core.scopedservice.ServiceCatalog
 import se.gustavkarlsson.skylight.android.feature.about.AboutScreen
 
-import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -23,6 +23,7 @@ import androidx.compose.material.Text
 import androidx.compose.material.TopAppBar
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -32,9 +33,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import se.gustavkarlsson.skylight.android.core.common.createViewModelEntryPoint
-import se.gustavkarlsson.skylight.android.core.navigation.Screen
 import se.gustavkarlsson.skylight.android.core.scopedservice.ServiceId
-import se.gustavkarlsson.skylight.android.core.scopedservice.ServiceTag
+import se.gustavkarlsson.skylight.android.core.scopedservice.LocalServiceTag
 import se.gustavkarlsson.skylight.android.core.ui.compose.AutoMirroredIcons
 import se.gustavkarlsson.skylight.android.core.ui.compose.ScreenBackground
 import se.gustavkarlsson.skylight.android.core.ui.compose.Typography
@@ -48,12 +48,13 @@ private val VIEW_MODE_ID = ServiceId("aboutViewModel")
 internal class AboutScreenRenderer @Inject constructor(
     private val navigator: Navigator,
     private val serviceCatalog: ServiceCatalog,
-) : ScreenRenderer {
+) : ScreenRenderer<AboutScreen> {
 
     @Composable
-    override fun Content(screen: Screen, activity: AppCompatActivity, tag: ServiceTag) {
-        val viewModel = serviceCatalog.getOrRegisterService(VIEW_MODE_ID, tag) {
-            activity.createViewModelEntryPoint<AboutViewModelEntryPoint>().aboutViewModel
+    override fun Content(screen: AboutScreen) {
+        val context = LocalContext.current
+        val viewModel = serviceCatalog.getOrRegisterService(VIEW_MODE_ID, LocalServiceTag.current) {
+            context.createViewModelEntryPoint<AboutViewModelEntryPoint>().aboutViewModel
         }
         val text = textRef(viewModel.detailsText)
         Content(

@@ -4,6 +4,4 @@ import kotlinx.parcelize.Parcelize
 import se.gustavkarlsson.skylight.android.core.navigation.Screen
 
 @Parcelize
-public data object MainScreen : Screen {
-    override val scopeStart: String get() = "main"
-}
+public data object MainScreen : Screen
