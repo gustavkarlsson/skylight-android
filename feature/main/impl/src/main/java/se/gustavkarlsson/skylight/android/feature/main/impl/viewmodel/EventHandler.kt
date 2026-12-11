@@ -16,6 +16,7 @@ import se.gustavkarlsson.skylight.android.service.places.PlacesRepository
 import se.gustavkarlsson.skylight.android.service.places.SelectedPlaceRepository
 import se.gustavkarlsson.skylight.android.service.settings.SettingsRepository
 import se.gustavkarlsson.skylight.android.core.ui.compose.SearchFieldState
+import kotlin.time.Instant
 
 internal class EventHandler @Inject constructor(
     private val store: Store<State>,
@@ -53,6 +54,9 @@ internal class EventHandler @Inject constructor(
             is Event.SelectPlace -> {
                 selectedPlaceRepository.set(event.placeId)
             }
+            is Event.SelectTime -> {
+                onSelectTime(event.time)
+            }
             Event.RefreshLocationPermission -> {
                 permissionChecker.refresh()
             }
@@ -63,6 +67,17 @@ internal class EventHandler @Inject constructor(
                 onCancelPlaceDeletion()
             }
             Event.Noop -> Unit
+        }
+    }
+
+    private suspend fun onSelectTime(time: Instant?) {
+        store.issue { stateFlow ->
+            stateFlow.update {
+                when (this) {
+                    is State.Loading -> copy(selectedTime = time)
+                    is State.Ready -> copy(selectedTime = time)
+                }
+            }
         }
     }
 

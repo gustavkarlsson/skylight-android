@@ -115,6 +115,7 @@ private fun PreviewContent() = SkylightTheme {
                 errorBannerData = null,
                 notificationsButtonState = ToggleButtonState.Enabled(checked = false),
                 factorItems = emptyList(),
+                timeSlider = null,
                 onNotificationClickedEvent = Event.Noop,
             ),
         ),

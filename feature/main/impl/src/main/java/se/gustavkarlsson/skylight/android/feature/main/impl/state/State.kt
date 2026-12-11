@@ -3,6 +3,7 @@ package se.gustavkarlsson.skylight.android.feature.main.impl.state
 import arrow.core.NonEmptyList
 import com.ioki.textref.TextRef
 import se.gustavkarlsson.skylight.android.core.common.entities.Loadable
+import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraForecastReport
 import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraReport
 import se.gustavkarlsson.skylight.android.service.geocoder.PlaceSuggestion
 import se.gustavkarlsson.skylight.android.core.location.LocationResult
@@ -11,6 +12,7 @@ import se.gustavkarlsson.skylight.android.core.permissions.Permissions
 import se.gustavkarlsson.skylight.android.service.places.Place
 import se.gustavkarlsson.skylight.android.service.reversegeocoder.ReverseGeocodingResult
 import se.gustavkarlsson.skylight.android.service.settings.Settings
+import kotlin.time.Instant
 
 internal sealed interface State {
     val permissions: Permissions
@@ -18,6 +20,16 @@ internal sealed interface State {
     val currentLocation: Loadable<LocationResult>
     val currentLocationName: Loadable<ReverseGeocodingResult>
     val selectedAuroraReport: LoadableAuroraReport
+
+    /**
+     * Null until there is a location for the selected place.
+     */
+    val selectedForecastReport: LoadableAuroraForecastReport?
+
+    /**
+     * The time to show the chance for, or null for now.
+     */
+    val selectedTime: Instant?
     val search: Search
     val selectedPlace: Place?
     val places: NonEmptyList<Place>?
@@ -30,6 +42,8 @@ internal sealed interface State {
         override val currentLocationName: Loadable<ReverseGeocodingResult>,
         override val selectedPlace: Place?,
         override val selectedAuroraReport: LoadableAuroraReport,
+        override val selectedForecastReport: LoadableAuroraForecastReport?,
+        override val selectedTime: Instant?,
         override val search: Search,
         override val places: NonEmptyList<Place>?,
         override val settings: Settings?,
@@ -42,6 +56,8 @@ internal sealed interface State {
         override val currentLocationName: Loadable<ReverseGeocodingResult>,
         override val selectedPlace: Place,
         override val selectedAuroraReport: LoadableAuroraReport,
+        override val selectedForecastReport: LoadableAuroraForecastReport?,
+        override val selectedTime: Instant?,
         override val search: Search,
         override val places: NonEmptyList<Place>,
         override val settings: Settings,

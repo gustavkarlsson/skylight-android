@@ -19,6 +19,22 @@ public data class AuroraForecastReport(
     val weather: WeatherForecast,
 ) {
     /**
+     * The times that [atTime] returns a report for, or null if the forecasts don't overlap.
+     */
+    public val timeRange: ClosedRange<Instant>?
+        get() {
+            val timestamps = listOf(
+                kpIndex.values.map { it.timestamp },
+                darkness.values.map { it.timestamp },
+                weather.values.map { it.timestamp },
+            )
+            if (timestamps.any { it.isEmpty() }) return null
+            val start = timestamps.maxOf { it.first() }
+            val end = timestamps.minOf { it.last() }
+            return if (start <= end) start..end else null
+        }
+
+    /**
      * Interpolates every factor at [time].
      *
      * Returns null if [time] is outside the range of any forecast.

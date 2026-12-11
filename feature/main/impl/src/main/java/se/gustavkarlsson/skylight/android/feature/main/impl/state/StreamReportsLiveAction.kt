@@ -4,11 +4,10 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import javax.inject.Inject
@@ -16,6 +15,8 @@ import se.gustavkarlsson.conveyor.Action
 import se.gustavkarlsson.conveyor.AtomicStateFlow
 import se.gustavkarlsson.skylight.android.core.common.utils.throttleLatest
 import se.gustavkarlsson.skylight.android.service.aurora.AuroraReportProvider
+import se.gustavkarlsson.skylight.android.service.aurora.AuroraForecastReportProvider
+import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraForecastReport
 import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraReport
 import se.gustavkarlsson.skylight.android.core.location.Location
 import se.gustavkarlsson.skylight.android.service.places.Place
@@ -25,6 +26,7 @@ import kotlin.time.Duration.Companion.milliseconds
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class StreamReportsLiveAction(
     private val auroraReportProvider: AuroraReportProvider,
+    private val auroraForecastReportProvider: AuroraForecastReportProvider,
     private val throttleDuration: Duration,
     private val stayAlive: Duration,
 ) : Action<State> {
@@ -32,8 +34,10 @@ internal class StreamReportsLiveAction(
     @Inject
     constructor(
         auroraReportProvider: AuroraReportProvider,
+        auroraForecastReportProvider: AuroraForecastReportProvider,
     ) : this(
         auroraReportProvider = auroraReportProvider,
+        auroraForecastReportProvider = auroraForecastReportProvider,
         throttleDuration = 500.milliseconds,
         stayAlive = 1000.milliseconds,
     )
@@ -49,8 +53,8 @@ internal class StreamReportsLiveAction(
                 }
             }
             .throttleLatest(throttleDuration)
-            .collectLatest { report ->
-                stateFlow.update(report)
+            .collectLatest { (report, forecastReport) ->
+                stateFlow.update(report, forecastReport)
             }
     }
 
@@ -65,11 +69,16 @@ internal class StreamReportsLiveAction(
             }
             .distinctUntilChanged()
 
-    private fun Flow<State>.reports(): Flow<LoadableAuroraReport> =
+    private fun Flow<State>.reports(): Flow<Pair<LoadableAuroraReport, LoadableAuroraForecastReport?>> =
         selectedPlaceLocations()
             .flatMapLatest { location ->
-                flow {
-                    emitAll(auroraReportProvider.stream(location))
+                if (location == null) {
+                    auroraReportProvider.stream(null).map { report -> report to null }
+                } else {
+                    combine(
+                        auroraReportProvider.stream(location),
+                        auroraForecastReportProvider.stream(location),
+                    ) { report, forecastReport -> report to forecastReport }
                 }
             }
 
@@ -82,11 +91,14 @@ internal class StreamReportsLiveAction(
             }
         }.distinctUntilChanged()
 
-    private suspend fun AtomicStateFlow<State>.update(report: LoadableAuroraReport) {
+    private suspend fun AtomicStateFlow<State>.update(
+        report: LoadableAuroraReport,
+        forecastReport: LoadableAuroraForecastReport?,
+    ) {
         update {
             when (this) {
-                is State.Loading -> copy(selectedAuroraReport = report)
-                is State.Ready -> copy(selectedAuroraReport = report)
+                is State.Loading -> copy(selectedAuroraReport = report, selectedForecastReport = forecastReport)
+                is State.Ready -> copy(selectedAuroraReport = report, selectedForecastReport = forecastReport)
             }
         }
     }

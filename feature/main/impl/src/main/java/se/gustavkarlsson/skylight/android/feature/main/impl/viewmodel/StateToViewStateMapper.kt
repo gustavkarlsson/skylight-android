@@ -28,6 +28,11 @@ import se.gustavkarlsson.skylight.android.service.weather.Weather
 import se.gustavkarlsson.skylight.android.service.weather.WeatherError
 import kotlin.time.Instant
 import se.gustavkarlsson.skylight.android.core.common.R as CoreR
+import arrow.core.right
+import se.gustavkarlsson.skylight.android.core.common.entities.Loaded
+import se.gustavkarlsson.skylight.android.core.time.Time
+import se.gustavkarlsson.skylight.android.feature.main.impl.util.TimeLabelFormatter
+import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraReport
 
 internal class StateToViewStateMapper @Inject constructor(
     private val auroraChanceEvaluator: ChanceEvaluator<CompleteAuroraReport>,
@@ -41,6 +46,8 @@ internal class StateToViewStateMapper @Inject constructor(
     private val weatherChanceEvaluator: ChanceEvaluator<Weather>,
     private val weatherFormatter: Formatter<Weather>,
     @BackgroundLocationName private val backgroundLocationName: String,
+    private val time: Time,
+    private val timeLabelFormatter: TimeLabelFormatter,
 ) {
 
     fun map(state: State): ViewState = createViewState(state)
@@ -152,19 +159,38 @@ internal class StateToViewStateMapper @Inject constructor(
     }
 
     private fun createSelectedPlaceContent(state: State.Ready): ContentState.PlaceSelected {
+        val forecastReport = state.selectedForecastReport?.toAuroraForecastReport()
+        val timeSlider = forecastReport?.timeRange?.let { range ->
+            createTimeSlider(now = time.now(), selectedTime = state.selectedTime, range = range)
+        }
+        val selectedTime = timeSlider?.selectedTime
+        val report = selectedTime?.let { forecastReport.atTime(it) }?.toLoadable()
+            ?: state.selectedAuroraReport
         return ContentState.PlaceSelected(
-            chanceLevelText = createChangeLevelText(state),
+            chanceLevelText = createChangeLevelText(report),
             errorBannerData = createErrorBannerData(state),
             notificationsButtonState = createNotificationButtonState(state),
-            factorItems = createFactorItems(state),
+            factorItems = createFactorItems(report),
+            timeSlider = timeSlider?.let {
+                TimeSliderState(it.times, it.selectedIndex, timeLabelFormatter.format(selectedTime))
+            },
             onNotificationClickedEvent = createOnNotificationClickedEvent(state),
         )
     }
 
-    private fun createChangeLevelText(state: State): TextRef {
-        val report = state.selectedAuroraReport.toCompleteAuroraReport()
+    private fun CompleteAuroraReport.toLoadable(): LoadableAuroraReport =
+        LoadableAuroraReport(
+            location = location,
+            kpIndex = Loaded(kpIndex.right()),
+            geomagLocation = Loaded(geomagLocation),
+            darkness = Loaded(darkness),
+            weather = Loaded(weather.right()),
+        )
+
+    private fun createChangeLevelText(report: LoadableAuroraReport): TextRef {
+        val completeReport = report.toCompleteAuroraReport()
             ?: return TextRef.stringRes(CoreR.string.aurora_chance_unknown)
-        val level = ChanceLevel.fromChance(auroraChanceEvaluator.evaluate(report))
+        val level = ChanceLevel.fromChance(auroraChanceEvaluator.evaluate(completeReport))
         return chanceLevelFormatter.format(level)
     }
 
@@ -193,17 +219,17 @@ internal class StateToViewStateMapper @Inject constructor(
         return ToggleButtonState.Enabled(notificationChecked)
     }
 
-    private fun createFactorItems(state: State): List<FactorItem> {
+    private fun createFactorItems(report: LoadableAuroraReport): List<FactorItem> {
         return listOf(
-            createKpIndexItem(state),
-            createGeomagLocationItem(state),
-            createDarknessItem(state),
-            createWeatherItem(state),
+            createKpIndexItem(report),
+            createGeomagLocationItem(report),
+            createDarknessItem(report),
+            createWeatherItem(report),
         )
     }
 
-    private fun createKpIndexItem(state: State): FactorItem {
-        return state.selectedAuroraReport.kpIndex
+    private fun createKpIndexItem(report: LoadableAuroraReport): FactorItem {
+        return report.kpIndex
             .resultToFactorItem(
                 texts = ItemTexts.KP_INDEX,
                 evaluator = kpIndexChanceEvaluator,
@@ -219,8 +245,8 @@ internal class StateToViewStateMapper @Inject constructor(
             )
     }
 
-    private fun createGeomagLocationItem(state: State): FactorItem {
-        return state.selectedAuroraReport.geomagLocation
+    private fun createGeomagLocationItem(report: LoadableAuroraReport): FactorItem {
+        return report.geomagLocation
             .toFactorItem(
                 texts = ItemTexts.GEOMAG_LOCATION,
                 evaluator = geomagLocationChanceEvaluator,
@@ -228,8 +254,8 @@ internal class StateToViewStateMapper @Inject constructor(
             )
     }
 
-    private fun createDarknessItem(state: State): FactorItem {
-        return state.selectedAuroraReport.darkness
+    private fun createDarknessItem(report: LoadableAuroraReport): FactorItem {
+        return report.darkness
             .toFactorItem(
                 texts = ItemTexts.DARKNESS,
                 evaluator = darknessChanceEvaluator,
@@ -237,8 +263,8 @@ internal class StateToViewStateMapper @Inject constructor(
             )
     }
 
-    private fun createWeatherItem(state: State): FactorItem {
-        return state.selectedAuroraReport.weather
+    private fun createWeatherItem(report: LoadableAuroraReport): FactorItem {
+        return report.weather
             .resultToFactorItem(
                 texts = ItemTexts.WEATHER,
                 evaluator = weatherChanceEvaluator,

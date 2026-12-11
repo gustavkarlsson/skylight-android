@@ -12,6 +12,7 @@ import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
 import se.gustavkarlsson.skylight.android.core.ui.compose.SearchFieldState
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightColors
 import se.gustavkarlsson.skylight.android.core.ui.compose.ToggleButtonState
+import kotlin.time.Instant
 
 internal sealed interface ViewState {
     object Loading : ViewState
@@ -45,6 +46,7 @@ internal sealed interface ContentState {
         val errorBannerData: BannerData?,
         val notificationsButtonState: ToggleButtonState,
         val factorItems: List<FactorItem>,
+        val timeSlider: TimeSliderState?,
         val onNotificationClickedEvent: Event,
     ) : ContentState {
         override val dialog: Nothing? = null
@@ -90,6 +92,15 @@ internal data class DialogData(
 internal data class ButtonData(
     val text: TextRef,
     val event: Event,
+)
+
+/**
+ * A slider over [times], where null is now.
+ */
+internal data class TimeSliderState(
+    val times: List<Instant?>,
+    val selectedIndex: Int,
+    val label: TextRef,
 )
 
 internal data class FactorItem(
@@ -185,6 +196,11 @@ internal sealed interface Event {
     data class DeletePlace(val place: Place.Saved) : Event
     data class ResolveLocationSettings(val activity: Activity) : Event
     data class SelectPlace(val placeId: PlaceId) : Event
+
+    /**
+     * Null selects now.
+     */
+    data class SelectTime(val time: Instant?) : Event
     object CancelPlaceDeletion : Event
     object RefreshLocationPermission : Event
     object TurnOffCurrentLocationNotifications : Event

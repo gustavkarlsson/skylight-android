@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="right_now">Right now</string>
+    <string name="time_today">Today %s</string>
+    <string name="time_tomorrow">Tomorrow %s</string>
     <string name="open_settings">Open App info</string>
     <string name="grant_permission">Grant permission</string>
     <string name="delete_place_question">Delete %s?</string>

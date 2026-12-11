@@ -89,10 +89,10 @@ A slider on the main screen picks a time between now and the end of the forecast
 
 m3's state changes (`SetSelectedTime`, `SetCurrentTime`, `TimeSliderData`, the rewritten `StateToViewStateMapper`) are tied to the old Conveyor store, so this is written fresh on master's Hilt `MainViewModel`.
 
-- [ ] Add selected time to the main screen state, defaulting to now and following the clock until the user moves the slider
-- [ ] Map the aurora forecast to chance and factor values at the selected time
-- [ ] Add the M3 `Slider` with time labels to the main screen
-- [ ] Decide what the slider shows when the forecast is missing or partial
+- [x] Add selected time to the main screen state, defaulting to now and following the clock until the user moves the slider: `selectedTime` is null for now, which shows the current report
+- [x] Map the aurora forecast to chance and factor values at the selected time
+- [x] Add the M3 `Slider` with time labels to the main screen: half-hour steps up to 3 days, one label ("Right now", "Tomorrow 22:30"), excluded from system gestures
+- [x] Decide what the slider shows when the forecast is missing or partial: hidden while any forecast is missing; only offers times all forecasts cover
 
 ## PR 5: Place select and place search
 

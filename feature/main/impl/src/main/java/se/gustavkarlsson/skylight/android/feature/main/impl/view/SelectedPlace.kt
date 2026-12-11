@@ -39,6 +39,7 @@ import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.BannerData
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.ContentState
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.Event
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.FactorItem
+import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.TimeSliderState
 import se.gustavkarlsson.skylight.android.core.ui.compose.Banner
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
@@ -46,7 +47,10 @@ import se.gustavkarlsson.skylight.android.core.ui.compose.MultiColorLinearProgre
 import se.gustavkarlsson.skylight.android.core.ui.compose.ToggleButtonState
 import se.gustavkarlsson.skylight.android.core.ui.compose.Typography
 import se.gustavkarlsson.skylight.android.core.ui.compose.textRef
+import androidx.compose.material3.Slider
+import androidx.compose.foundation.systemGestureExclusion
 import java.util.Locale
+import kotlin.math.roundToInt
 
 @Preview
 @Composable
@@ -67,6 +71,7 @@ private fun PreviewSelectedPlace() = SkylightTheme {
                     errorText = null,
                 ),
             ),
+            timeSlider = null,
             onNotificationClickedEvent = Event.Noop,
         ),
         onEvent = {},
@@ -114,7 +119,7 @@ internal fun SelectedPlace(
             title = textRef(textRef = state.chanceLevelText),
         )
 
-        Cards(
+        Column(
             modifier = Modifier
                 .padding(16.dp, 8.dp, 16.dp, 16.dp)
                 .constrainAs(cards) {
@@ -122,7 +127,50 @@ internal fun SelectedPlace(
                     width = Dimension.fillToConstraints
                     height = Dimension.wrapContent
                 },
-            items = state.factorItems,
+        ) {
+            Cards(
+                modifier = Modifier.fillMaxWidth(),
+                items = state.factorItems,
+            )
+            if (state.timeSlider != null) {
+                TimeSlider(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 16.dp),
+                    state = state.timeSlider,
+                    onEvent = onEvent,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TimeSlider(
+    modifier: Modifier,
+    state: TimeSliderState,
+    onEvent: (Event) -> Unit,
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = textRef(state.label),
+            style = Typography.titleMedium,
+        )
+        Slider(
+            // Keeps the system back gesture from taking drags that start at the screen edge
+            modifier = Modifier.systemGestureExclusion(),
+            value = state.selectedIndex.toFloat(),
+            onValueChange = { value ->
+                val index = value.roundToInt().coerceIn(state.times.indices)
+                if (index != state.selectedIndex) {
+                    onEvent(Event.SelectTime(state.times[index]))
+                }
+            },
+            // No steps: there are too many to show as ticks. The value still snaps, since it comes from the state.
+            valueRange = 0f..state.times.lastIndex.toFloat(),
         )
     }
 }

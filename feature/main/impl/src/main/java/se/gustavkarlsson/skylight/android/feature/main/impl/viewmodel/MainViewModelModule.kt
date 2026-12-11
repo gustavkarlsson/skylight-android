@@ -84,6 +84,8 @@ internal object MainViewModelModule {
         currentLocationName = Loading,
         selectedPlace = null,
         selectedAuroraReport = LoadableAuroraReport.LOADING,
+        selectedForecastReport = null,
+        selectedTime = null,
         search = Search.Inactive,
         places = null,
         settings = null,
