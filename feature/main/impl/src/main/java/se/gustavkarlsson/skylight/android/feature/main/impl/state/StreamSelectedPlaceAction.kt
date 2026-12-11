@@ -17,19 +17,26 @@ internal class StreamSelectedPlaceAction @Inject constructor(
             .distinctUntilChanged()
             .collectLatest { selectedPlace ->
                 stateFlow.update {
-                    val newReport = if (selectedPlace.savedLocation == this.selectedPlace?.savedLocation) {
+                    val sameLocation = selectedPlace.savedLocation == this.selectedPlace?.savedLocation
+                    val newReport = if (sameLocation) {
                         selectedAuroraReport
                     } else {
                         LoadableAuroraReport.LOADING // TODO Get from cache?
                     }
+                    val newForecastReport = if (sameLocation) selectedForecastReport else null
+                    val newTime = if (sameLocation) selectedTime else null
                     when (this) {
                         is State.Loading -> copy(
                             selectedPlace = selectedPlace,
                             selectedAuroraReport = newReport,
+                            selectedForecastReport = newForecastReport,
+                            selectedTime = newTime,
                         )
                         is State.Ready -> copy(
                             selectedPlace = selectedPlace,
                             selectedAuroraReport = newReport,
+                            selectedForecastReport = newForecastReport,
+                            selectedTime = newTime,
                         )
                     }
                 }

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="right_now">Just nu</string>
+    <string name="time_today">Idag %s</string>
+    <string name="time_tomorrow">Imorgon %s</string>
     <string name="open_settings">Öppna Appinformation</string>
     <string name="grant_permission">Ge behörighet</string>
     <string name="delete_place_question">Ta bort %s?</string>

@@ -1,0 +1,46 @@
+package se.gustavkarlsson.skylight.android.feature.main.impl.util
+
+import assertk.assertThat
+import assertk.assertions.isEqualTo
+import com.ioki.textref.TextRef
+import kotlinx.datetime.TimeZone
+import org.junit.Test
+import se.gustavkarlsson.skylight.android.core.time.Time
+import se.gustavkarlsson.skylight.android.feature.main.impl.R
+import java.util.Locale
+import kotlin.time.Instant
+
+class TimeLabelFormatterTest {
+
+    // 23:10 in Stockholm, 22:10 UTC
+    private val formatter = TimeLabelFormatter(
+        time = object : Time {
+            override fun now(): Instant = Instant.parse("2026-12-21T22:10:00Z")
+            override fun timeZone(): TimeZone = TimeZone.of("Europe/Stockholm")
+        },
+        locale = { Locale.UK },
+    )
+
+    @Test
+    fun nullIsRightNow() {
+        assertThat(formatter.format(null)).isEqualTo(TextRef.stringRes(R.string.right_now))
+    }
+
+    @Test
+    fun laterTodayUsesLocalClockTime() {
+        assertThat(formatter.format(Instant.parse("2026-12-21T22:30:00Z")))
+            .isEqualTo(TextRef.stringRes(R.string.time_today, "23:30"))
+    }
+
+    @Test
+    fun afterLocalMidnightIsTomorrow() {
+        assertThat(formatter.format(Instant.parse("2026-12-21T23:00:00Z")))
+            .isEqualTo(TextRef.stringRes(R.string.time_tomorrow, "00:00"))
+    }
+
+    @Test
+    fun laterDaysUseWeekday() {
+        assertThat(formatter.format(Instant.parse("2026-12-23T20:00:00Z")))
+            .isEqualTo(TextRef.string("Wednesday 21:00"))
+    }
+}

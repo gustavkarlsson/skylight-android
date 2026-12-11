@@ -9,6 +9,7 @@ dependencies {
     implementation(project(":core:location:api"))
     implementation(project(":core:navigation:api"))
     implementation(project(":core:permissions:api"))
+    implementation(project(":core:time:api"))
     implementation(project(":core:ui-compose"))
     implementation(project(":feature:main:api"))
     implementation(project(":feature:settings:api"))
@@ -41,5 +42,11 @@ dependencies {
     implementation(libs.constraintlayout.compose)
     implementation(libs.conveyor.core)
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.datetime)
     implementation(libs.textref)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.assertk) {
+        exclude("org.jetbrains.kotlin")
+    }
 }
