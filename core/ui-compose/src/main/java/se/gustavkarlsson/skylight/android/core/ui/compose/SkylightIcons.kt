@@ -13,9 +13,9 @@ public object SkylightIcons {
 
     @DrawableRes public val Close: Int = R.drawable.ic_close
 
-    @DrawableRes public val History: Int = R.drawable.ic_history
-
     @DrawableRes public val Info: Int = R.drawable.ic_info
+
+    @DrawableRes public val List: Int = R.drawable.ic_list
 
     @DrawableRes public val LocationOn: Int = R.drawable.ic_location_on
 

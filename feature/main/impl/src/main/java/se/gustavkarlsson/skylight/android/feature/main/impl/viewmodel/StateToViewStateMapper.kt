@@ -9,11 +9,9 @@ import se.gustavkarlsson.skylight.android.core.common.entities.Loadable
 import se.gustavkarlsson.skylight.android.service.chance.ChanceEvaluator
 import se.gustavkarlsson.skylight.android.service.chance.Formatter
 import se.gustavkarlsson.skylight.android.feature.main.impl.R
-import se.gustavkarlsson.skylight.android.feature.main.impl.state.Search
 import se.gustavkarlsson.skylight.android.feature.main.impl.state.State
 import se.gustavkarlsson.skylight.android.service.aurora.CompleteAuroraReport
 import se.gustavkarlsson.skylight.android.service.darkness.Darkness
-import se.gustavkarlsson.skylight.android.service.geocoder.PlaceSuggestion
 import se.gustavkarlsson.skylight.android.service.geomaglocation.GeomagLocation
 import se.gustavkarlsson.skylight.android.service.kpindex.KpIndex
 import se.gustavkarlsson.skylight.android.service.kpindex.KpIndexError
@@ -26,7 +24,6 @@ import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
 import se.gustavkarlsson.skylight.android.core.ui.compose.ToggleButtonState
 import se.gustavkarlsson.skylight.android.service.weather.Weather
 import se.gustavkarlsson.skylight.android.service.weather.WeatherError
-import kotlin.time.Instant
 import se.gustavkarlsson.skylight.android.core.common.R as CoreR
 import arrow.core.right
 import se.gustavkarlsson.skylight.android.core.common.entities.Loaded
@@ -86,76 +83,38 @@ internal class StateToViewStateMapper @Inject constructor(
     }
 
     private fun createToolbarState(state: State.Ready): AppBarState {
-        return when (state.search) {
-            is Search.Inactive -> {
-                val title = when (val selectedPlace = state.selectedPlace) {
-                    Place.Current -> {
-                        val name = createCurrentLocationDisplayName(state)
-                        if (name != null) {
-                            TextRef.string(name)
-                        } else {
-                            TextRef.stringRes(CoreR.string.your_location)
-                        }
-                    }
-                    is Place.Saved -> TextRef.string(selectedPlace.name)
+        val title = when (val selectedPlace = state.selectedPlace) {
+            Place.Current -> {
+                val name = createCurrentLocationDisplayName(state)
+                if (name != null) {
+                    TextRef.string(name)
+                } else {
+                    TextRef.stringRes(CoreR.string.your_location)
                 }
-                AppBarState.PlaceSelected(title)
             }
-            is Search.Active -> AppBarState.Searching(state.search.query)
+            is Place.Saved -> TextRef.string(selectedPlace.name)
         }
+        return AppBarState(title)
     }
 
     private fun createContent(state: State.Ready): ContentState {
-        val deletePlaceDialog = state.placeToDelete?.let(::createDeletePlaceDialog)
-        return when (val search = state.search) {
-            is Search.Active.Blank -> {
-                val searchResults = createPlacesSearchResults(state, filter = null)
-                    .sortedWith(searchResultOrderComparator)
-                ContentState.Searching.Ok(
-                    searchResults = searchResults,
-                    dialog = deletePlaceDialog,
-                )
+        val currentSelected = state.selectedPlace == Place.Current
+        val locationServiceEnabled = state.locationServiceStatus == LocationServiceStatus.Enabled
+        val locationAccess = state.permissions[Permission.Location]
+        return when {
+            currentSelected && !locationServiceEnabled -> {
+                ContentState.RequiresLocationService
             }
-            is Search.Active.Filled -> {
-                val searchResults = createPlacesSearchResults(state, filter = search.query.trim())
-                    .plus(createGeocodedSearchResults(search))
-                    .mergeDuplicates()
-                    .sortedWith(searchResultOrderComparator)
-                ContentState.Searching.Ok(
-                    searchResults = searchResults,
-                    dialog = deletePlaceDialog,
-                )
+            currentSelected && locationAccess == Access.Denied -> {
+                ContentState.RequiresLocationPermission.UseDialog
             }
-            is Search.Active.Error -> ContentState.Searching.Error(search.text)
-            Search.Inactive -> {
-                val currentSelected = state.selectedPlace == Place.Current
-                val locationServiceEnabled = state.locationServiceStatus == LocationServiceStatus.Enabled
-                val locationAccess = state.permissions[Permission.Location]
-                when {
-                    currentSelected && !locationServiceEnabled -> {
-                        ContentState.RequiresLocationService
-                    }
-                    currentSelected && locationAccess == Access.Denied -> {
-                        ContentState.RequiresLocationPermission.UseDialog
-                    }
-                    currentSelected && locationAccess == Access.DeniedForever -> {
-                        ContentState.RequiresLocationPermission.UseAppSettings
-                    }
-                    else -> {
-                        createSelectedPlaceContent(state)
-                    }
-                }
+            currentSelected && locationAccess == Access.DeniedForever -> {
+                ContentState.RequiresLocationPermission.UseAppSettings
+            }
+            else -> {
+                createSelectedPlaceContent(state)
             }
         }
-    }
-
-    private fun createDeletePlaceDialog(placeToDelete: Place.Saved): DialogData {
-        return DialogData(
-            text = TextRef.stringRes(R.string.delete_place_question, placeToDelete.name),
-            dismissEvent = Event.CancelPlaceDeletion,
-            confirmData = ButtonData(TextRef.stringRes(CoreR.string.delete), Event.DeletePlace(placeToDelete)),
-            cancelData = ButtonData(TextRef.stringRes(CoreR.string.cancel), Event.CancelPlaceDeletion),
-        )
     }
 
     private fun createSelectedPlaceContent(state: State.Ready): ContentState.PlaceSelected {
@@ -280,37 +239,6 @@ internal class StateToViewStateMapper @Inject constructor(
             )
     }
 
-    private fun createPlacesSearchResults(state: State.Ready, filter: String?): List<SearchResult.Known> {
-        return state.places
-            .filter { place ->
-                if (filter != null) {
-                    when (place) {
-                        Place.Current -> false
-                        is Place.Saved -> place.name.contains(filter, ignoreCase = true)
-                    }
-                } else {
-                    true
-                }
-            }
-            .map { place ->
-                val selected = place.id == state.selectedPlace.id
-                val notifications = place.id in state.settings.placeIdsWithNotification
-                when (place) {
-                    Place.Current -> {
-                        val name = createCurrentLocationDisplayName(state)
-                        SearchResult.Known.Current(name, selected, notifications)
-                    }
-                    is Place.Saved -> SearchResult.Known.Saved(place, selected, notifications)
-                }
-            }
-    }
-
-    private fun createGeocodedSearchResults(search: Search.Active.Filled): List<SearchResult.New> {
-        return search.suggestions.map { suggestion ->
-            SearchResult.New(suggestion.simpleName, suggestion.toDetailsString(), suggestion.location)
-        }
-    }
-
     private fun createCurrentLocationDisplayName(state: State): String? {
         return state.currentLocationName
             .flatMap { result ->
@@ -399,46 +327,6 @@ internal class StateToViewStateMapper @Inject constructor(
             )
         },
     )
-}
-
-private val searchResultOrderComparator: Comparator<SearchResult>
-    get() {
-        return compareBy<SearchResult> { result ->
-            result.typePriority
-        }.thenByDescending { result ->
-            result.lastChanged
-        }
-    }
-
-private val SearchResult.typePriority: Int
-    get() = when (this) {
-        is SearchResult.Known.Current -> 1
-        is SearchResult.Known.Saved -> 2
-        is SearchResult.New -> 3
-    }
-
-private val SearchResult.lastChanged: Instant
-    get() = when (this) {
-        is SearchResult.Known.Saved -> place.lastChanged
-        is SearchResult.Known.Current, is SearchResult.New -> Instant.fromEpochMilliseconds(0)
-    }
-
-private fun List<SearchResult>.mergeDuplicates(): List<SearchResult> {
-    return groupBy { result ->
-        when (result) {
-            is SearchResult.Known.Current -> null
-            is SearchResult.Known.Saved -> result.place.location
-            is SearchResult.New -> result.location
-        }
-    }.mapValues { (_, results) ->
-        results.firstOrNull { it is SearchResult.Known } ?: results.first()
-    }.values.toList()
-}
-
-private fun PlaceSuggestion.toDetailsString(): String {
-    return fullName
-        .removePrefix(simpleName)
-        .dropWhile { !it.isLetterOrDigit() }
 }
 
 private enum class ItemTexts(

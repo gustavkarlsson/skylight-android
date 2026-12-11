@@ -13,6 +13,7 @@ import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.navigation.Navigator
 import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
 import se.gustavkarlsson.skylight.android.feature.main.MainScreen
+import se.gustavkarlsson.skylight.android.feature.placeselect.PlaceSelectScreen
 import se.gustavkarlsson.skylight.android.feature.settings.SettingsScreen
 
 import android.app.Activity
@@ -70,13 +71,14 @@ internal class MainScreenRenderer @Inject constructor(
         Content(
             state = state,
             onClickGrantLocationPermission = {
-                requestPermission(activity, Permission.Location)
+                viewModel.onEvent(Event.RequestLocationPermission(activity))
             },
             onClickGrantBackgroundLocationPermission = {
                 requestPermission(activity, Permission.BackgroundLocation)
             },
             onClickOpenSettings = { openAppDetails(activity) },
             onClickTurnOffNotifications = { viewModel.onEvent(Event.TurnOffCurrentLocationNotifications) },
+            onPlacesClicked = { navigator.goTo(PlaceSelectScreen()) },
             onSettingsClicked = { navigator.goTo(SettingsScreen()) },
             onEvent = { event -> viewModel.onEvent(event) },
         )
@@ -109,7 +111,7 @@ internal interface MainScreenEntryPoint {
 private fun PreviewContent() = SkylightTheme {
     Content(
         state = ViewState.Ready(
-            appBar = AppBarState.PlaceSelected(TextRef.string("Some Place")),
+            appBar = AppBarState(TextRef.string("Some Place")),
             content = ContentState.PlaceSelected(
                 chanceLevelText = TextRef.EMPTY,
                 errorBannerData = null,
@@ -123,6 +125,7 @@ private fun PreviewContent() = SkylightTheme {
         onClickGrantBackgroundLocationPermission = {},
         onClickOpenSettings = {},
         onClickTurnOffNotifications = {},
+        onPlacesClicked = {},
         onSettingsClicked = {},
         onEvent = {},
     )
@@ -135,6 +138,7 @@ private fun Content(
     onClickGrantBackgroundLocationPermission: () -> Unit,
     onClickOpenSettings: () -> Unit,
     onClickTurnOffNotifications: () -> Unit,
+    onPlacesClicked: () -> Unit,
     onSettingsClicked: () -> Unit,
     onEvent: (Event) -> Unit,
 ) {
@@ -144,6 +148,7 @@ private fun Content(
             is ViewState.Ready -> {
                 Ready(
                     state = state,
+                    onPlacesClicked = onPlacesClicked,
                     onSettingsClicked = onSettingsClicked,
                     onEvent = onEvent,
                     onClickGrantLocationPermission = onClickGrantLocationPermission,

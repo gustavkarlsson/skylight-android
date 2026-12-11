@@ -20,12 +20,12 @@ import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.ContentSta
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.Event
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.ViewState
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
-import se.gustavkarlsson.skylight.android.core.ui.compose.SearchFieldState
 import se.gustavkarlsson.skylight.android.core.common.R as CoreR
 
 @Composable
 internal fun Ready(
     state: ViewState.Ready,
+    onPlacesClicked: () -> Unit,
     onSettingsClicked: () -> Unit,
     onEvent: (Event) -> Unit,
     onClickGrantLocationPermission: () -> Unit,
@@ -37,8 +37,8 @@ internal fun Ready(
         topBar = {
             MainTopAppBar(
                 state = state.appBar,
+                onPlacesClicked = onPlacesClicked,
                 onSettingsClicked = onSettingsClicked,
-                onEvent = onEvent,
             )
         },
     ) { paddingValues ->
@@ -48,15 +48,6 @@ internal fun Ready(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(WindowInsets.navigationBars.asPaddingValues())
-                        .padding(paddingValues),
-                    state = content,
-                    onEvent = onEvent,
-                )
-            }
-            is ContentState.Searching -> {
-                SearchResults(
-                    modifier = Modifier
-                        .fillMaxSize()
                         .padding(paddingValues),
                     state = content,
                     onEvent = onEvent,
@@ -74,7 +65,7 @@ internal fun Ready(
                             primaryText = stringResource(R.string.grant_permission),
                             onPrimaryClick = onClickGrantLocationPermission,
                             secondaryText = stringResource(R.string.location_permission_select_manually),
-                            onSecondaryClick = { onEvent(Event.SearchChanged(SearchFieldState.Active(""))) },
+                            onSecondaryClick = onPlacesClicked,
                         )
                     },
                 )
@@ -91,7 +82,7 @@ internal fun Ready(
                             primaryText = stringResource(R.string.open_settings),
                             onPrimaryClick = onClickOpenSettings,
                             secondaryText = stringResource(R.string.location_permission_select_manually),
-                            onSecondaryClick = { onEvent(Event.SearchChanged(SearchFieldState.Active(""))) },
+                            onSecondaryClick = onPlacesClicked,
                         )
                     },
                 )
@@ -109,7 +100,7 @@ internal fun Ready(
                             primaryText = stringResource(CoreR.string.enable),
                             onPrimaryClick = { onEvent(Event.ResolveLocationSettings(activity)) },
                             secondaryText = stringResource(R.string.location_permission_select_manually),
-                            onSecondaryClick = { onEvent(Event.SearchChanged(SearchFieldState.Active(""))) },
+                            onSecondaryClick = onPlacesClicked,
                         )
                     },
                 )
