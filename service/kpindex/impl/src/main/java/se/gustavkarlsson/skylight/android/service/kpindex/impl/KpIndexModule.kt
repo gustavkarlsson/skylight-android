@@ -51,7 +51,8 @@ internal object KpIndexModule {
         val pollingInterval = 15.minutes
         val fetcher = createKpIndexFetcher(
             api = api,
-            retryDelay = 15.seconds,
+            ioErrorRetryDelay = 15.seconds,
+            otherErrorRetryDelay = 1.minutes,
             pollingInterval = pollingInterval,
             dispatcher = dispatcher,
             time = time,

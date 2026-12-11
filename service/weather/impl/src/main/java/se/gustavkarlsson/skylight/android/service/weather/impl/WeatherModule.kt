@@ -56,7 +56,8 @@ internal object WeatherModule {
         val createFetcher = createOpenWeatherMapFetcher(
             api = api,
             appId = BuildConfig.OPENWEATHERMAP_API_KEY,
-            retryDelay = 15.seconds,
+            ioErrorRetryDelay = 15.seconds,
+            otherErrorRetryDelay = 1.minutes,
             pollingInterval = pollingInterval,
             dispatcher = dispatcher,
             time = time,
