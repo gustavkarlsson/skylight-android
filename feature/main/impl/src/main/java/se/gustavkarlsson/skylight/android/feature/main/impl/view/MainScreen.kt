@@ -13,7 +13,6 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
-import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -59,7 +58,7 @@ internal class MainScreenRenderer @Inject constructor(
 
     @Composable
     override fun Content(screen: MainScreen) {
-        val activity = LocalActivity.current as AppCompatActivity
+        val activity = LocalActivity.current as FragmentActivity
         val viewModel = hiltViewModel<MainViewModel>()
         val state by viewModel.state.collectAsLifecycleAwareState()
         RefreshLocationPermission(activity, viewModel)
@@ -79,7 +78,7 @@ internal class MainScreenRenderer @Inject constructor(
     }
 
     @Composable
-    private fun RefreshLocationPermission(activity: AppCompatActivity, viewModel: MainViewModel) {
+    private fun RefreshLocationPermission(activity: FragmentActivity, viewModel: MainViewModel) {
         DisposableEffect(activity, viewModel) {
             val observer = object : DefaultLifecycleObserver {
                 override fun onStart(owner: LifecycleOwner) {

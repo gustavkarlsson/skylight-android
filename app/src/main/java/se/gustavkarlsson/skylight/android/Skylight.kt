@@ -5,7 +5,6 @@ import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.runBlocking
 import se.gustavkarlsson.skylight.android.core.common.ModuleStarter
-import se.gustavkarlsson.skylight.android.initializers.initDarkMode
 import se.gustavkarlsson.skylight.android.initializers.initLogging
 import se.gustavkarlsson.skylight.android.initializers.initStrictMode
 import se.gustavkarlsson.skylight.android.initializers.runMigrations
@@ -24,7 +23,6 @@ internal class Skylight : Application() {
         super.onCreate()
         initLogging()
         runMigrations()
-        initDarkMode()
         initStrictMode()
         runBlocking {
             moduleStarters.get().startAll()

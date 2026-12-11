@@ -10,7 +10,6 @@ import se.gustavkarlsson.skylight.android.core.navigation.Navigator
 import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
 
 import android.content.Context
-import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -51,7 +50,7 @@ internal class GooglePlayServicesScreenRenderer @Inject constructor(
 
     @Composable
     override fun Content(screen: GooglePlayServicesScreen) {
-        val activity = LocalActivity.current as AppCompatActivity
+        val activity = checkNotNull(LocalActivity.current)
         val target = screen.target
         val viewModel = hiltViewModel<GooglePlayServicesViewModel>()
         val errorSnackbarVisible = viewModel.error.collectAsLifecycleAwareState()

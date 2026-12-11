@@ -237,7 +237,6 @@ dependencies {
     // Testing
     // TODO Make version catalog bundle
     implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.appcompat)
     implementation(libs.compose.runtime)
     implementation(libs.compose.runtime.saveable)
     implementation(libs.compose.ui)
