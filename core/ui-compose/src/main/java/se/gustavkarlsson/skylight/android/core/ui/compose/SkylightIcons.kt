@@ -11,7 +11,15 @@ public object SkylightIcons {
 
     @DrawableRes public val ArrowBack: Int = R.drawable.ic_arrow_back
 
+    @DrawableRes public val BoltFilled: Int = R.drawable.ic_bolt_filled
+
     @DrawableRes public val Close: Int = R.drawable.ic_close
+
+    @DrawableRes public val CloudFilled: Int = R.drawable.ic_cloud_filled
+
+    @DrawableRes public val DarkModeFilled: Int = R.drawable.ic_dark_mode_filled
+
+    @DrawableRes public val GlobeFilled: Int = R.drawable.ic_globe_filled
 
     @DrawableRes public val Info: Int = R.drawable.ic_info
 
