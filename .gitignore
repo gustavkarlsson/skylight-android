@@ -7,6 +7,7 @@
 # API keys, set as module-local Gradle properties (see CLAUDE.md)
 /service/weather/impl/gradle.properties
 /service/geocoder/impl/gradle.properties
+/feature/placesearch/impl/gradle.properties
 
 # Bitrise cache creates this
 /gradle.deps

@@ -205,6 +205,7 @@ dependencies {
     implementation(project(":feature:intro:impl"))
     implementation(project(":feature:main:api"))
     implementation(project(":feature:main:impl"))
+    implementation(project(":feature:placesearch:impl"))
     implementation(project(":feature:privacypolicy:api"))
     implementation(project(":feature:privacypolicy:impl"))
     implementation(project(":feature:settings:api"))

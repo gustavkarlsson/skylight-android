@@ -25,6 +25,8 @@ public object SkylightIcons {
 
     @DrawableRes public val PrivacyTip: Int = R.drawable.ic_privacy_tip
 
+    @DrawableRes public val Save: Int = R.drawable.ic_save
+
     @DrawableRes public val Search: Int = R.drawable.ic_search
 
     @DrawableRes public val Settings: Int = R.drawable.ic_settings

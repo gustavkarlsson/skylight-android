@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_for_a_place">Search for a place</string>
+    <string name="clear">Clear</string>
+    <string name="save">Save</string>
+    <string name="save_place">Save place</string>
+    <string name="name">Name</string>
+    <string name="place_search_failed_generic">Place search failed</string>
+    <string name="place_search_failed_server_response">Place search failed. Server error.</string>
+    <string name="place_search_failed_io">Place search failed. Are you connected to the internet?</string>
+</resources>

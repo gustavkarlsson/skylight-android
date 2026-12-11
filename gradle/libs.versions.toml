@@ -23,6 +23,7 @@ conveyor = "cc93e41adc" # TODO use release version
 firebaseBom = "34.2.0"
 crashlyticsGradle = "3.0.8" # Make sure this matches the bom: https://firebase.google.com/support/release-notes/android
 dataStore = "1.1.7"
+googleMapsCompose = "10.0.0"
 googleServices = "4.6.0"
 hilt = "2.61"
 hiltAndroidx = "1.4.0"
@@ -39,6 +40,7 @@ markwon = "4.6.2"
 okHttp = "5.1.0"
 playServicesGcm = "17.0.0"
 playServicesLocation = "21.3.0"
+playServicesMaps = "20.1.0"
 protobuf = "4.32.0"
 protobufGradle = "0.10.1"
 retrofit = "3.0.0"
@@ -85,6 +87,7 @@ constraintlayout-compose = { module = "androidx.constraintlayout:constraintlayou
 conveyor-core = { module = "com.github.gustavkarlsson.conveyor:conveyor-core", version.ref = "conveyor" }
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
+google-maps-compose = { module = "com.google.maps.android:maps-compose", version.ref = "googleMapsCompose" }
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
 hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hilt" }
 hilt-lifecycle-viewmodel-compose = { module = "androidx.hilt:hilt-lifecycle-viewmodel-compose", version.ref = "hiltAndroidx" }
@@ -109,6 +112,7 @@ markwon-core = { module = "io.noties.markwon:core", version.ref = "markwon" }
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okHttp" }
 play-services-gcm = { module = "com.google.android.gms:play-services-gcm", version.ref = "playServicesGcm" }
 play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "playServicesLocation" }
+play-services-maps = { module = "com.google.android.gms:play-services-maps", version.ref = "playServicesMaps" }
 protobuf-javalite = { module = "com.google.protobuf:protobuf-javalite", version.ref = "protobuf" }
 retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
 retrofit-kotlinx-serialization = { module = "com.squareup.retrofit2:converter-kotlinx-serialization", version.ref = "retrofit" }

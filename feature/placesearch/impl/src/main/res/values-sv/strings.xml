@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_for_a_place">Sök efter en plats</string>
+    <string name="clear">Rensa</string>
+    <string name="save">Spara</string>
+    <string name="save_place">Spara plats</string>
+    <string name="name">Namn</string>
+    <string name="place_search_failed_generic">Platssökningen misslyckades</string>
+    <string name="place_search_failed_server_response">Platssökningen misslyckades. Serverfel.</string>
+    <string name="place_search_failed_io">Platssökningen misslyckades. Är du ansluten till internet?</string>
+</resources>
