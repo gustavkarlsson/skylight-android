@@ -1,5 +1,11 @@
 package se.gustavkarlsson.skylight.android.feature.main.impl.view
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.activity.compose.LocalActivity
 import se.gustavkarlsson.skylight.android.core.navigation.goTo
@@ -13,7 +19,6 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
-import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -35,7 +40,6 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
-import se.gustavkarlsson.skylight.android.core.ui.compose.ScreenBackground
 import se.gustavkarlsson.skylight.android.core.ui.compose.ToggleButtonState
 import se.gustavkarlsson.skylight.android.core.ui.compose.collectAsLifecycleAwareState
 
@@ -59,7 +63,7 @@ internal class MainScreenRenderer @Inject constructor(
 
     @Composable
     override fun Content(screen: MainScreen) {
-        val activity = LocalActivity.current as AppCompatActivity
+        val activity = LocalActivity.current as FragmentActivity
         val viewModel = hiltViewModel<MainViewModel>()
         val state by viewModel.state.collectAsLifecycleAwareState()
         RefreshLocationPermission(activity, viewModel)
@@ -79,7 +83,7 @@ internal class MainScreenRenderer @Inject constructor(
     }
 
     @Composable
-    private fun RefreshLocationPermission(activity: AppCompatActivity, viewModel: MainViewModel) {
+    private fun RefreshLocationPermission(activity: FragmentActivity, viewModel: MainViewModel) {
         DisposableEffect(activity, viewModel) {
             val observer = object : DefaultLifecycleObserver {
                 override fun onStart(owner: LifecycleOwner) {
@@ -102,7 +106,7 @@ internal interface MainScreenEntryPoint {
 
 @Composable
 @Preview
-private fun PreviewContent() {
+private fun PreviewContent() = SkylightTheme {
     Content(
         state = ViewState.Ready(
             appBar = AppBarState.PlaceSelected(TextRef.string("Some Place")),
@@ -133,7 +137,7 @@ private fun Content(
     onSettingsClicked: () -> Unit,
     onEvent: (Event) -> Unit,
 ) {
-    ScreenBackground {
+    Box(modifier = Modifier.fillMaxSize().background(Colors.background)) {
         when (state) {
             ViewState.Loading -> Unit
             is ViewState.Ready -> {

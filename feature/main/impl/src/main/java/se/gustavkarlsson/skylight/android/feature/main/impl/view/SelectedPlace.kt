@@ -1,5 +1,13 @@
 package se.gustavkarlsson.skylight.android.feature.main.impl.view
 
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconToggleButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
@@ -15,16 +23,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.ButtonDefaults
-import androidx.compose.material.Card
-import androidx.compose.material.ContentAlpha
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.Icon
-import androidx.compose.material.IconToggleButton
-import androidx.compose.material.Text
-import androidx.compose.material.TextButton
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,7 +41,7 @@ import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.Event
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.FactorItem
 import se.gustavkarlsson.skylight.android.core.ui.compose.Banner
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
-import se.gustavkarlsson.skylight.android.core.ui.compose.Icons
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
 import se.gustavkarlsson.skylight.android.core.ui.compose.MultiColorLinearProgressIndicator
 import se.gustavkarlsson.skylight.android.core.ui.compose.ToggleButtonState
 import se.gustavkarlsson.skylight.android.core.ui.compose.Typography
@@ -52,7 +50,7 @@ import java.util.Locale
 
 @Preview
 @Composable
-private fun PreviewSelectedPlace() {
+private fun PreviewSelectedPlace() = SkylightTheme {
     SelectedPlace(
         modifier = Modifier.fillMaxSize(),
         state = ContentState.PlaceSelected(
@@ -148,18 +146,14 @@ private fun ErrorBanner(
                         Crossfade(targetState = errorBannerData.icon) { icon ->
                             Icon(
                                 modifier = Modifier.size(40.dp),
-                                imageVector = icon,
+                                painter = painterResource(icon),
                                 contentDescription = null,
                             )
                         }
                     },
                     actions = {
                         TextButton(
-                            colors = ButtonDefaults.textButtonColors(
-                                contentColor = Colors.onError,
-                                disabledContentColor = Colors.onError
-                                    .copy(alpha = ContentAlpha.disabled),
-                            ),
+                            colors = ButtonDefaults.textButtonColors(contentColor = Colors.onError),
                             onClick = {
                                 onEvent(errorBannerData.buttonEvent)
                             },
@@ -197,11 +191,11 @@ private fun PlaceButtons(
             onCheckedChange = { onNotificationsClicked() },
         ) {
             val icon = if (notificationsButtonState.checked) {
-                Icons.Notifications
+                SkylightIcons.NotificationsFilled
             } else {
-                Icons.NotificationsNone
+                SkylightIcons.Notifications
             }
-            Icon(icon, tint = Colors.primary, contentDescription = null)
+            Icon(painterResource(icon), tint = Colors.primary, contentDescription = null)
         }
     }
 }
@@ -220,7 +214,7 @@ private fun CenterText(
         ) {
             Text(
                 text = title,
-                style = Typography.h4,
+                style = Typography.headlineMedium,
             )
         }
     }
@@ -253,7 +247,6 @@ private fun Cards(
     }
 }
 
-@OptIn(ExperimentalMaterialApi::class)
 @Composable
 private fun Card(
     item: FactorItem,
@@ -268,7 +261,9 @@ private fun Card(
             .animateContentSize(),
     ) {
         ConstraintLayout(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
         ) {
             val (title, valueText, progressIndicator, description, error) = createRefs()
             Text(
@@ -277,7 +272,7 @@ private fun Card(
                     width = Dimension.percent(0.35f)
                 },
                 text = textRef(item.title),
-                style = Typography.body1,
+                style = Typography.bodyLarge,
             )
 
             val getValueTextColor = item.valueTextColor
@@ -289,7 +284,7 @@ private fun Card(
                 },
                 text = textRef(item.valueText),
                 color = Colors.getValueTextColor(),
-                style = Typography.body1,
+                style = Typography.bodyLarge,
             )
 
             val actualProgress = item.progress?.toFloat()
@@ -318,7 +313,7 @@ private fun Card(
                     Text(
                         modifier = Modifier.padding(top = 8.dp),
                         text = textRef(item.descriptionText),
-                        style = Typography.body2,
+                        style = Typography.bodyMedium,
                     )
                 }
             }
@@ -333,7 +328,7 @@ private fun Card(
                     Text(
                         modifier = Modifier.padding(top = 8.dp),
                         text = textRef(item.errorText),
-                        style = Typography.body2,
+                        style = Typography.bodyMedium,
                         color = Colors.error,
                     )
                 }

@@ -1,0 +1,33 @@
+package se.gustavkarlsson.skylight.android.core.ui.compose
+
+import androidx.annotation.DrawableRes
+
+/**
+ * The app's icons: Material Symbols (Outlined, weight 400) as vector drawables. Draw them with
+ * `painterResource`.
+ */
+public object SkylightIcons {
+    @DrawableRes public val ArrowBack: Int = R.drawable.ic_arrow_back
+
+    @DrawableRes public val Close: Int = R.drawable.ic_close
+
+    @DrawableRes public val History: Int = R.drawable.ic_history
+
+    @DrawableRes public val Info: Int = R.drawable.ic_info
+
+    @DrawableRes public val LocationOn: Int = R.drawable.ic_location_on
+
+    @DrawableRes public val MyLocation: Int = R.drawable.ic_my_location
+
+    @DrawableRes public val Notifications: Int = R.drawable.ic_notifications
+
+    @DrawableRes public val NotificationsFilled: Int = R.drawable.ic_notifications_filled
+
+    @DrawableRes public val PrivacyTip: Int = R.drawable.ic_privacy_tip
+
+    @DrawableRes public val Search: Int = R.drawable.ic_search
+
+    @DrawableRes public val Settings: Int = R.drawable.ic_settings
+
+    @DrawableRes public val Warning: Int = R.drawable.ic_warning
+}

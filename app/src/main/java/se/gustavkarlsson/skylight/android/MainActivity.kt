@@ -1,10 +1,18 @@
 package se.gustavkarlsson.skylight.android
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
@@ -18,7 +26,7 @@ import se.gustavkarlsson.skylight.android.service.places.getPlaceId
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class MainActivity : AppCompatActivity() {
+class MainActivity : FragmentActivity() {
 
     @Inject
     internal lateinit var navigator: Navigator
@@ -31,12 +39,21 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // The app is dark-only, so the system bars always get light icons
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+        )
         intent?.getPlaceId()?.let { placeId ->
             onNewPlaceId(placeId)
         }
         setContent {
-            navigationHost.Content()
+            SkylightTheme {
+                // Shows behind screens during transitions, such as predictive back
+                Box(modifier = Modifier.fillMaxSize().background(Colors.background)) {
+                    navigationHost.Content()
+                }
+            }
         }
     }
 

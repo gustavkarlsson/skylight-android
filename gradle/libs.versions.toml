@@ -10,7 +10,6 @@ playPublisher = "4.1.2"
 # App
 androidActivity = "1.12.4"
 androidAnnotation = "1.9.1"
-androidAppcompat = "1.7.1"
 androidCore = "1.17.0"
 androidFragment = "1.5.4"
 androidLifecycle = "2.11.1"
@@ -57,7 +56,6 @@ commonsIo = "2.20.0"
 android-gradle-plugin = { module = "com.android.tools.build:gradle", version.ref = "androidGradlePlugin" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidActivity" }
 androidx-annotation = { module = "androidx.annotation:annotation", version.ref = "androidAnnotation" }
-androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "androidAppcompat" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidCore" }
 androidx-fragment = { module = "androidx.fragment:fragment", version.ref = "androidFragment" }
 androidx-lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel", version.ref = "androidLifecycle" }
@@ -77,9 +75,7 @@ commonsio = { module = "commons-io:commons-io", version.ref = "commonsIo" }
 compose-animation = { module = "androidx.compose.animation:animation" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 compose-foundation = { module = "androidx.compose.foundation:foundation" }
-compose-material = { module = "androidx.compose.material:material" }
-compose-material-icons-core = { module = "androidx.compose.material:material-icons-core" }
-compose-material-icons-extended = { module = "androidx.compose.material:material-icons-extended" }
+compose-material3 = { module = "androidx.compose.material3:material3" }
 compose-runtime = { module = "androidx.compose.runtime:runtime" }
 compose-runtime-saveable = { module = "androidx.compose.runtime:runtime-saveable" }
 compose-ui = { module = "androidx.compose.ui:ui" }

@@ -227,6 +227,7 @@ dependencies {
 
     // Compose
     implementation(libs.compose.animation)
+    implementation(libs.compose.foundation)
 
     // Navigation
     implementation(libs.navigation3.runtime)
@@ -237,7 +238,6 @@ dependencies {
     // Testing
     // TODO Make version catalog bundle
     implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.appcompat)
     implementation(libs.compose.runtime)
     implementation(libs.compose.runtime.saveable)
     implementation(libs.compose.ui)
