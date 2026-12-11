@@ -7,7 +7,7 @@ The `m3` branch (60 commits on top of `4382ed58 Updates (#101)`) gets ported to 
 Each PR builds on the one before it. PR 1 has no dependencies and can land any time.
 
 1. **Small standalone ports:** darkness time zone check, `StackedNeonProgressIndicator` parked in `core:ui-compose`.
-2. **Material 3:** dark-only M3 theme, M3 components everywhere, new full-screen scaffold and dialog components, insets check.
+2. **Material 3:** dark-only M3 theme, M3 components everywhere, new full-screen scaffold and dialog components, Material Symbols, no AppCompat, insets check.
 3. **Forecast data:** kp index, weather, darkness and aurora forecasts in the `service/*` modules, plus the `Chance` simplification.
 4. **Time slider:** pick a time on the main screen and see the chance at that time.
 5. **Place select and search:** saved-places list and map-based place search, replacing the search bar on the main screen.
@@ -38,22 +38,25 @@ Master is still entirely Material 2. This PR moves it to M3 with a single dark t
 
 **Theme** (`902e9ba0`, `255d3262`). The theme is dark-only with one fixed colour scheme: m3's hand-made teal/pink `darkScheme`. No dynamic colour, no light palette and no `isSystemInDarkTheme()` switch. m3's `SkylightTheme` used `dynamicDarkColorScheme` on Android 12+; leave that out.
 
-- [ ] Add `androidx.compose.material3:material3` as its own catalog entry (m3 aliased `compose-material` to the material3 artifact; don't repeat that)
-- [ ] Rewrite `SkylightTheme` in `core:ui-compose` as dark-only M3, reusing m3's `darkScheme` colours
-- [ ] Make the app's XML theme and system bars dark-only to match
-- [ ] Replace the hard-coded `lightColors()` in `LineChart.kt`'s preview, or delete the unused `linechart/` package
+- [x] Add `androidx.compose.material3:material3` as its own catalog entry (m3 aliased `compose-material` to the material3 artifact; don't repeat that)
+- [x] Rewrite `SkylightTheme` in `core:ui-compose` as dark-only M3, reusing m3's `darkScheme` colours; applied once at the root, with `SkylightColors` kept as a thin wrapper for colours of our own
+- [x] Make the app's XML theme and system bars dark-only to match; AppCompat is dropped, since forcing night mode was all it did
+- [x] Delete the unused `linechart/` package (and the unused `ClickableText`)
 
 **Components.** Swap every M2 component for its M3 version across about 20 files, then remove the `compose.material` dependency.
 
+- [x] Swap every M2 component and remove `compose.material`
+- [x] Replace the unmaintained Compose Material Icons with Material Symbols (Outlined) vector drawables, exposed through `SkylightIcons`
+
 **Full-screen scaffold and dialog** (`640d6817`–`434252d0`). m3 replaces `LargeDialog`, `ScreenBackground`, `SearchField`, `Banner` and `ClickableText` with `FullScreenScaffold` and `FullScreenDialog`. These have a title, actions, optional FAB, a built-in snackbar host and an automatic back button. `AboutScreen` and `GooglePlayServicesScreen` get simpler on top of them.
 
-- [ ] Port `FullScreenScaffold`, `FullScreenDialog` and the snackbar helpers to `core:ui-compose`
-- [ ] Rewrite the automatic back button on Navigation 3 (m3's version predates #111)
-- [ ] Move About, Google Play Services, Settings and Privacy Policy screens onto them
+- [x] Port `FullScreenScaffold` and `FullScreenDialog` to `core:ui-compose`; they take a `SnackbarHostState` instead of m3's `SnackbarData` flow helpers
+- [x] Replace the automatic back button with an `onBackClick` parameter, since screens already get their back action explicitly
+- [x] Move About, Google Play Services, Settings and Privacy Policy screens onto them, plus Intro and the main screen's permission dialogs; delete `LargeDialog` and `ScreenBackground`
 
 **Insets** (`4ac6ac65`, `21540fc0`, `0c327227`). Master already calls `enableEdgeToEdge()`. Most of m3's fixes target screens only m3 has.
 
-- [ ] Check every screen in portrait and landscape for insets instead of porting the commits
+- [x] Check every screen in portrait and landscape for insets instead of porting the commits. The main screen's chance text gets squeezed out in landscape by its non-scrolling layout; left for the redesign
 
 ## PR 3: Forecast data layer
 
@@ -115,6 +118,8 @@ Not planned as a PR yet. When the main screen gets redesigned, use the parked `S
 
 Finish the indicator's open work as part of that redesign.
 
+The redesign should also make the main screen work in landscape, where today's layout squeezes out the chance text.
+
 ## Dropped
 
 | What | Commits | Why |
@@ -123,5 +128,3 @@ Finish the indicator's open work as part of that redesign.
 | Individual insets commits | `6e2cc670`, `5ae73ca5` and others | Covered by PR 2's insets check |
 | m3's main screen layout and state shape | `5d6f475a`, `a07dde0c`, `84df6050` | Unfinished; redesign starts fresh later |
 | Catalog alias of `compose-material` to material3 | `902e9ba0` | Replaced by a proper catalog entry |
-
-The unused `linechart/` package on master can be deleted in PR 2.
