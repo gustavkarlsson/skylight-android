@@ -10,6 +10,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 
 /**
  * The app's colours: the Material [ColorScheme], plus room for colours of our own.
@@ -27,7 +28,24 @@ public class SkylightColors internal constructor(
     public val onSurfaceVariant: Color get() = material.onSurfaceVariant
     public val error: Color get() = material.error
     public val onError: Color get() = material.onError
+
+    /**
+     * The colour of a chance from 0 to 1: red for none, amber halfway and green at best. Values outside 0..1 are
+     * clamped.
+     */
+    public fun chance(value: Float): Color {
+        val clamped = value.coerceIn(0f, 1f)
+        return if (clamped < 0.5f) {
+            lerp(ChanceNone, ChanceHalf, clamped * 2)
+        } else {
+            lerp(ChanceHalf, ChanceBest, (clamped - 0.5f) * 2)
+        }
+    }
 }
+
+private val ChanceNone = Color(0xFFFF8A80)
+private val ChanceHalf = Color(0xFFFFD54F)
+private val ChanceBest = Color(0xFF69F0AE)
 
 // background linked to the app's colors.xml
 private val darkScheme = darkColorScheme(

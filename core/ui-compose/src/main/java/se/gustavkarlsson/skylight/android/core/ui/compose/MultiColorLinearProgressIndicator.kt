@@ -34,14 +34,5 @@ private fun getColor(progress: Float?): Color {
     if (progress == null) {
         return Color.Transparent
     }
-    return blend(Colors.tertiary, Colors.primary, progress)
-}
-
-private fun blend(first: Color, second: Color, ratio: Float): Color {
-    val inverseRatio = 1 - ratio
-    val alpha = (first.alpha * inverseRatio) + (second.alpha * ratio)
-    val red = (first.red * inverseRatio) + (second.red * ratio)
-    val green = (first.green * inverseRatio) + (second.green * ratio)
-    val blue = (first.blue * inverseRatio) + (second.blue * ratio)
-    return Color(red, green, blue, alpha)
+    return Colors.chance(progress)
 }
