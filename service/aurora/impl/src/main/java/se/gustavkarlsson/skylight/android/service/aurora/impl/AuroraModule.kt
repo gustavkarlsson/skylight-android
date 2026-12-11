@@ -1,5 +1,6 @@
 package se.gustavkarlsson.skylight.android.service.aurora.impl
 
+import se.gustavkarlsson.skylight.android.service.aurora.AuroraForecastReportProvider
 import se.gustavkarlsson.skylight.android.service.aurora.AuroraReportProvider
 import se.gustavkarlsson.skylight.android.service.aurora.CompleteAuroraReport
 
@@ -17,6 +18,11 @@ import se.gustavkarlsson.skylight.android.service.chance.Formatter
 internal abstract class AuroraModule {
     @Binds
     abstract fun auroraReportProvider(impl: CombiningAuroraReportProvider): AuroraReportProvider
+
+    @Binds
+    abstract fun auroraForecastReportProvider(
+        impl: CombiningAuroraForecastReportProvider,
+    ): AuroraForecastReportProvider
 
     @Binds
     abstract fun completeAuroraReportChanceEvaluator(

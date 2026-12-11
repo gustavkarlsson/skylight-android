@@ -15,4 +15,10 @@ dependencies {
     implementation(libs.arrow.core)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.textref)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.assertk) {
+        exclude("org.jetbrains.kotlin")
+    }
+    testImplementation(libs.kotlinx.coroutines.test)
 }

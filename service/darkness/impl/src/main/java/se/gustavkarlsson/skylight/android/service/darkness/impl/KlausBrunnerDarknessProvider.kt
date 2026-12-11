@@ -56,7 +56,7 @@ internal class KlausBrunnerDarknessProvider(
     }
 }
 
-private fun getDarkness(location: Location, timestamp: Instant, timeZone: TimeZone): Darkness {
+internal fun getDarkness(location: Location, timestamp: Instant, timeZone: TimeZone): Darkness {
     val sunZenithAngle = calculateSunZenithAngle(location, timestamp.toJavaInstant().atZone(timeZone.toJavaZoneId()))
     return Darkness(sunZenithAngle, timestamp)
 }

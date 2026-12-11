@@ -13,4 +13,9 @@ dependencies {
     api(libs.kotlinx.coroutines.core)
 
     implementation(project(":core:common"))
+
+    testImplementation(libs.junit)
+    testImplementation(libs.assertk) {
+        exclude("org.jetbrains.kotlin")
+    }
 }
