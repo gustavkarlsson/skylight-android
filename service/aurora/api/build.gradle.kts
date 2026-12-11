@@ -8,6 +8,7 @@ dependencies {
     api(project(":service:geomaglocation:api"))
     api(project(":service:kpindex:api"))
     api(project(":service:weather:api"))
+    api(project(":service:chance"))
 
     api(libs.arrow.core)
     api(libs.kotlinx.coroutines.core)
