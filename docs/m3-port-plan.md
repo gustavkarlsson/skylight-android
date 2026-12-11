@@ -6,7 +6,7 @@ The `m3` branch (60 commits on top of `4382ed58 Updates (#101)`) gets ported to 
 
 Each PR builds on the one before it. PR 1 has no dependencies and can land any time.
 
-1. **Small standalone ports:** UTC fix for darkness, `StackedNeonProgressIndicator` parked in `core:ui-compose`, current location name on the main screen.
+1. **Small standalone ports:** darkness time zone check, `StackedNeonProgressIndicator` parked in `core:ui-compose`.
 2. **Material 3:** dark-only M3 theme, M3 components everywhere, new full-screen scaffold and dialog components, insets check.
 3. **Forecast data:** kp index, weather, darkness and aurora forecasts in the `service/*` modules, plus the `Chance` simplification.
 4. **Time slider:** pick a time on the main screen and see the chance at that time.
@@ -17,24 +17,20 @@ When PR 5 is merged, delete `m3` locally and on `origin`, and delete this file.
 
 ## PR 1: Small standalone ports
 
-Three small changes that need nothing else from m3.
+Small changes that need nothing else from m3.
 
-**UTC calendar for solar positioning** (`157d8bc1`). Master builds the `GregorianCalendar` for Grena3 in the default time zone (`KlausBrunnerDarknessProvider.kt:75`). m3 pins it to UTC. It probably changes nothing today if the library applies the zone offset itself, but it removes the doubt.
+**UTC calendar for solar positioning** (`157d8bc1`). Not needed on master: it passes Grena3 a `ZonedDateTime` built from the injected `Time.timeZone()`, and its `GregorianCalendar` helper was dead code.
 
-- [ ] Use `GregorianCalendar(TimeZone.getTimeZone(ZoneOffset.UTC))` in `service:darkness:impl`
-- [ ] Add a test that pins darkness for a known place and instant, run under a non-UTC default zone
+- [x] Delete the dead `toGregorianCalendar()` helper
+- [x] Add a test with a fake `Time` that pins the zenith angle for a known place and instant, and checks it is the same in UTC and +14:00 (no global default zone is changed)
+- [x] Remove the duplicate `distinctUntilChanged()` in the current darkness stream
 
 **StackedNeonProgressIndicator** (`0005eada`, `86a31740`). A circular canvas indicator that stacks several coloured progress parts with a glow around the stroke. It is about 160 lines, uses only Compose foundation and UI (no Material), and has a preview. It is unfinished, so it gets parked now and used in the redesign later.
 
-- [ ] Copy it into `core:ui-compose` (not `feature:main:impl`, so the redesign can use it from anywhere)
-- [ ] Add `public` modifiers for explicit API mode; make `ProgressPart` public too
-- [ ] Mark it unfinished in its KDoc; keep the preview
-- [ ] Check that `./gradlew check` accepts a public composable with no callers yet
-
-**Current location name until reverse geocoded** (`c6805fb4`). When "Your location" is selected, the main screen shows the reverse-geocoded place name once it is known, instead of the generic label.
-
-- [ ] Check whether master's main screen still shows only "Your location"
-- [ ] If it does, port the mapper change to master's main ViewModel
+- [x] Copy it into `core:ui-compose` (not `feature:main:impl`, so the redesign can use it from anywhere)
+- [x] Add `public` modifiers for explicit API mode; make `ProgressPart` public too
+- [x] Mark it unfinished in its KDoc; keep the preview
+- [x] Check that `./gradlew check` accepts a public composable with no callers yet
 
 ## PR 2: Material 3, dark only
 
@@ -107,6 +103,7 @@ This is the largest port. It depends on PR 2's scaffold and dialog components.
 - [ ] Rewrite both Conveyor-store ViewModels as Hilt ViewModels
 - [ ] Add `google_maps_api_key` as a Gradle property, and document it in CLAUDE.md's setup table and in CI
 - [ ] Remove the search field, search results and top bar from the main screen (m3's `492f75e0` removed about 1,160 lines)
+- [ ] Keep showing the reverse-geocoded name for "Your location" once the top bar is gone; master shows it in the toolbar title today, and m3 moved it into the content (`c6805fb4`)
 
 ## Later: Main screen redesign
 
