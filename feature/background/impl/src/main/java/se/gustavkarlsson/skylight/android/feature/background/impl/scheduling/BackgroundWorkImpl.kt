@@ -4,7 +4,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.service.chance.ChanceLevel
-import se.gustavkarlsson.skylight.android.service.chance.ChanceEvaluator
+import se.gustavkarlsson.skylight.android.service.aurora.AuroraChanceEvaluator
 import se.gustavkarlsson.skylight.android.core.common.utils.nonEmpty
 import se.gustavkarlsson.skylight.android.feature.background.impl.notifications.AppVisibilityEvaluator
 import se.gustavkarlsson.skylight.android.feature.background.impl.notifications.Notification
@@ -12,7 +12,6 @@ import se.gustavkarlsson.skylight.android.feature.background.impl.notifications.
 import se.gustavkarlsson.skylight.android.feature.background.impl.notifications.Notifier
 import se.gustavkarlsson.skylight.android.feature.background.impl.notifications.PlaceWithChance
 import se.gustavkarlsson.skylight.android.service.aurora.AuroraReportProvider
-import se.gustavkarlsson.skylight.android.service.aurora.CompleteAuroraReport
 import se.gustavkarlsson.skylight.android.core.location.Location
 import se.gustavkarlsson.skylight.android.core.location.LocationProvider
 import se.gustavkarlsson.skylight.android.service.places.Place
@@ -28,7 +27,7 @@ internal class BackgroundWorkImpl @Inject constructor(
     private val locationProvider: LocationProvider,
     private val reportProvider: AuroraReportProvider,
     private val notificationEvaluator: NotificationEvaluator,
-    private val chanceEvaluator: ChanceEvaluator<CompleteAuroraReport>,
+    private val chanceEvaluator: AuroraChanceEvaluator,
     private val notifier: Notifier,
     private val time: Time,
 ) : BackgroundWork {
@@ -62,7 +61,7 @@ internal class BackgroundWorkImpl @Inject constructor(
         val place = places.find { place -> place.id == placeId } ?: return null
         val location = getLocation(place) ?: return null
         val report = reportProvider.get(location) ?: return null
-        val chance = chanceEvaluator.evaluate(report)
+        val chance = chanceEvaluator.evaluate(report).chance
         val chanceLevel = ChanceLevel.fromChance(chance)
         return PlaceWithChance(place, chanceLevel)
     }
