@@ -6,10 +6,6 @@ import android.app.PendingIntent
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import android.content.Intent
-import android.content.res.Resources
-import android.util.TypedValue
-import androidx.annotation.AttrRes
-import androidx.annotation.ColorInt
 import androidx.core.app.NotificationCompat
 import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.service.chance.ChanceLevel
@@ -17,7 +13,6 @@ import se.gustavkarlsson.skylight.android.service.chance.Formatter
 import se.gustavkarlsson.skylight.android.feature.background.impl.AuroraAlertsChannelId
 import se.gustavkarlsson.skylight.android.feature.background.impl.R
 import se.gustavkarlsson.skylight.android.service.places.setPlaceId
-import android.R as AndroidR
 
 internal class NotifierImpl @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -59,10 +54,10 @@ internal class NotifierImpl @Inject constructor(
             ChanceLevel.HIGH -> NotificationCompat.PRIORITY_HIGH
             ChanceLevel.MEDIUM -> NotificationCompat.PRIORITY_DEFAULT
             ChanceLevel.LOW -> NotificationCompat.PRIORITY_LOW
-            ChanceLevel.NONE, ChanceLevel.UNKNOWN, null -> NotificationCompat.PRIORITY_MIN
+            ChanceLevel.NONE, null -> NotificationCompat.PRIORITY_MIN
         }
 
-    private fun createColor(): Int = context.theme.resolveColor(AndroidR.attr.colorPrimary)
+    private fun createColor(): Int = context.getColor(R.color.notification)
 
     private fun createText(notification: Notification) =
         notificationFormatter.format(notification).resolve(context)
@@ -78,11 +73,4 @@ internal class NotifierImpl @Inject constructor(
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
     }
-}
-
-@ColorInt
-private fun Resources.Theme.resolveColor(@AttrRes attr: Int): Int {
-    val typedValue = TypedValue()
-    resolveAttribute(attr, typedValue, true)
-    return typedValue.data
 }

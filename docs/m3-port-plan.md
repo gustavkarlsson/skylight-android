@@ -66,20 +66,22 @@ Adds forecasts next to the current values in the service layer, with no UI. Sour
 | --- | --- | --- | --- |
 | Kp index | Backend `GET kp-index-forecast`, Store5, polling | `KpIndexForecast`: sorted list of `KpIndex` | `service:kpindex` |
 | Weather | OpenWeatherMap `GET forecast`, Store5 keyed by approximated location | `WeatherForecast`: sorted list of cloud cover | `service:weather` |
-| Darkness | Computed on device, every 30 min for 7 days, re-polled every 10 min | `DarknessForecast` | `service:darkness` |
-| Aurora | Combines the three above with the geomagnetic location | `AuroraForecastReport` / `AuroraForecastData` | `service:aurora` |
+| Darkness | Computed on device, every 30 min for 3 days (the Kp forecast's horizon), re-polled every 10 min | `DarknessForecast` | `service:darkness` |
+| Aurora | Combines the three above with the geomagnetic location and merges in current values; `atTime` interpolates linearly | `AuroraForecastReport` / `LoadableAuroraForecastReport` | `service:aurora` |
 
-- [ ] Confirm the backend serves `kp-index-forecast` and what it returns
-- [ ] Add the forecast types and provider interfaces to each `api` module, implementations to `impl`, bound with Hilt
-- [ ] Make the fetchers wait before retrying on non-IO errors; m3's `catch (e: Exception)` retries in a tight loop on a parse error
-- [ ] Remove the duplicate `distinctUntilChanged()` in the darkness forecast stream
-- [ ] Port the `toArray` override workaround for the `List`-delegating forecast classes (`ecb55895`), or make them wrap a list instead
-- [ ] Tests for the fetchers' mapping and for combining the forecasts
+- [x] Confirm the backend serves `kp-index-forecast` and what it returns
+- [x] Add the forecast types and provider interfaces to each `api` module, implementations to `impl`, bound with Hilt
+- [x] Make the fetchers wait before retrying on non-IO errors; m3's `catch (e: Exception)` retries in a tight loop on a parse error. Master's fetchers gave up instead; all now share `pollingFlow` (15 s after IO errors, 1 min after others)
+- [x] Remove the duplicate `distinctUntilChanged()` in the darkness forecast stream
+- [x] Port the `toArray` override workaround for the `List`-delegating forecast classes (`ecb55895`), or make them wrap a list instead: they wrap a list
+- [x] Tests for the fetchers' mapping and for combining the forecasts
 
 **Chance simplification** (part of `a49a0d98`). `Chance` stops accepting null, and `Chance.UNKNOWN` and `ChanceLevel.UNKNOWN` go away. Out-of-range input clamps: Kp below 0 is impossible, above 9 is maximum; clouds below 0% are maximum, above 100% impossible. This changes what the background notifier sees on bad data.
 
-- [ ] Land it as its own commit so it can be reviewed separately
-- [ ] Replace the deleted "unknown" evaluator tests with tests for the clamping
+Missing data now means no `CompleteAuroraReport` (it holds plain values, the errors stay in `LoadableAuroraReport`); the main screen shows "Unknown chance" and the notifier skips the place. The last-notification record stored `ChanceLevel` ordinals, so it now maps levels to the old numbers explicitly.
+
+- [x] Land it as its own commit so it can be reviewed separately
+- [x] Replace the deleted "unknown" evaluator tests with tests for the clamping
 
 ## PR 4: Time slider
 

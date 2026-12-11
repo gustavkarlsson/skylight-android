@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Linked to the compose theme primary colour -->
+    <color name="notification">#FF82D5C9</color>
+</resources>

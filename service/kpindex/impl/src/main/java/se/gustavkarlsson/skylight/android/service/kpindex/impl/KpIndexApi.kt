@@ -6,4 +6,7 @@ import retrofit2.http.GET
 internal interface KpIndexApi {
     @GET("kp-index")
     suspend fun get(): Response<KpIndexBody>
+
+    @GET("kp-index-forecast")
+    suspend fun getForecast(): Response<KpIndexForecastBody>
 }

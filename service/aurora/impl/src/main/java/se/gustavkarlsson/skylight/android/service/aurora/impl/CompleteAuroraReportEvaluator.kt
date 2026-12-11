@@ -18,27 +18,10 @@ internal class CompleteAuroraReportEvaluator @Inject constructor(
 ) : ChanceEvaluator<CompleteAuroraReport> {
 
     override fun evaluate(value: CompleteAuroraReport): Chance {
-        val activityChance = value.kpIndex.fold(
-            ifLeft = { Chance.UNKNOWN },
-            ifRight = { kpIndex -> kpIndexEvaluator.evaluate(kpIndex) },
-        )
+        val activityChance = kpIndexEvaluator.evaluate(value.kpIndex)
         val locationChance = geomagLocationEvaluator.evaluate(value.geomagLocation)
-        val weatherChance = value.weather.fold(
-            ifLeft = { Chance.UNKNOWN },
-            ifRight = { weather -> weatherEvaluator.evaluate(weather) },
-        )
+        val weatherChance = weatherEvaluator.evaluate(value.weather)
         val darknessChance = darknessEvaluator.evaluate(value.darkness)
-
-        val chances = listOf(activityChance, locationChance, weatherChance, darknessChance)
-
-        if (chances.any { !it.isKnown }) {
-            return Chance.UNKNOWN
-        }
-
-        if (chances.any { !it.isPossible }) {
-            return Chance.IMPOSSIBLE
-        }
-
-        return listOf(weatherChance, darknessChance, activityChance * locationChance).minOrNull()!!
+        return listOf(weatherChance, darknessChance, activityChance * locationChance).min()
     }
 }

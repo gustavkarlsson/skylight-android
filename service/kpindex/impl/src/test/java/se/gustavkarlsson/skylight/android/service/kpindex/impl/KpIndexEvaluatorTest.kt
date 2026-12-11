@@ -9,7 +9,6 @@ import org.junit.Test
 import se.gustavkarlsson.skylight.android.service.chance.Chance
 import se.gustavkarlsson.skylight.android.service.chance.Chance.Companion.IMPOSSIBLE
 import se.gustavkarlsson.skylight.android.service.chance.Chance.Companion.MAX
-import se.gustavkarlsson.skylight.android.service.chance.Chance.Companion.UNKNOWN
 import kotlin.time.Instant
 
 class KpIndexEvaluatorTest {
@@ -39,16 +38,16 @@ class KpIndexEvaluatorTest {
     }
 
     @Test
-    fun minus1KpIndexEvaluatesToUnknown() {
+    fun minus1KpIndexIsClampedToImpossible() {
         val chance = impl.evaluate(KpIndex(-1.0, timestamp))
 
-        assertThat(chance).isEqualTo(UNKNOWN)
+        assertThat(chance).isEqualTo(IMPOSSIBLE)
     }
 
     @Test
-    fun _10KpIndexEvaluatesToUnknown() {
+    fun _10KpIndexIsClampedToMax() {
         val chance = impl.evaluate(KpIndex(10.0, timestamp))
 
-        assertThat(chance).isEqualTo(UNKNOWN)
+        assertThat(chance).isEqualTo(MAX)
     }
 }

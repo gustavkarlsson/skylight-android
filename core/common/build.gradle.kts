@@ -16,4 +16,10 @@ dependencies {
     api(libs.kotlinx.coroutines.core)
     api(platform(libs.compose.bom))
     api(platform(libs.firebase.bom))
+
+    testImplementation(libs.junit)
+    testImplementation(libs.assertk) {
+        exclude("org.jetbrains.kotlin")
+    }
+    testImplementation(libs.kotlinx.coroutines.test)
 }

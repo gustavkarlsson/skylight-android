@@ -61,7 +61,7 @@ internal class BackgroundWorkImpl @Inject constructor(
         val places = placesRepository.stream().firstOrNull() ?: return null
         val place = places.find { place -> place.id == placeId } ?: return null
         val location = getLocation(place) ?: return null
-        val report = reportProvider.get(location)
+        val report = reportProvider.get(location) ?: return null
         val chance = chanceEvaluator.evaluate(report)
         val chanceLevel = ChanceLevel.fromChance(chance)
         return PlaceWithChance(place, chanceLevel)

@@ -12,4 +12,11 @@ internal interface OpenWeatherMapApi {
         @Query("mode") mode: String,
         @Query("appid") appId: String,
     ): Response<OpenWeatherMapWeather>
+
+    @GET("forecast")
+    suspend fun getForecast(
+        @Query("lat") latitude: Double,
+        @Query("lon") longitude: Double,
+        @Query("appid") appId: String,
+    ): Response<OpenWeatherMapForecast>
 }

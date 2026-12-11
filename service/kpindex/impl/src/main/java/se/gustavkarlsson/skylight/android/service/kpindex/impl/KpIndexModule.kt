@@ -1,6 +1,8 @@
 package se.gustavkarlsson.skylight.android.service.kpindex.impl
 
 import se.gustavkarlsson.skylight.android.service.kpindex.KpIndex
+import se.gustavkarlsson.skylight.android.service.kpindex.KpIndexForecast
+import se.gustavkarlsson.skylight.android.service.kpindex.KpIndexForecastProvider
 import se.gustavkarlsson.skylight.android.service.kpindex.KpIndexProvider
 
 import dagger.Module
@@ -34,24 +36,29 @@ internal object KpIndexModule {
 
     @Provides
     @Singleton
-    fun kpIndexProvider(
-        okHttpClient: OkHttpClient,
-        @Io dispatcher: CoroutineDispatcher,
-        time: Time,
-    ): KpIndexProvider {
+    fun kpIndexApi(okHttpClient: OkHttpClient): KpIndexApi {
         val json = Json { ignoreUnknownKeys = true }
 
         @Suppress("EXPERIMENTAL_API_USAGE")
         val converterFactory =
             json.asConverterFactory("application/json; charset=UTF8".toMediaType())
 
-        val api = Retrofit.Builder().client(okHttpClient).addConverterFactory(converterFactory)
+        return Retrofit.Builder().client(okHttpClient).addConverterFactory(converterFactory)
             .baseUrl("https://skylight-api.com/").build().create(KpIndexApi::class.java)
+    }
 
+    @Provides
+    @Singleton
+    fun kpIndexProvider(
+        api: KpIndexApi,
+        @Io dispatcher: CoroutineDispatcher,
+        time: Time,
+    ): KpIndexProvider {
         val pollingInterval = 15.minutes
         val fetcher = createKpIndexFetcher(
             api = api,
-            retryDelay = 15.seconds,
+            ioErrorRetryDelay = IO_ERROR_RETRY_DELAY,
+            otherErrorRetryDelay = OTHER_ERROR_RETRY_DELAY,
             pollingInterval = pollingInterval,
             dispatcher = dispatcher,
             time = time,
@@ -61,4 +68,27 @@ internal object KpIndexModule {
         val store = StoreBuilder.from(fetcher).cachePolicy(cachePolicy).build()
         return StoreKpIndexProvider(store = store)
     }
+
+    @Provides
+    @Singleton
+    fun kpIndexForecastProvider(
+        api: KpIndexApi,
+        @Io dispatcher: CoroutineDispatcher,
+    ): KpIndexForecastProvider {
+        val pollingInterval = 30.minutes
+        val fetcher = createKpIndexForecastFetcher(
+            api = api,
+            ioErrorRetryDelay = IO_ERROR_RETRY_DELAY,
+            otherErrorRetryDelay = OTHER_ERROR_RETRY_DELAY,
+            pollingInterval = pollingInterval,
+            dispatcher = dispatcher,
+        )
+        val expiry = (pollingInterval / 2)
+        val cachePolicy = MemoryPolicy.builder<Unit, KpIndexForecast>().setExpireAfterWrite(expiry).build()
+        val store = StoreBuilder.from(fetcher).cachePolicy(cachePolicy).build()
+        return StoreKpIndexForecastProvider(store = store)
+    }
 }
+
+private val IO_ERROR_RETRY_DELAY = 15.seconds
+private val OTHER_ERROR_RETRY_DELAY = 1.minutes

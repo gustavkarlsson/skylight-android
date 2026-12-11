@@ -1,6 +1,8 @@
 package se.gustavkarlsson.skylight.android.service.weather.impl
 
 import se.gustavkarlsson.skylight.android.service.weather.Weather
+import se.gustavkarlsson.skylight.android.service.weather.WeatherForecast
+import se.gustavkarlsson.skylight.android.service.weather.WeatherForecastProvider
 import se.gustavkarlsson.skylight.android.service.weather.WeatherProvider
 
 import dagger.Module
@@ -35,43 +37,74 @@ internal object WeatherModule {
 
     @Provides
     @Singleton
-    fun weatherProvider(
-        okHttpClient: OkHttpClient,
-        @Io dispatcher: CoroutineDispatcher,
-        time: Time,
-    ): WeatherProvider {
+    fun openWeatherMapApi(okHttpClient: OkHttpClient): OpenWeatherMapApi {
         val json = Json { ignoreUnknownKeys = true }
 
         @Suppress("EXPERIMENTAL_API_USAGE")
         val converterFactory = json.asConverterFactory("application/json; charset=UTF8".toMediaType())
 
-        val api = Retrofit.Builder()
+        return Retrofit.Builder()
             .client(okHttpClient)
             .addConverterFactory(converterFactory)
             .baseUrl("https://api.openweathermap.org/data/2.5/")
             .build()
             .create(OpenWeatherMapApi::class.java)
+    }
 
+    @Provides
+    @Singleton
+    fun weatherProvider(
+        api: OpenWeatherMapApi,
+        @Io dispatcher: CoroutineDispatcher,
+        time: Time,
+    ): WeatherProvider {
         val pollingInterval = 15.minutes
-        val createFetcher = createOpenWeatherMapFetcher(
+        val fetcher = createOpenWeatherMapFetcher(
             api = api,
             appId = BuildConfig.OPENWEATHERMAP_API_KEY,
-            retryDelay = 15.seconds,
+            ioErrorRetryDelay = IO_ERROR_RETRY_DELAY,
+            otherErrorRetryDelay = OTHER_ERROR_RETRY_DELAY,
             pollingInterval = pollingInterval,
             dispatcher = dispatcher,
             time = time,
         )
-        val expiry = (pollingInterval / 2)
         val cachePolicy = MemoryPolicy.builder<ApproximatedLocation, Weather>()
-            .setExpireAfterWrite(expiry)
-            .setMaxSize(16)
+            .setExpireAfterWrite(pollingInterval / 2)
+            .setMaxSize(CACHE_SIZE)
             .build()
-        val store = StoreBuilder.from(createFetcher)
+        val store = StoreBuilder.from(fetcher)
             .cachePolicy(cachePolicy)
             .build()
-        return StoreWeatherProvider(
-            store = store,
-            approximationMeters = 1000.0,
+        return StoreWeatherProvider(store = store, approximationMeters = APPROXIMATION_METERS)
+    }
+
+    @Provides
+    @Singleton
+    fun weatherForecastProvider(
+        api: OpenWeatherMapApi,
+        @Io dispatcher: CoroutineDispatcher,
+    ): WeatherForecastProvider {
+        val pollingInterval = 30.minutes
+        val fetcher = createOpenWeatherMapForecastFetcher(
+            api = api,
+            appId = BuildConfig.OPENWEATHERMAP_API_KEY,
+            ioErrorRetryDelay = IO_ERROR_RETRY_DELAY,
+            otherErrorRetryDelay = OTHER_ERROR_RETRY_DELAY,
+            pollingInterval = pollingInterval,
+            dispatcher = dispatcher,
         )
+        val cachePolicy = MemoryPolicy.builder<ApproximatedLocation, WeatherForecast>()
+            .setExpireAfterWrite(pollingInterval / 2)
+            .setMaxSize(CACHE_SIZE)
+            .build()
+        val store = StoreBuilder.from(fetcher)
+            .cachePolicy(cachePolicy)
+            .build()
+        return StoreWeatherForecastProvider(store = store, approximationMeters = APPROXIMATION_METERS)
     }
 }
+
+private val IO_ERROR_RETRY_DELAY = 15.seconds
+private val OTHER_ERROR_RETRY_DELAY = 1.minutes
+private const val CACHE_SIZE = 16L
+private const val APPROXIMATION_METERS = 1000.0

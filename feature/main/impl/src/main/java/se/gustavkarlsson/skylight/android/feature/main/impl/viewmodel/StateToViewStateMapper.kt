@@ -4,7 +4,6 @@ import androidx.annotation.StringRes
 import arrow.core.Either
 import com.ioki.textref.TextRef
 import javax.inject.Inject
-import se.gustavkarlsson.skylight.android.service.chance.Chance
 import se.gustavkarlsson.skylight.android.service.chance.ChanceLevel
 import se.gustavkarlsson.skylight.android.core.common.entities.Loadable
 import se.gustavkarlsson.skylight.android.service.chance.ChanceEvaluator
@@ -163,10 +162,9 @@ internal class StateToViewStateMapper @Inject constructor(
     }
 
     private fun createChangeLevelText(state: State): TextRef {
-        val chance = state.selectedAuroraReport.toCompleteAuroraReport()
-            ?.let(auroraChanceEvaluator::evaluate)
-            ?: Chance.UNKNOWN
-        val level = ChanceLevel.fromChance(chance)
+        val report = state.selectedAuroraReport.toCompleteAuroraReport()
+            ?: return TextRef.stringRes(CoreR.string.aurora_chance_unknown)
+        val level = ChanceLevel.fromChance(auroraChanceEvaluator.evaluate(report))
         return chanceLevelFormatter.format(level)
     }
 
