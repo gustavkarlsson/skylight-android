@@ -43,7 +43,7 @@ internal class KlausBrunnerDarknessProvider(
     }
 
     override fun stream(location: Location): Flow<Loadable<Darkness>> =
-        pollDarkness(location).distinctUntilChanged()
+        pollDarkness(location)
             .distinctUntilChanged()
             .onEach { logInfo { "Streamed darkness: $it" } }
 
