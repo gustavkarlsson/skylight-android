@@ -2,6 +2,7 @@ package se.gustavkarlsson.skylight.android.feature.main.impl.state
 
 import arrow.core.NonEmptyList
 import se.gustavkarlsson.skylight.android.core.common.entities.Loadable
+import se.gustavkarlsson.skylight.android.service.aurora.Factor
 import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraForecastReport
 import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraReport
 import se.gustavkarlsson.skylight.android.core.location.LocationResult
@@ -28,6 +29,11 @@ internal sealed interface State {
      * The time to show the chance for, or null for now.
      */
     val selectedTime: Instant?
+
+    /**
+     * The factor the user has picked to know more about, or null if none.
+     */
+    val selectedFactor: Factor?
     val selectedPlace: Place?
     val places: NonEmptyList<Place>?
     val settings: Settings?
@@ -41,6 +47,7 @@ internal sealed interface State {
         override val selectedAuroraReport: LoadableAuroraReport,
         override val selectedForecastReport: LoadableAuroraForecastReport?,
         override val selectedTime: Instant?,
+        override val selectedFactor: Factor?,
         override val places: NonEmptyList<Place>?,
         override val settings: Settings?,
     ) : State
@@ -54,6 +61,7 @@ internal sealed interface State {
         override val selectedAuroraReport: LoadableAuroraReport,
         override val selectedForecastReport: LoadableAuroraForecastReport?,
         override val selectedTime: Instant?,
+        override val selectedFactor: Factor?,
         override val places: NonEmptyList<Place>,
         override val settings: Settings,
     ) : State
