@@ -95,6 +95,7 @@ include(
     ":feature:placesearch:api",
     ":feature:placesearch:impl",
     ":feature:placeselect:api",
+    ":feature:placeselect:impl",
     ":feature:privacypolicy:api",
     ":feature:privacypolicy:impl",
     ":feature:settings:api",

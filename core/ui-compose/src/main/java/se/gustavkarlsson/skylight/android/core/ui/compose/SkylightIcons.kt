@@ -7,6 +7,8 @@ import androidx.annotation.DrawableRes
  * `painterResource`.
  */
 public object SkylightIcons {
+    @DrawableRes public val Add: Int = R.drawable.ic_add
+
     @DrawableRes public val ArrowBack: Int = R.drawable.ic_arrow_back
 
     @DrawableRes public val Close: Int = R.drawable.ic_close

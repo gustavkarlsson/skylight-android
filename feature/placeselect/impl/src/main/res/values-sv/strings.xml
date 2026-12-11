@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="places">Platser</string>
+    <string name="add_place">Lägg till plats</string>
+    <string name="notifications_on">Aviseringar på</string>
+    <string name="delete_place_question">Ta bort %s?</string>
+</resources>

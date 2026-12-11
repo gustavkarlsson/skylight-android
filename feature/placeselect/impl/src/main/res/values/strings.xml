@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="places">Places</string>
+    <string name="add_place">Add place</string>
+    <string name="notifications_on">Notifications on</string>
+    <string name="delete_place_question">Delete %s?</string>
+</resources>

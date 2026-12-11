@@ -1,0 +1,54 @@
+package se.gustavkarlsson.skylight.android.feature.placeselect.impl
+
+import androidx.annotation.DrawableRes
+import com.ioki.textref.TextRef
+import se.gustavkarlsson.skylight.android.core.common.R as CoreR
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
+import se.gustavkarlsson.skylight.android.service.places.Place
+import se.gustavkarlsson.skylight.android.service.places.PlaceId
+
+internal data class PlaceItem(
+    val place: Place,
+    val title: TextRef,
+    val subtitle: TextRef?,
+    @get:DrawableRes val icon: Int,
+    val selected: Boolean,
+    val notifications: Boolean,
+) {
+    val deletable: Boolean get() = place is Place.Saved
+}
+
+/**
+ * Your location first, then saved places with the most recently used first.
+ *
+ * @param currentLocationName the reverse geocoded name of your location, or null if unknown
+ */
+internal fun createPlaceItems(
+    places: List<Place>,
+    selectedPlaceId: PlaceId?,
+    notificationPlaceIds: Set<PlaceId>,
+    currentLocationName: String?,
+): List<PlaceItem> {
+    val current = PlaceItem(
+        place = Place.Current,
+        title = currentLocationName?.let(TextRef::string) ?: TextRef.stringRes(CoreR.string.your_location),
+        subtitle = currentLocationName?.let { TextRef.stringRes(CoreR.string.your_location) },
+        icon = SkylightIcons.MyLocation,
+        selected = selectedPlaceId == PlaceId.Current,
+        notifications = PlaceId.Current in notificationPlaceIds,
+    )
+    val saved = places
+        .filterIsInstance<Place.Saved>()
+        .sortedByDescending { it.lastChanged }
+        .map { place ->
+            PlaceItem(
+                place = place,
+                title = TextRef.string(place.name),
+                subtitle = null,
+                icon = SkylightIcons.LocationOn,
+                selected = selectedPlaceId == place.id,
+                notifications = place.id in notificationPlaceIds,
+            )
+        }
+    return listOf(current) + saved
+}
