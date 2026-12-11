@@ -1,6 +1,7 @@
 package se.gustavkarlsson.skylight.android.feature.main.impl.view
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -23,7 +24,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -79,6 +79,7 @@ private val BadgeSize = 40.dp
 private val GlowRadius = 34.dp
 private val RingWidth = 2.dp
 private val ShownRingWidth = 4.5.dp
+private val DefaultAnimationSpec = spring<Float>(stiffness = Spring.StiffnessMediumLow)
 
 /**
  * A star diagram of the aurora factors. Each axis is as long as its factor's chance, and ends in a badge with the
@@ -86,6 +87,9 @@ private val ShownRingWidth = 4.5.dp
  *
  * @param shownFactor The factor there are details about on screen, if any. Its badge stands out.
  * @param expanded Whether those details are fully open, which dims the other badges.
+ * @param starAnimationSpec How the star changes shape when the chances change.
+ * @param colorAnimationSpec How the badges change colour and glow when the chances change. It animates the chance
+ * that the colour stands for, so going from red to green passes amber.
  */
 @Composable
 internal fun FactorStar(
@@ -94,23 +98,28 @@ internal fun FactorStar(
     modifier: Modifier = Modifier,
     shownFactor: Factor? = null,
     expanded: Boolean = false,
+    starAnimationSpec: AnimationSpec<Float> = DefaultAnimationSpec,
+    colorAnimationSpec: AnimationSpec<Float> = DefaultAnimationSpec,
 ) {
-    val chances = items.associate { item ->
-        item.factor to key(item.factor) { animateChance(item.chance) }
+    val starChances = items.associate { item ->
+        item.factor to key(item.factor) {
+            animateFloatAsState(item.chance?.toFloat() ?: 0f, starAnimationSpec)
+        }
     }
     Layout(
         modifier = modifier,
         content = {
             StarCanvas(
                 modifier = Modifier.layoutId(GRID_ID),
-                chance = { factor -> chances[factor]?.value ?: 0f },
+                // A bouncy animation must not push a point past the centre, to the opposite axis
+                chance = { factor -> starChances[factor]?.value?.coerceAtLeast(0f) ?: 0f },
             )
             items.forEach { item ->
                 key(item.factor) {
                     FactorButton(
                         modifier = Modifier.layoutId(item.factor),
                         item = item,
-                        chance = chances.getValue(item.factor),
+                        colorAnimationSpec = colorAnimationSpec,
                         style = when {
                             item.factor == shownFactor -> if (expanded) BadgeStyle.Expanded else BadgeStyle.Peeking
                             shownFactor != null && expanded -> BadgeStyle.Dimmed
@@ -156,13 +165,6 @@ internal fun FactorStar(
         }
     }
 }
-
-@Composable
-private fun animateChance(chance: Double?): State<Float> =
-    animateFloatAsState(
-        targetValue = chance?.toFloat() ?: 0f,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-    )
 
 @Composable
 private fun StarCanvas(
@@ -218,7 +220,7 @@ private enum class BadgeStyle(
 @Composable
 private fun FactorButton(
     item: FactorItem,
-    chance: State<Float>,
+    colorAnimationSpec: AnimationSpec<Float>,
     style: BadgeStyle,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -251,8 +253,8 @@ private fun FactorButton(
         if (item.factor.valueAboveBadge) ValuePill(item.valueText)
         Badge(
             icon = item.factor.icon,
-            chance = chance,
-            hasChance = item.chance != null,
+            chance = item.chance?.toFloat(),
+            colorAnimationSpec = colorAnimationSpec,
             style = style,
             interactionSource = interactionSource,
         )
@@ -263,25 +265,26 @@ private fun FactorButton(
 @Composable
 private fun Badge(
     @DrawableRes icon: Int,
-    chance: State<Float>,
-    hasChance: Boolean,
+    chance: Float?,
+    colorAnimationSpec: AnimationSpec<Float>,
     style: BadgeStyle,
     interactionSource: MutableInteractionSource,
 ) {
     val colors = Colors
     val neutral = colors.onSurfaceVariant
     val surface = colors.material.surfaceContainerHigh
-    val coloured by animateFloatAsState(if (hasChance) 1f else 0f)
+    val animatedChance by animateFloatAsState(chance ?: 0f, colorAnimationSpec)
+    val coloured by animateFloatAsState(if (chance != null) 1f else 0f, colorAnimationSpec)
     val filled by animateFloatAsState(if (style.filled) 1f else 0f)
     val alpha by animateFloatAsState(style.alpha)
     val ringWidth by animateDpAsState(style.ringWidth)
     // Dims by blending with the badge's own colour, so that the star stays hidden behind it
-    val color = { lerp(surface, lerp(neutral, colors.chance(chance.value), coloured), alpha) }
+    val color = { lerp(surface, lerp(neutral, colors.chance(animatedChance), coloured.coerceIn(0f, 1f)), alpha) }
     Box(
         modifier = Modifier
             .size(BadgeSize)
             .drawBehind {
-                val glow = color().copy(alpha = GLOW_ALPHA * chance.value * coloured * alpha)
+                val glow = color().copy(alpha = (GLOW_ALPHA * animatedChance * coloured * alpha).coerceIn(0f, 1f))
                 val radius = GlowRadius.toPx()
                 drawCircle(
                     brush = Brush.radialGradient(
