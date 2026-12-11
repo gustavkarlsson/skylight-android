@@ -17,23 +17,18 @@ public data class LoadableAuroraReport(
     val weather: Loadable<WeatherResult>,
 ) {
 
-    public fun toCompleteAuroraReport(): CompleteAuroraReport? =
-        if (location != null &&
-            kpIndex is Loaded &&
-            geomagLocation is Loaded &&
-            darkness is Loaded &&
-            weather is Loaded
-        ) {
-            CompleteAuroraReport(
-                location = location,
-                kpIndex = kpIndex.value,
-                geomagLocation = geomagLocation.value,
-                darkness = darkness.value,
-                weather = weather.value,
-            )
-        } else {
-            null
-        }
+    /**
+     * Returns a report if every factor is loaded without errors, otherwise null.
+     */
+    public fun toCompleteAuroraReport(): CompleteAuroraReport? {
+        return CompleteAuroraReport(
+            location = location ?: return null,
+            kpIndex = (kpIndex as? Loaded)?.value?.getOrNull() ?: return null,
+            geomagLocation = (geomagLocation as? Loaded)?.value ?: return null,
+            darkness = (darkness as? Loaded)?.value ?: return null,
+            weather = (weather as? Loaded)?.value?.getOrNull() ?: return null,
+        )
+    }
 
     public companion object {
         public val LOADING: LoadableAuroraReport = LoadableAuroraReport(

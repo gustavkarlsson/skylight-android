@@ -4,6 +4,9 @@ import kotlinx.coroutines.flow.Flow
 import se.gustavkarlsson.skylight.android.core.location.Location
 
 public interface AuroraReportProvider {
-    public suspend fun get(location: Location): CompleteAuroraReport
+    /**
+     * Returns null if any factor failed to load.
+     */
+    public suspend fun get(location: Location): CompleteAuroraReport?
     public fun stream(location: Location?): Flow<LoadableAuroraReport>
 }

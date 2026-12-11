@@ -9,7 +9,6 @@ import org.junit.Test
 import se.gustavkarlsson.skylight.android.service.chance.Chance
 import se.gustavkarlsson.skylight.android.service.chance.Chance.Companion.IMPOSSIBLE
 import se.gustavkarlsson.skylight.android.service.chance.Chance.Companion.MAX
-import se.gustavkarlsson.skylight.android.service.chance.Chance.Companion.UNKNOWN
 import kotlin.time.Instant
 
 class WeatherEvaluatorTest {
@@ -32,17 +31,17 @@ class WeatherEvaluatorTest {
     }
 
     @Test
-    fun minus1CloudPercentageEvaluatesToUnknown() {
+    fun minus1CloudPercentageIsClampedToMax() {
         val chance = impl.evaluate(Weather(-1, timestamp))
 
-        assertThat(chance).isEqualTo(UNKNOWN)
+        assertThat(chance).isEqualTo(MAX)
     }
 
     @Test
-    fun _101CloudPercentageEvaluatesToUnknown() {
+    fun _101CloudPercentageIsClampedToImpossible() {
         val chance = impl.evaluate(Weather(101, timestamp))
 
-        assertThat(chance).isEqualTo(UNKNOWN)
+        assertThat(chance).isEqualTo(IMPOSSIBLE)
     }
 
     @Test

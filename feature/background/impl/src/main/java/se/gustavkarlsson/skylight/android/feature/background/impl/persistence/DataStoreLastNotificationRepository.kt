@@ -70,8 +70,8 @@ internal class DataStoreLastNotificationRepository @Inject constructor(
     }
 
     private fun getChanceLevel(value: Any?): ChanceLevel {
-        val ordinal = value as Int
-        return ChanceLevel.entries[ordinal]
+        val storedValue = value as Int
+        return STORED_CHANCE_LEVELS.entries.first { it.value == storedValue }.key
     }
 
     override suspend fun insert(notification: Notification) {
@@ -97,7 +97,7 @@ internal class DataStoreLastNotificationRepository @Inject constructor(
         return intPreferencesKey(keyString)
     }
 
-    private fun PlaceWithChance.getValue(): Int = chanceLevel.ordinal
+    private fun PlaceWithChance.getValue(): Int = STORED_CHANCE_LEVELS.getValue(chanceLevel)
 }
 
 private const val PREFS_FILE_NAME = "last_notification"
@@ -111,3 +111,11 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
 
 private val TIMESTAMP_KEY = longPreferencesKey("timestamp")
 private const val PLACE_ID_KEY_PREFIX = "place_"
+
+// Stored values were once ordinals, back when 0 meant an unknown chance. Keep them stable.
+private val STORED_CHANCE_LEVELS = mapOf(
+    ChanceLevel.NONE to 1,
+    ChanceLevel.LOW to 2,
+    ChanceLevel.MEDIUM to 3,
+    ChanceLevel.HIGH to 4,
+)
