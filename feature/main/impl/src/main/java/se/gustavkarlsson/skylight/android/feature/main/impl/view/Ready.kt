@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -20,7 +19,7 @@ import se.gustavkarlsson.skylight.android.feature.main.impl.R
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.ContentState
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.Event
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.ViewState
-import se.gustavkarlsson.skylight.android.core.ui.compose.Icons
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
 import se.gustavkarlsson.skylight.android.core.ui.compose.SearchFieldState
 import se.gustavkarlsson.skylight.android.core.common.R as CoreR
 
@@ -67,7 +66,7 @@ internal fun Ready(
                 FullScreenDialog(
                     modifier = Modifier.consumeWindowInsets(paddingValues),
                     contentPadding = paddingValues,
-                    image = { FullScreenDialogIcon(Icons.LocationOn) },
+                    image = { FullScreenDialogIcon(SkylightIcons.LocationOn) },
                     title = { Text(stringResource(R.string.location_permission_title)) },
                     body = { Text(stringResource(R.string.location_permission_message)) },
                     actions = {
@@ -84,7 +83,7 @@ internal fun Ready(
                 FullScreenDialog(
                     modifier = Modifier.consumeWindowInsets(paddingValues),
                     contentPadding = paddingValues,
-                    image = { FullScreenDialogIcon(Icons.LocationOn) },
+                    image = { FullScreenDialogIcon(SkylightIcons.LocationOn) },
                     title = { Text(stringResource(R.string.location_permission_denied_forever_title)) },
                     body = { Text(stringResource(R.string.location_permission_denied_forever_message)) },
                     actions = {
@@ -102,7 +101,7 @@ internal fun Ready(
                 FullScreenDialog(
                     modifier = Modifier.consumeWindowInsets(paddingValues),
                     contentPadding = paddingValues,
-                    image = { FullScreenDialogIcon(Icons.LocationOn) },
+                    image = { FullScreenDialogIcon(SkylightIcons.LocationOn) },
                     title = { Text(stringResource(R.string.location_service_disabled_title)) },
                     body = { Text(stringResource(R.string.location_service_disabled_message)) },
                     actions = {

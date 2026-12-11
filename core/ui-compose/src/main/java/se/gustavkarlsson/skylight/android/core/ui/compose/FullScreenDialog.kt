@@ -1,5 +1,6 @@
 package se.gustavkarlsson.skylight.android.core.ui.compose
 
+import androidx.compose.ui.res.painterResource
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -21,7 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
@@ -34,7 +34,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.annotation.DrawableRes
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -127,10 +127,10 @@ public fun FullScreenDialogActions(
 
 /** An icon sized and coloured for the image slot of a [FullScreenDialog]. */
 @Composable
-public fun FullScreenDialogIcon(icon: ImageVector) {
+public fun FullScreenDialogIcon(@DrawableRes icon: Int) {
     Icon(
         modifier = Modifier.size(160.dp),
-        imageVector = icon,
+        painter = painterResource(icon),
         contentDescription = null,
         tint = Colors.onBackground,
     )
@@ -141,7 +141,7 @@ public fun FullScreenDialogIcon(icon: ImageVector) {
 private fun PreviewFullScreenDialog() {
     SkylightTheme {
         FullScreenDialog(
-            image = { FullScreenDialogIcon(Icons.MyLocation) },
+            image = { FullScreenDialogIcon(SkylightIcons.MyLocation) },
             title = { Text(text = "Title") },
             body = {
                 Text(text = "Lorem ipsum dolor sit amet consectetur adipiscing elit. Vestibulum ante ipsum primis.")

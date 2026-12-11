@@ -1,10 +1,9 @@
 package se.gustavkarlsson.skylight.android.core.ui.compose
 
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FabPosition
@@ -45,7 +44,7 @@ public fun FullScreenScaffold(
                 navigationIcon = {
                     if (onBackClick != null) {
                         IconButton(onClick = onBackClick) {
-                            Icon(AutoMirroredIcons.ArrowBack, contentDescription = null)
+                            Icon(painterResource(SkylightIcons.ArrowBack), contentDescription = null)
                         }
                     }
                 },
@@ -73,7 +72,7 @@ private fun PreviewFullScreenScaffoldMaximal() {
             title = { Text("Title") },
             actions = {
                 IconButton(onClick = {}) {
-                    Icon(Icons.Settings, contentDescription = null)
+                    Icon(painterResource(SkylightIcons.Settings), contentDescription = null)
                 }
             },
         ) { contentPadding ->

@@ -1,5 +1,6 @@
 package se.gustavkarlsson.skylight.android.feature.main.impl.view
 
+import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
@@ -22,8 +23,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,7 +41,7 @@ import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.Event
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.FactorItem
 import se.gustavkarlsson.skylight.android.core.ui.compose.Banner
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
-import se.gustavkarlsson.skylight.android.core.ui.compose.Icons
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
 import se.gustavkarlsson.skylight.android.core.ui.compose.MultiColorLinearProgressIndicator
 import se.gustavkarlsson.skylight.android.core.ui.compose.ToggleButtonState
 import se.gustavkarlsson.skylight.android.core.ui.compose.Typography
@@ -147,7 +146,7 @@ private fun ErrorBanner(
                         Crossfade(targetState = errorBannerData.icon) { icon ->
                             Icon(
                                 modifier = Modifier.size(40.dp),
-                                imageVector = icon,
+                                painter = painterResource(icon),
                                 contentDescription = null,
                             )
                         }
@@ -192,11 +191,11 @@ private fun PlaceButtons(
             onCheckedChange = { onNotificationsClicked() },
         ) {
             val icon = if (notificationsButtonState.checked) {
-                Icons.Notifications
+                SkylightIcons.NotificationsFilled
             } else {
-                Icons.NotificationsNone
+                SkylightIcons.Notifications
             }
-            Icon(icon, tint = Colors.primary, contentDescription = null)
+            Icon(painterResource(icon), tint = Colors.primary, contentDescription = null)
         }
     }
 }

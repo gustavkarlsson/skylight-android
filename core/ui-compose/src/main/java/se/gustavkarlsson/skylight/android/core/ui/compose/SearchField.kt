@@ -1,8 +1,8 @@
 package se.gustavkarlsson.skylight.android.core.ui.compose
 
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
@@ -88,7 +88,7 @@ public fun SearchField(
                     },
                 ) {
                     Icon(
-                        imageVector = Icons.Close,
+                        painter = painterResource(SkylightIcons.Close),
                         contentDescription = null,
                     )
                 }

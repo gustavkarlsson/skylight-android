@@ -1,6 +1,5 @@
 package se.gustavkarlsson.skylight.android.core.ui.compose
 
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -91,6 +90,3 @@ public val Colors: SkylightColors
 public val Typography: Typography
     @Composable
     get() = MaterialTheme.typography
-
-public val Icons: Icons.Filled = Icons.Default
-public val AutoMirroredIcons: Icons.AutoMirrored.Filled = Icons.AutoMirrored.Default

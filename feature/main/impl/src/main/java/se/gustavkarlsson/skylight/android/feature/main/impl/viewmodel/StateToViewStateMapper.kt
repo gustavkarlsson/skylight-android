@@ -1,7 +1,6 @@
 package se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel
 
 import androidx.annotation.StringRes
-import androidx.compose.material.icons.filled.Warning
 import arrow.core.Either
 import com.ioki.textref.TextRef
 import javax.inject.Inject
@@ -24,7 +23,7 @@ import se.gustavkarlsson.skylight.android.core.permissions.Access
 import se.gustavkarlsson.skylight.android.core.permissions.Permission
 import se.gustavkarlsson.skylight.android.service.places.Place
 import se.gustavkarlsson.skylight.android.service.places.PlaceId
-import se.gustavkarlsson.skylight.android.core.ui.compose.Icons
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
 import se.gustavkarlsson.skylight.android.core.ui.compose.ToggleButtonState
 import se.gustavkarlsson.skylight.android.service.weather.Weather
 import se.gustavkarlsson.skylight.android.service.weather.WeatherError
@@ -182,7 +181,7 @@ internal class StateToViewStateMapper @Inject constructor(
                 BannerData(
                     TextRef.stringRes(R.string.banner_location_permission_issue),
                     TextRef.stringRes(R.string.fix),
-                    Icons.Warning,
+                    SkylightIcons.Warning,
                     Event.SelectPlace(PlaceId.Current),
                 )
             }

@@ -1,18 +1,14 @@
 package se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel
 
 import android.app.Activity
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.MyLocation
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.annotation.DrawableRes
 import com.ioki.textref.TextRef
 import se.gustavkarlsson.skylight.android.core.common.R
 import se.gustavkarlsson.skylight.android.core.location.Location
 import se.gustavkarlsson.skylight.android.service.places.Place
 import se.gustavkarlsson.skylight.android.service.places.PlaceId
-import se.gustavkarlsson.skylight.android.core.ui.compose.Icons
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
 import se.gustavkarlsson.skylight.android.core.ui.compose.SearchFieldState
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightColors
 import se.gustavkarlsson.skylight.android.core.ui.compose.ToggleButtonState
@@ -80,7 +76,7 @@ internal sealed interface ContentState {
 internal data class BannerData(
     val message: TextRef,
     val buttonText: TextRef,
-    val icon: ImageVector,
+    @get:DrawableRes val icon: Int,
     val buttonEvent: Event,
 )
 
@@ -108,8 +104,8 @@ internal data class FactorItem(
 internal sealed interface SearchResult {
     val title: TextRef
     val subtitle: TextRef?
-    val icon: ImageVector
-    val trailingIcon: ImageVector?
+    @get:DrawableRes val icon: Int
+    @get:DrawableRes val trailingIcon: Int?
     val selected: Boolean
     val clickEvent: Event
     val longClickEvent: Event?
@@ -136,10 +132,10 @@ internal sealed interface SearchResult {
                         null
                     }
                 }
-            override val icon = Icons.MyLocation
-            override val trailingIcon: ImageVector?
+            override val icon: Int = SkylightIcons.MyLocation
+            override @get:DrawableRes val trailingIcon: Int?
                 get() = if (notifications) {
-                    Icons.Notifications
+                    SkylightIcons.NotificationsFilled
                 } else {
                     null
                 }
@@ -154,10 +150,10 @@ internal sealed interface SearchResult {
         ) : Known {
             override val title: TextRef get() = TextRef.string(place.name)
             override val subtitle: Nothing? = null
-            override val icon: ImageVector = Icons.History
-            override val trailingIcon: ImageVector?
+            override @get:DrawableRes val icon: Int = SkylightIcons.History
+            override @get:DrawableRes val trailingIcon: Int?
                 get() = if (notifications) {
-                    Icons.Notifications
+                    SkylightIcons.NotificationsFilled
                 } else {
                     null
                 }
@@ -173,7 +169,7 @@ internal sealed interface SearchResult {
     ) : SearchResult {
         override val title: TextRef get() = TextRef.string(name)
         override val subtitle: TextRef get() = TextRef.string(details)
-        override val icon: ImageVector = Icons.Search
+        override @get:DrawableRes val icon: Int = SkylightIcons.Search
         override val trailingIcon: Nothing? = null
         override val selected: Boolean = false
         override val clickEvent: Event get() = Event.ClickSearchResult(this)

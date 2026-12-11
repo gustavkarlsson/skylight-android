@@ -1,5 +1,6 @@
 package se.gustavkarlsson.skylight.android.feature.main.impl.view
 
+import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -157,7 +158,7 @@ private fun ListItem(
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         leadingContent = {
             Icon(
-                imageVector = item.icon,
+                painter = painterResource(item.icon),
                 contentDescription = null,
             )
         },
@@ -180,7 +181,7 @@ private fun ListItem(
         trailingContent = item.trailingIcon?.let { icon ->
             {
                 Icon(
-                    imageVector = icon,
+                    painter = painterResource(icon),
                     tint = Colors.onSurfaceVariant,
                     contentDescription = null,
                 )

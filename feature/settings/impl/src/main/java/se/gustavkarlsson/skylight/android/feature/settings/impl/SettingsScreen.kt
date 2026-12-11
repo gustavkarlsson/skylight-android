@@ -1,5 +1,6 @@
 package se.gustavkarlsson.skylight.android.feature.settings.impl
 
+import androidx.compose.ui.res.painterResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import se.gustavkarlsson.skylight.android.core.navigation.goTo
 import se.gustavkarlsson.skylight.android.core.navigation.closeScreen
@@ -22,9 +23,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,7 +34,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import se.gustavkarlsson.skylight.android.service.chance.TriggerLevel
 import se.gustavkarlsson.skylight.android.core.ui.compose.FullScreenScaffold
-import se.gustavkarlsson.skylight.android.core.ui.compose.Icons
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
 import se.gustavkarlsson.skylight.android.core.ui.compose.collectAsLifecycleAwareState
 import se.gustavkarlsson.skylight.android.core.ui.compose.textRef
@@ -125,7 +123,7 @@ private fun TriggerLevelItem(
     ListItem(
         modifier = Modifier.clickable { showDialog = true },
         leadingContent = {
-            Icon(imageVector = Icons.Notifications, contentDescription = null)
+            Icon(painter = painterResource(SkylightIcons.Notifications), contentDescription = null)
         },
         headlineContent = {
             Text(text = stringResource(R.string.notify_title))
@@ -181,7 +179,7 @@ private fun AboutItem(onClick: () -> Unit) {
     ListItem(
         modifier = Modifier.clickable(onClick = onClick),
         leadingContent = {
-            Icon(imageVector = Icons.Info, contentDescription = null)
+            Icon(painter = painterResource(SkylightIcons.Info), contentDescription = null)
         },
         headlineContent = {
             Text(text = stringResource(CoreR.string.about))
@@ -194,7 +192,7 @@ private fun PrivacyPolicyItem(onClick: () -> Unit) {
     ListItem(
         modifier = Modifier.clickable(onClick = onClick),
         leadingContent = {
-            Icon(imageVector = Icons.PrivacyTip, contentDescription = null)
+            Icon(painter = painterResource(SkylightIcons.PrivacyTip), contentDescription = null)
         },
         headlineContent = {
             Text(text = stringResource(CoreR.string.privacy_policy))

@@ -1,10 +1,8 @@
 package se.gustavkarlsson.skylight.android.feature.main.impl.view
 
+import androidx.compose.ui.res.painterResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -15,8 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.ioki.textref.TextRef
-import se.gustavkarlsson.skylight.android.core.ui.compose.AutoMirroredIcons
-import se.gustavkarlsson.skylight.android.core.ui.compose.Icons
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
 import se.gustavkarlsson.skylight.android.core.ui.compose.SearchField
 import se.gustavkarlsson.skylight.android.core.ui.compose.SearchFieldState
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
@@ -62,13 +59,13 @@ internal fun MainTopAppBar(
                 },
             ) {
                 Crossfade(targetState = active) { active ->
-                    val imageVector = if (active) {
-                        AutoMirroredIcons.ArrowBack
+                    val icon = if (active) {
+                        SkylightIcons.ArrowBack
                     } else {
-                        Icons.Search
+                        SkylightIcons.Search
                     }
                     Icon(
-                        imageVector = imageVector,
+                        painter = painterResource(icon),
                         contentDescription = null,
                     )
                 }
@@ -86,7 +83,7 @@ internal fun MainTopAppBar(
         },
         actions = {
             IconButton(onClick = onSettingsClicked) {
-                Icon(Icons.Settings, contentDescription = stringResource(CoreR.string.settings))
+                Icon(painterResource(SkylightIcons.Settings), contentDescription = stringResource(CoreR.string.settings))
             }
         },
     )
