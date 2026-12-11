@@ -18,7 +18,6 @@ import se.gustavkarlsson.skylight.android.core.common.logging.logInfo
 import se.gustavkarlsson.skylight.android.core.location.Location
 import se.gustavkarlsson.skylight.android.core.time.Time
 import java.time.ZonedDateTime
-import java.util.GregorianCalendar
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
@@ -44,7 +43,7 @@ internal class KlausBrunnerDarknessProvider(
     }
 
     override fun stream(location: Location): Flow<Loadable<Darkness>> =
-        pollDarkness(location).distinctUntilChanged()
+        pollDarkness(location)
             .distinctUntilChanged()
             .onEach { logInfo { "Streamed darkness: $it" } }
 
@@ -71,5 +70,3 @@ private fun calculateSunZenithAngle(location: Location, time: ZonedDateTime): Do
     )
     return azimuthAndZenithAngle.zenithAngle
 }
-
-private fun Instant.toGregorianCalendar() = GregorianCalendar().apply { timeInMillis = toEpochMilliseconds() }
