@@ -49,6 +49,22 @@ class AuroraForecastReportTest {
         assertThat(shortWeather.atTime(T0 + 1.hours)).isNull()
     }
 
+    @Test
+    fun timeRangeIsWhereAllForecastsOverlap() {
+        val laterWeather = report.copy(
+            weather = WeatherForecast(listOf(Weather(10, T0 + 1.hours), Weather(15, T0 + 3.hours))),
+        )
+
+        assertThat(laterWeather.timeRange).isEqualTo((T0 + 1.hours)..(T0 + 2.hours))
+    }
+
+    @Test
+    fun timeRangeIsNullWithoutOverlap() {
+        val disjointWeather = report.copy(weather = WeatherForecast(listOf(Weather(10, T0 + 3.hours))))
+
+        assertThat(disjointWeather.timeRange).isNull()
+    }
+
     private companion object {
         val T0 = Instant.parse("2026-12-21T21:00:00Z")
         val LOCATION = Location(latitude = 67.8558, longitude = 20.2253)
