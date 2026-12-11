@@ -1,10 +1,12 @@
 package se.gustavkarlsson.skylight.android.core.ui.compose
 
-import androidx.compose.material.LinearProgressIndicator
-import androidx.compose.material.ProgressIndicatorDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+
+private const val TRACK_ALPHA = 0.24f
 
 @Composable
 public fun MultiColorLinearProgressIndicator(
@@ -12,16 +14,18 @@ public fun MultiColorLinearProgressIndicator(
     progress: Float?,
 ) {
     val color = getColor(progress)
-    val backgroundColor = if (progress != null) {
-        color.copy(alpha = ProgressIndicatorDefaults.IndicatorBackgroundOpacity)
+    val trackColor = if (progress != null) {
+        color.copy(alpha = TRACK_ALPHA)
     } else {
-        Colors.onSurface.copy(alpha = ProgressIndicatorDefaults.IndicatorBackgroundOpacity)
+        Colors.onSurface.copy(alpha = TRACK_ALPHA)
     }
     LinearProgressIndicator(
+        progress = { progress ?: 0f },
         modifier = modifier,
         color = color,
-        backgroundColor = backgroundColor,
-        progress = progress ?: 0f,
+        trackColor = trackColor,
+        gapSize = 0.dp,
+        drawStopIndicator = {},
     )
 }
 
@@ -30,7 +34,7 @@ private fun getColor(progress: Float?): Color {
     if (progress == null) {
         return Color.Transparent
     }
-    return blend(Colors.secondaryVariant, Colors.primaryVariant, progress)
+    return blend(Colors.tertiary, Colors.primary, progress)
 }
 
 private fun blend(first: Color, second: Color, ratio: Float): Color {

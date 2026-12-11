@@ -1,5 +1,11 @@
 package se.gustavkarlsson.skylight.android
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -42,7 +48,12 @@ class MainActivity : FragmentActivity() {
             onNewPlaceId(placeId)
         }
         setContent {
-            navigationHost.Content()
+            SkylightTheme {
+                // Shows behind screens during transitions, such as predictive back
+                Box(modifier = Modifier.fillMaxSize().background(Colors.background)) {
+                    navigationHost.Content()
+                }
+            }
         }
     }
 

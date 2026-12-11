@@ -1,5 +1,14 @@
 package se.gustavkarlsson.skylight.android.feature.main.impl.view
 
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.graphics.Color
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -12,14 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.AlertDialog
-import androidx.compose.material.AppBarDefaults
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.Icon
-import androidx.compose.material.ListItem
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
-import androidx.compose.material.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,7 +40,7 @@ import kotlin.time.Instant
 
 @Preview
 @Composable
-private fun PreviewSearchResults() {
+private fun PreviewSearchResults() = SkylightTheme {
     SearchResults(
         modifier = Modifier,
         state = ContentState.Searching.Ok(
@@ -79,8 +80,7 @@ internal fun SearchResults(
 ) {
     Surface(
         modifier = modifier,
-        elevation = AppBarDefaults.TopAppBarElevation / 2,
-        color = Colors.primarySurface,
+        color = Colors.material.surfaceContainer,
     ) {
         when (state) {
             is ContentState.Searching.Error -> {
@@ -138,7 +138,7 @@ internal fun SearchResults(
     }
 }
 
-@OptIn(ExperimentalMaterialApi::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ListItem(
     item: SearchResult,
@@ -154,13 +154,21 @@ private fun ListItem(
             onLongClick = item.longClickEvent?.let { { onEvent(it) } },
             onClick = { onEvent(item.clickEvent) },
         ),
-        icon = {
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        leadingContent = {
             Icon(
                 imageVector = item.icon,
                 contentDescription = null,
             )
         },
-        secondaryText = item.subtitle?.let { subtitle ->
+        headlineContent = {
+            Text(
+                text = textRef(item.title),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        supportingContent = item.subtitle?.let { subtitle ->
             {
                 Text(
                     text = textRef(subtitle),
@@ -169,20 +177,14 @@ private fun ListItem(
                 )
             }
         },
-        trailing = item.trailingIcon?.let { icon ->
+        trailingContent = item.trailingIcon?.let { icon ->
             {
                 Icon(
                     imageVector = icon,
-                    tint = Colors.onSurfaceWeaker,
+                    tint = Colors.onSurfaceVariant,
                     contentDescription = null,
                 )
             }
         },
-    ) {
-        Text(
-            text = textRef(item.title),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
+    )
 }

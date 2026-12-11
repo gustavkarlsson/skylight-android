@@ -14,21 +14,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.AlertDialog
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.ListItem
-import androidx.compose.material.RadioButton
-import androidx.compose.material.Scaffold
-import androidx.compose.material.Text
-import androidx.compose.material.TopAppBar
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PrivacyTip
@@ -42,9 +35,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import se.gustavkarlsson.skylight.android.service.chance.TriggerLevel
-import se.gustavkarlsson.skylight.android.core.ui.compose.AutoMirroredIcons
+import se.gustavkarlsson.skylight.android.core.ui.compose.FullScreenScaffold
 import se.gustavkarlsson.skylight.android.core.ui.compose.Icons
-import se.gustavkarlsson.skylight.android.core.ui.compose.ScreenBackground
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
 import se.gustavkarlsson.skylight.android.core.ui.compose.collectAsLifecycleAwareState
 import se.gustavkarlsson.skylight.android.core.ui.compose.textRef
 import se.gustavkarlsson.skylight.android.core.common.R as CoreR
@@ -73,14 +66,16 @@ internal class SettingsScreenRenderer @Inject constructor(
 @Composable
 @Preview
 private fun PreviewContent() {
-    Content(
-        notificationLevelText = "At low chance",
-        placesWithTriggerLevelText = "2 places",
-        triggerLevelItems = emptyList(),
-        onTriggerLevelChanged = {},
-        onBackClicked = {},
-        onAboutClicked = {},
-    ) {}
+    SkylightTheme {
+        Content(
+            notificationLevelText = "At low chance",
+            placesWithTriggerLevelText = "2 places",
+            triggerLevelItems = emptyList(),
+            onTriggerLevelChanged = {},
+            onBackClicked = {},
+            onAboutClicked = {},
+        ) {}
+    }
 }
 
 @Composable
@@ -93,39 +88,25 @@ private fun Content(
     onAboutClicked: () -> Unit,
     onPrivacyPolicyClicked: () -> Unit,
 ) {
-    ScreenBackground {
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    windowInsets = WindowInsets.statusBars,
-                    navigationIcon = {
-                        IconButton(onClick = onBackClicked) {
-                            Icon(AutoMirroredIcons.ArrowBack, contentDescription = null)
-                        }
-                    },
-                    title = {
-                        Text(stringResource(CoreR.string.settings))
-                    },
-                )
-            },
-        ) { paddingValues ->
-            Column(
-                modifier = Modifier.padding(paddingValues),
-            ) {
-                TriggerLevelItem(
-                    notificationLevelText,
-                    placesWithTriggerLevelText,
-                    triggerLevelItems,
-                    onTriggerLevelChanged,
-                )
-                AboutItem(onClick = onAboutClicked)
-                PrivacyPolicyItem(onClick = onPrivacyPolicyClicked)
-            }
+    FullScreenScaffold(
+        onBackClick = onBackClicked,
+        title = { Text(stringResource(CoreR.string.settings)) },
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier.padding(paddingValues),
+        ) {
+            TriggerLevelItem(
+                notificationLevelText,
+                placesWithTriggerLevelText,
+                triggerLevelItems,
+                onTriggerLevelChanged,
+            )
+            AboutItem(onClick = onAboutClicked)
+            PrivacyPolicyItem(onClick = onPrivacyPolicyClicked)
         }
     }
 }
 
-@OptIn(ExperimentalMaterialApi::class)
 @Composable
 private fun TriggerLevelItem(
     triggerLevelText: String,
@@ -143,18 +124,19 @@ private fun TriggerLevelItem(
     }
     ListItem(
         modifier = Modifier.clickable { showDialog = true },
-        icon = {
+        leadingContent = {
             Icon(imageVector = Icons.Notifications, contentDescription = null)
         },
-        secondaryText = {
+        headlineContent = {
+            Text(text = stringResource(R.string.notify_title))
+        },
+        supportingContent = {
             Text(placesWithTriggerLevelText)
         },
-        trailing = {
+        trailingContent = {
             Text(triggerLevelText)
         },
-    ) {
-        Text(text = stringResource(R.string.notify_title))
-    }
+    )
 }
 
 @Composable
@@ -194,28 +176,28 @@ private fun SetTriggerLevelAlertDialog(
     )
 }
 
-@OptIn(ExperimentalMaterialApi::class)
 @Composable
 private fun AboutItem(onClick: () -> Unit) {
     ListItem(
         modifier = Modifier.clickable(onClick = onClick),
-        icon = {
+        leadingContent = {
             Icon(imageVector = Icons.Info, contentDescription = null)
         },
-    ) {
-        Text(text = stringResource(CoreR.string.about))
-    }
+        headlineContent = {
+            Text(text = stringResource(CoreR.string.about))
+        },
+    )
 }
 
-@OptIn(ExperimentalMaterialApi::class)
 @Composable
 private fun PrivacyPolicyItem(onClick: () -> Unit) {
     ListItem(
         modifier = Modifier.clickable(onClick = onClick),
-        icon = {
+        leadingContent = {
             Icon(imageVector = Icons.PrivacyTip, contentDescription = null)
         },
-    ) {
-        Text(text = stringResource(CoreR.string.privacy_policy))
-    }
+        headlineContent = {
+            Text(text = stringResource(CoreR.string.privacy_policy))
+        },
+    )
 }

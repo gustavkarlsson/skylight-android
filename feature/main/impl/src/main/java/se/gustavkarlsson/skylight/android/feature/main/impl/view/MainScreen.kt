@@ -1,5 +1,11 @@
 package se.gustavkarlsson.skylight.android.feature.main.impl.view
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.activity.compose.LocalActivity
 import se.gustavkarlsson.skylight.android.core.navigation.goTo
@@ -34,7 +40,6 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
-import se.gustavkarlsson.skylight.android.core.ui.compose.ScreenBackground
 import se.gustavkarlsson.skylight.android.core.ui.compose.ToggleButtonState
 import se.gustavkarlsson.skylight.android.core.ui.compose.collectAsLifecycleAwareState
 
@@ -101,7 +106,7 @@ internal interface MainScreenEntryPoint {
 
 @Composable
 @Preview
-private fun PreviewContent() {
+private fun PreviewContent() = SkylightTheme {
     Content(
         state = ViewState.Ready(
             appBar = AppBarState.PlaceSelected(TextRef.string("Some Place")),
@@ -132,7 +137,7 @@ private fun Content(
     onSettingsClicked: () -> Unit,
     onEvent: (Event) -> Unit,
 ) {
-    ScreenBackground {
+    Box(modifier = Modifier.fillMaxSize().background(Colors.background)) {
         when (state) {
             ViewState.Loading -> Unit
             is ViewState.Ready -> {

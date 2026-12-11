@@ -1,98 +1,92 @@
 package se.gustavkarlsson.skylight.android.core.ui.compose
 
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material.Colors
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Shapes
-import androidx.compose.material.Typography
-import androidx.compose.material.darkColors
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.lightColors
-import androidx.compose.material.primarySurface
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-public data class SkylightColors(
-    val material: Colors,
-    val onSurfaceWeaker: Color,
+/**
+ * The app's colours: the Material [ColorScheme], plus room for colours of our own.
+ */
+@Immutable
+public class SkylightColors internal constructor(
+    public val material: ColorScheme,
 ) {
-    val primary: Color get() = material.primary
-    val primaryVariant: Color get() = material.primaryVariant
-    val secondary: Color get() = material.secondary
-    val secondaryVariant: Color get() = material.secondaryVariant
-    val background: Color get() = material.background
-    val surface: Color get() = material.surface
-    val error: Color get() = material.error
-    val onPrimary: Color get() = material.onPrimary
-    val onSecondary: Color get() = material.onSecondary
-    val onBackground: Color get() = material.onBackground
-    val onSurface: Color get() = material.onSurface
-    val onError: Color get() = material.onError
-    val isLight: Boolean get() = material.isLight
-    val primarySurface: Color get() = material.primarySurface
+    public val primary: Color get() = material.primary
+    public val tertiary: Color get() = material.tertiary
+    public val background: Color get() = material.background
+    public val onBackground: Color get() = material.onBackground
+    public val surface: Color get() = material.surface
+    public val onSurface: Color get() = material.onSurface
+    public val onSurfaceVariant: Color get() = material.onSurfaceVariant
+    public val error: Color get() = material.error
+    public val onError: Color get() = material.onError
 }
 
-// background linked to theme.xml
-private val darkPalette = SkylightColors(
-    material = darkColors(
-        background = Color(0xFF121212),
-        primary = Color(0xFF0F9386),
-        primaryVariant = Color(0xFF55C4B6),
-        secondary = Color(0xFFFF4081),
-        secondaryVariant = Color(0xFFFF79B0),
-        onPrimary = Color.White,
-        onSecondary = Color.White,
-    ),
-    onSurfaceWeaker = Color(0x8AFFFFFF),
+// background linked to the app's colors.xml
+private val darkScheme = darkColorScheme(
+    primary = Color(0xFF82D5C9),
+    onPrimary = Color(0xFF003732),
+    primaryContainer = Color(0xFF005049),
+    onPrimaryContainer = Color(0xFF9EF2E5),
+    secondary = Color(0xFF82D5C9),
+    onSecondary = Color(0xFF003732),
+    secondaryContainer = Color(0xFF005048),
+    onSecondaryContainer = Color(0xFF9EF2E5),
+    tertiary = Color(0xFFFFB0CB),
+    onTertiary = Color(0xFF541D35),
+    tertiaryContainer = Color(0xFF6F334B),
+    onTertiaryContainer = Color(0xFFFFD9E4),
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005),
+    errorContainer = Color(0xFF93000A),
+    onErrorContainer = Color(0xFFFFDAD6),
+    background = Color(0xFF0E1513),
+    onBackground = Color(0xFFDDE4E1),
+    surface = Color(0xFF0E1513),
+    onSurface = Color(0xFFDDE4E1),
+    surfaceVariant = Color(0xFF3F4947),
+    onSurfaceVariant = Color(0xFFBEC9C6),
+    outline = Color(0xFF899390),
+    outlineVariant = Color(0xFF3F4947),
+    scrim = Color(0xFF000000),
+    inverseSurface = Color(0xFFDDE4E1),
+    inverseOnSurface = Color(0xFF2B3230),
+    inversePrimary = Color(0xFF006A61),
+    surfaceDim = Color(0xFF0E1513),
+    surfaceBright = Color(0xFF343A39),
+    surfaceContainerLowest = Color(0xFF090F0E),
+    surfaceContainerLow = Color(0xFF161D1C),
+    surfaceContainer = Color(0xFF1A2120),
+    surfaceContainerHigh = Color(0xFF252B2A),
+    surfaceContainerHighest = Color(0xFF303635),
 )
 
-// background linked to theme.xml
-private val lightPalette = SkylightColors(
-    material = lightColors(
-        background = Color(0xFFFFFFFF),
-        primary = Color(0xFF0F9386),
-        primaryVariant = Color(0xFF55C4B6),
-        secondary = Color(0xFFFF4081),
-        secondaryVariant = Color(0xFFFF79B0),
-        onPrimary = Color.White,
-        onSecondary = Color.White,
-    ),
-    onSurfaceWeaker = Color(0x8A000000),
-)
+private val darkColors = SkylightColors(darkScheme)
 
-private val LocalColors = staticCompositionLocalOf { lightPalette }
+private val LocalColors = staticCompositionLocalOf { darkColors }
 
-private val skylightTypography = Typography().run {
-    val newH6 = h6.copy(fontSize = h6.fontSize * 0.9)
-    copy(h6 = newH6)
-}
-
+/** The app's theme. The app is dark-only, so there is no light variant and no dynamic colour. */
 @Composable
-internal fun SkylightTheme(
-    darkMode: Boolean = isSystemInDarkTheme(),
-    content: @Composable () -> Unit,
-) {
-    val colors = if (darkMode) darkPalette else lightPalette
-    CompositionLocalProvider(
-        LocalColors provides colors,
-    ) {
-        MaterialTheme(
-            colors = colors.material,
-            typography = skylightTypography,
-            content = content,
-        )
+public fun SkylightTheme(content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalColors provides darkColors) {
+        MaterialTheme(colorScheme = darkColors.material) {
+            // Content outside a Surface would otherwise default to black
+            CompositionLocalProvider(LocalContentColor provides darkColors.onBackground, content)
+        }
     }
 }
 
 public val Colors: SkylightColors
     @Composable
     get() = LocalColors.current
-
-internal val Shapes: Shapes
-    @Composable
-    get() = MaterialTheme.shapes
 
 public val Typography: Typography
     @Composable

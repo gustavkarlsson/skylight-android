@@ -1,23 +1,9 @@
 package se.gustavkarlsson.skylight.android.feature.intro.impl
 
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import se.gustavkarlsson.skylight.android.core.navigation.goTo
-import kotlinx.parcelize.Parcelize
-
-import javax.inject.Inject
-import se.gustavkarlsson.skylight.android.core.navigation.Navigator
-import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
-import se.gustavkarlsson.skylight.android.feature.privacypolicy.PrivacyPolicyScreen
-
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -25,10 +11,18 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import kotlinx.parcelize.Parcelize
+import se.gustavkarlsson.skylight.android.core.navigation.Navigator
 import se.gustavkarlsson.skylight.android.core.navigation.Screen
 import se.gustavkarlsson.skylight.android.core.navigation.Screen.ScreenId
-import se.gustavkarlsson.skylight.android.core.ui.compose.LargeDialog
-import se.gustavkarlsson.skylight.android.core.ui.compose.ScreenBackground
+import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
+import se.gustavkarlsson.skylight.android.core.navigation.goTo
+import se.gustavkarlsson.skylight.android.core.ui.compose.FullScreenDialog
+import se.gustavkarlsson.skylight.android.core.ui.compose.FullScreenDialogActions
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
+import se.gustavkarlsson.skylight.android.feature.privacypolicy.PrivacyPolicyScreen
+import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.common.R as CoreR
 import se.gustavkarlsson.skylight.android.core.ui.R as UiR
 
@@ -54,10 +48,12 @@ internal class IntroScreenRenderer @Inject constructor(
 @Composable
 @Preview
 private fun PreviewContent() {
-    Content(
-        onPrivacyPolicyClicked = {},
-        onContinueClicked = {},
-    )
+    SkylightTheme {
+        Content(
+            onPrivacyPolicyClicked = {},
+            onContinueClicked = {},
+        )
+    }
 }
 
 @Composable
@@ -65,30 +61,28 @@ private fun Content(
     onPrivacyPolicyClicked: () -> Unit,
     onContinueClicked: () -> Unit,
 ) {
-    ScreenBackground {
-        LargeDialog(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(WindowInsets.systemBars.asPaddingValues())
-                .padding(vertical = 16.dp, horizontal = 32.dp),
-            image = {
-                Spacer(modifier = Modifier.height(64.dp))
-                Image(
-                    modifier = Modifier.fillMaxWidth(0.6f),
-                    painter = painterResource(UiR.drawable.app_logo),
-                    contentScale = ContentScale.FillWidth,
-                    contentDescription = null,
-                )
-                Spacer(modifier = Modifier.height(32.dp))
-            },
-            title = stringResource(R.string.intro_title),
-            description = stringResource(R.string.intro_desc),
-            primaryActionText = stringResource(R.string.intro_continue),
-            onClickPrimaryAction = onContinueClicked,
-            secondaryActionText = stringResource(CoreR.string.privacy_policy),
-            onClickSecondaryAction = onPrivacyPolicyClicked,
-        )
-    }
+    FullScreenDialog(
+        image = {
+            Image(
+                modifier = Modifier
+                    .widthIn(max = 240.dp)
+                    .fillMaxWidth(),
+                painter = painterResource(UiR.drawable.app_logo),
+                contentScale = ContentScale.FillWidth,
+                contentDescription = null,
+            )
+        },
+        title = { Text(stringResource(R.string.intro_title)) },
+        body = { Text(stringResource(R.string.intro_desc)) },
+        actions = {
+            FullScreenDialogActions(
+                primaryText = stringResource(R.string.intro_continue),
+                onPrimaryClick = onContinueClicked,
+                secondaryText = stringResource(CoreR.string.privacy_policy),
+                onSecondaryClick = onPrivacyPolicyClicked,
+            )
+        },
+    )
 }
 
 @Parcelize

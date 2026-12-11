@@ -227,6 +227,7 @@ dependencies {
 
     // Compose
     implementation(libs.compose.animation)
+    implementation(libs.compose.foundation)
 
     // Navigation
     implementation(libs.navigation3.runtime)
