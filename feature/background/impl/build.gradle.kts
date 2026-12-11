@@ -16,7 +16,6 @@ dependencies {
     testImplementation(libs.assertk) {
         exclude("org.jetbrains.kotlin")
     }
-    implementation(libs.androidx.annotation)
     implementation(libs.androidx.core.ktx)
     implementation(libs.textref)
     implementation(libs.arrow.core)
