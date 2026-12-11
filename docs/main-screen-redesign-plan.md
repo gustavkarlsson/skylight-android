@@ -97,11 +97,11 @@ Each PR builds on the one before it and leaves the app working.
 
 ## PR 1: Chance breakdown and timeline
 
-- [ ] Add a `Factor` enum (Kp index, darkness, weather, location) and a breakdown of a report to `service:aurora`'s api: each factor's chance, the overall chance and the limiting factor. `CompleteAuroraReportEvaluator` computes it, so the formula stays in one place
-- [ ] Tests for the limiting factor, including when `kp × location` is the lowest term, when two factors tie, and that there is none at a high chance
-- [ ] Add the chance colour scale to `SkylightColors` in `core:ui-compose` (a function from chance to colour), and use it in the factor cards' progress bars for now
-- [ ] Map the forecast to a chance per slider step in `feature:main:impl` (one `atTime` per step), and pick the best time: highest chance, earliest on ties, none if no step has a chance above none
-- [ ] Tests for the timeline and best time with a fake forecast
+- [x] Add a `Factor` enum (Kp index, darkness, weather, location) and a breakdown of a report to `service:aurora`'s api: each factor's chance, the overall chance and the limiting factor. `CombiningAuroraChanceEvaluator` computes it as `AuroraChanceEvaluator`, replacing `ChanceEvaluator<CompleteAuroraReport>`, so the formula stays in one place
+- [x] Tests for the limiting factor, including when `kp × location` is the lowest term, when two factors tie, and that there is none at a high chance
+- [x] Add the chance colour scale to `SkylightColors` in `core:ui-compose` (a function from chance to colour), and use it in the factor cards' progress bars for now
+- [x] Map the forecast to a chance per slider step in `feature:main:impl` (one `atTime` per step, the current report for now), and pick the best time: highest chance, earliest on ties, none if no step has a chance above none. Both go in `TimeSliderState`, unused until PR 3
+- [x] Tests for the timeline and best time with a fake forecast
 
 ## PR 2: Star diagram
 

@@ -131,8 +131,22 @@ internal class StateToViewStateMapper @Inject constructor(
             errorBannerData = createErrorBannerData(state),
             notificationsButtonState = createNotificationButtonState(state),
             factorItems = createFactorItems(report),
-            timeSlider = timeSlider?.let {
-                TimeSliderState(it.times, it.selectedIndex, timeLabelFormatter.format(selectedTime))
+            timeSlider = timeSlider?.let { slider ->
+                val chanceTimeline = createChanceTimeline(slider.times) { time ->
+                    val reportAtTime = if (time == null) {
+                        state.selectedAuroraReport.toCompleteAuroraReport()
+                    } else {
+                        forecastReport.atTime(time)
+                    }
+                    reportAtTime?.let { auroraChanceEvaluator.evaluate(it).chance }
+                }
+                TimeSliderState(
+                    times = slider.times,
+                    selectedIndex = slider.selectedIndex,
+                    label = timeLabelFormatter.format(selectedTime),
+                    chances = chanceTimeline.chances.map { it?.value },
+                    bestIndex = chanceTimeline.bestIndex,
+                )
             },
             onNotificationClickedEvent = createOnNotificationClickedEvent(state),
         )
