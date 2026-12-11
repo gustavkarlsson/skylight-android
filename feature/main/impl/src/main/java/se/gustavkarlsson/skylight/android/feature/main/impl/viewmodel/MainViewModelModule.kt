@@ -8,18 +8,13 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ViewModelComponent
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.scopes.ViewModelScoped
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.channels.ReceiveChannel
-import kotlinx.coroutines.channels.SendChannel
 import se.gustavkarlsson.conveyor.Action
 import se.gustavkarlsson.conveyor.Store
 import se.gustavkarlsson.skylight.android.core.common.entities.Loading
 import se.gustavkarlsson.skylight.android.feature.main.impl.R
-import se.gustavkarlsson.skylight.android.feature.main.impl.state.ContinuouslySearchAction
 import se.gustavkarlsson.skylight.android.feature.main.impl.state.FinishLoadingAction
 import se.gustavkarlsson.skylight.android.feature.main.impl.state.LocationServiceStatusAction
 import se.gustavkarlsson.skylight.android.feature.main.impl.state.PermissionsAction
-import se.gustavkarlsson.skylight.android.feature.main.impl.state.Search
 import se.gustavkarlsson.skylight.android.feature.main.impl.state.State
 import se.gustavkarlsson.skylight.android.feature.main.impl.state.StreamCurrentLocationAction
 import se.gustavkarlsson.skylight.android.feature.main.impl.state.StreamCurrentLocationNameAction
@@ -29,26 +24,11 @@ import se.gustavkarlsson.skylight.android.feature.main.impl.state.StreamSelected
 import se.gustavkarlsson.skylight.android.feature.main.impl.state.StreamTriggerLevelsAction
 import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraReport
 import se.gustavkarlsson.skylight.android.core.permissions.PermissionChecker
-import se.gustavkarlsson.skylight.android.core.ui.compose.SearchFieldState
 import javax.inject.Qualifier
 
 @Module
 @InstallIn(ViewModelComponent::class)
 internal object MainViewModelModule {
-    @Provides
-    @ViewModelScoped
-    fun provideSearchChannel(): Channel<SearchFieldState> = Channel(Channel.CONFLATED)
-
-    @Provides
-    fun provideSearchSendChannel(
-        channel: Channel<SearchFieldState>,
-    ): SendChannel<SearchFieldState> = channel
-
-    @Provides
-    fun provideSearchReceiveChannel(
-        channel: Channel<SearchFieldState>,
-    ): ReceiveChannel<SearchFieldState> = channel
-
     @Provides
     fun startActions(
         permissionsAction: PermissionsAction,
@@ -57,7 +37,6 @@ internal object MainViewModelModule {
         streamSelectedPlaceAction: StreamSelectedPlaceAction,
         streamPlacesAction: StreamPlacesAction,
         streamCurrentLocationAction: StreamCurrentLocationAction,
-        continuouslySearchAction: ContinuouslySearchAction,
         streamReportsAction: StreamReportsLiveAction,
         streamCurrentLocationNameAction: StreamCurrentLocationNameAction,
         finishLoadingAction: FinishLoadingAction,
@@ -69,7 +48,6 @@ internal object MainViewModelModule {
         streamCurrentLocationAction,
         streamReportsAction,
         streamTriggerLevelsAction,
-        continuouslySearchAction,
         streamCurrentLocationNameAction,
         finishLoadingAction,
     )
@@ -86,7 +64,6 @@ internal object MainViewModelModule {
         selectedAuroraReport = LoadableAuroraReport.LOADING,
         selectedForecastReport = null,
         selectedTime = null,
-        search = Search.Inactive,
         places = null,
         settings = null,
     )

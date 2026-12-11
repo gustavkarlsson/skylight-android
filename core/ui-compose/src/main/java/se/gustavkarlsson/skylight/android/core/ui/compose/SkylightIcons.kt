@@ -7,13 +7,15 @@ import androidx.annotation.DrawableRes
  * `painterResource`.
  */
 public object SkylightIcons {
+    @DrawableRes public val Add: Int = R.drawable.ic_add
+
     @DrawableRes public val ArrowBack: Int = R.drawable.ic_arrow_back
 
     @DrawableRes public val Close: Int = R.drawable.ic_close
 
-    @DrawableRes public val History: Int = R.drawable.ic_history
-
     @DrawableRes public val Info: Int = R.drawable.ic_info
+
+    @DrawableRes public val List: Int = R.drawable.ic_list
 
     @DrawableRes public val LocationOn: Int = R.drawable.ic_location_on
 
@@ -24,6 +26,8 @@ public object SkylightIcons {
     @DrawableRes public val NotificationsFilled: Int = R.drawable.ic_notifications_filled
 
     @DrawableRes public val PrivacyTip: Int = R.drawable.ic_privacy_tip
+
+    @DrawableRes public val Save: Int = R.drawable.ic_save
 
     @DrawableRes public val Search: Int = R.drawable.ic_search
 

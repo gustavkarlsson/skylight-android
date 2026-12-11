@@ -18,10 +18,11 @@ Credentials are kept out of git. Without them:
 | `app/google-services.json` | Download the file from the Firebase console and put it there |
 | `openweathermap_api_key` (`service:weather:impl`) | Set it as a Gradle property |
 | `mapbox_api_key` (`service:geocoder:impl`) | Set it as a Gradle property |
+| `google_maps_api_key` (`feature:placesearch:impl`) | Set it as a Gradle property. Without it, the place search map stays blank |
 
 A Gradle property can be set in any of these places:
 - `~/.gradle/gradle.properties`;
-- the module's own `gradle.properties` (gitignored in both modules);
+- the module's own `gradle.properties` (gitignored in each of these modules);
 - an `ORG_GRADLE_PROJECT_<name>` env var.
 
 Prefer `~/.gradle/gradle.properties`: every checkout and worktree then gets the same keys, so they share build cache entries.

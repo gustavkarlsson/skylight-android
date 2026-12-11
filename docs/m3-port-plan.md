@@ -103,12 +103,13 @@ Two new screens replace the search field and top bar on the main screen. Source:
 
 This is the largest port. It depends on PR 2's scaffold and dialog components.
 
-- [ ] Create `feature/placeselect/{api,impl}` and `feature/placesearch/{api,impl}` (see the `architecture` skill)
-- [ ] Add Navigation 3 routes and wire them from the main screen
-- [ ] Rewrite both Conveyor-store ViewModels as Hilt ViewModels
-- [ ] Add `google_maps_api_key` as a Gradle property, and document it in CLAUDE.md's setup table and in CI
-- [ ] Remove the search field, search results and top bar from the main screen (m3's `492f75e0` removed about 1,160 lines)
-- [ ] Keep showing the reverse-geocoded name for "Your location" once the top bar is gone; master shows it in the toolbar title today, and m3 moved it into the content (`c6805fb4`)
+- [x] Create `feature/placeselect/{api,impl}` and `feature/placesearch/{api,impl}` (see the `architecture` skill)
+- [x] Add Navigation 3 routes and wire them from the main screen. Main stays the root; place select is pushed on top of it from the top bar, and also on start when your location is selected without permission and there are saved places or the permission can't be asked for. Picking or saving a place returns to main
+- [x] Rewrite both Conveyor-store ViewModels as Hilt ViewModels
+- [x] Add `google_maps_api_key` as a Gradle property, and document it in CLAUDE.md's setup table and in CI
+- [x] Remove the search field and search results from the main screen. A slim top bar stays, with buttons for places and settings
+- [x] Keep showing the reverse-geocoded name for "Your location": it stays in main's top bar title, and place select shows it too
+- Changed from m3: place search doesn't ask for location permission; it shows your location only if permission is already granted
 
 ## Later: Main screen redesign
 
