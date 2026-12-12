@@ -117,7 +117,11 @@ internal data class FactorItem(
     /**
      * What the value means for seeing the aurora, or why there is none.
      */
-    val takeawayText: TextRef,
+    val takeaway: Takeaway,
+    /**
+     * Null if there is nothing to show, such as while the forecast is missing.
+     */
+    val chart: FactorChart?,
     val descriptionText: TextRef,
     /**
      * The factor's own chance (0..1), or null while loading or after an error.
@@ -128,6 +132,11 @@ internal data class FactorItem(
      */
     val errorText: TextRef?,
 )
+
+/**
+ * @property highlights The parts of [text] to highlight, such as times and values.
+ */
+internal data class Takeaway(val text: TextRef, val highlights: List<TextRef> = emptyList())
 
 internal sealed interface Event {
     data class SetNotifications(val place: Place, val enabled: Boolean) : Event

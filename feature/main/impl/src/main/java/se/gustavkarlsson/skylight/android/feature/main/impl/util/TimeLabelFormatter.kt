@@ -5,7 +5,9 @@ import kotlinx.datetime.toJavaZoneId
 import se.gustavkarlsson.skylight.android.core.time.Time
 import se.gustavkarlsson.skylight.android.feature.main.impl.R
 import java.time.ZonedDateTime
+import java.time.chrono.IsoChronology
 import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeFormatterBuilder
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
@@ -37,23 +39,42 @@ internal class TimeLabelFormatter(
      * Formats the day of a time, such as "Sun".
      */
     fun formatDay(time: Instant): TextRef {
-        val dateTime = time.toJavaInstant().atZone(this.time.timeZone().toJavaZoneId())
-        return TextRef.string(dateTime.formatWeekday(TextStyle.SHORT, locale()))
+        return TextRef.string(time.toLocal().formatWeekday(TextStyle.SHORT, locale()))
+    }
+
+    /**
+     * Formats only the clock time, such as "22:30".
+     */
+    fun formatClockTime(time: Instant): TextRef {
+        val formatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale())
+        return TextRef.string(formatter.format(time.toLocal()))
+    }
+
+    /**
+     * Formats the hour of a time, such as "22" or "10 PM".
+     */
+    fun formatHour(time: Instant): TextRef {
+        val locale = locale()
+        val clockPattern = DateTimeFormatterBuilder
+            .getLocalizedDateTimePattern(null, FormatStyle.SHORT, IsoChronology.INSTANCE, locale)
+        val hourPattern = if ('H' in clockPattern) "HH" else "h a"
+        return TextRef.string(DateTimeFormatter.ofPattern(hourPattern, locale).format(time.toLocal()))
     }
 
     private fun format(selectedTime: Instant?, weekdayStyle: TextStyle, useTomorrow: Boolean): TextRef {
         if (selectedTime == null) return TextRef.stringRes(R.string.right_now)
-        val zone = time.timeZone().toJavaZoneId()
         val locale = locale()
-        val dateTime = selectedTime.toJavaInstant().atZone(zone)
+        val dateTime = selectedTime.toLocal()
         val clockTime = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).format(dateTime)
-        val days = dateTime.toLocalDate().toEpochDay() - time.now().toJavaInstant().atZone(zone).toLocalDate().toEpochDay()
+        val days = dateTime.toLocalDate().toEpochDay() - time.now().toLocal().toLocalDate().toEpochDay()
         return when {
             days == 0L -> TextRef.stringRes(R.string.time_today, clockTime)
             days == 1L && useTomorrow -> TextRef.stringRes(R.string.time_tomorrow, clockTime)
             else -> TextRef.string("${dateTime.formatWeekday(weekdayStyle, locale)} $clockTime")
         }
     }
+
+    private fun Instant.toLocal(): ZonedDateTime = toJavaInstant().atZone(time.timeZone().toJavaZoneId())
 
     private fun ZonedDateTime.formatWeekday(style: TextStyle, locale: Locale): String =
         dayOfWeek.getDisplayName(style, locale).replaceFirstChar { it.titlecase(locale) }

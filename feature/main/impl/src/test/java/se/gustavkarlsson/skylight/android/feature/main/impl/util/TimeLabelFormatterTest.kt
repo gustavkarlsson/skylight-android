@@ -13,13 +13,11 @@ import kotlin.time.Instant
 class TimeLabelFormatterTest {
 
     // 23:10 in Stockholm, 22:10 UTC
-    private val formatter = TimeLabelFormatter(
-        time = object : Time {
-            override fun now(): Instant = Instant.parse("2026-12-21T22:10:00Z")
-            override fun timeZone(): TimeZone = TimeZone.of("Europe/Stockholm")
-        },
-        locale = { Locale.UK },
-    )
+    private val time = object : Time {
+        override fun now(): Instant = Instant.parse("2026-12-21T22:10:00Z")
+        override fun timeZone(): TimeZone = TimeZone.of("Europe/Stockholm")
+    }
+    private val formatter = TimeLabelFormatter(time, locale = { Locale.UK })
 
     @Test
     fun nullIsRightNow() {
@@ -60,5 +58,18 @@ class TimeLabelFormatterTest {
     @Test
     fun dayIsTheLocalWeekday() {
         assertThat(formatter.formatDay(Instant.parse("2026-12-21T23:00:00Z"))).isEqualTo(TextRef.string("Tue"))
+    }
+
+    @Test
+    fun clockTimeHasNoDay() {
+        assertThat(formatter.formatClockTime(Instant.parse("2026-12-23T20:30:00Z"))).isEqualTo(TextRef.string("21:30"))
+    }
+
+    @Test
+    fun hourFollowsTheLocalesClock() {
+        val time = Instant.parse("2026-12-23T20:00:00Z")
+
+        assertThat(formatter.formatHour(time)).isEqualTo(TextRef.string("21"))
+        assertThat(TimeLabelFormatter(this.time, locale = { Locale.US }).formatHour(time)).isEqualTo(TextRef.string("9 PM"))
     }
 }
