@@ -49,7 +49,7 @@ The badge of the factor shown in the sheet is marked:
 | --- | --- | --- |
 | Hidden | No factor is limiting and the sheet isn't expanded | Nothing. The time bar moves down to the bottom |
 | Peeking | A factor is limiting and the sheet isn't expanded | The limiting factor: icon, name, an amber "Limiting factor" chip and a one-line takeaway |
-| Open | Dragged up from the peek, the peek was tapped, or a badge was tapped | That factor's details. As tall as the content, up to about half the screen in portrait, where it scrolls |
+| Open | Dragged up from the peek, the peek was tapped, or a badge was tapped | That factor's details. As tall as the content, up to the top app bar. If that still isn't enough, it scrolls |
 
 - Tapping another badge while the sheet is open switches it to that factor.
 - Dragging it down collapses it to the peek (back to the limiting factor), or hides it if nothing is limiting.
@@ -136,7 +136,7 @@ Each PR builds on the one before it and leaves the app working.
 
 ## PR 5: Factor charts
 
-- [x] Check that the open sheet leaves enough of the star visible with the charts in it. In portrait it takes up at most 53% of the height and scrolls, so every badge but the bottom one stays visible
+- [x] Let the open sheet grow as tall as its content, over the star if needed, up to the top app bar. It only scrolls if that still isn't enough
 - [x] Weather: hourly clear-sky bars for 12 hours from the selected time, the "clears" marker and sentence when the sky clears within that window
 - [x] Kp index: the 0–9 scale with the "enough here" line, forecast bars in 3-hour blocks, and a sentence about the peak if it's at least half a step higher than at the selected time. The bars always start now, and those before the selected time are dimmed
 - [x] Darkness: the sun curve for 24 hours from the selected time with horizon and "dark enough" lines; the "dark enough until/from" sentence, with special cases for polar night and midnight sun
