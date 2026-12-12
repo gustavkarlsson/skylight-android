@@ -6,6 +6,7 @@ import se.gustavkarlsson.skylight.android.service.aurora.AuroraChanceEvaluator
 import se.gustavkarlsson.skylight.android.service.aurora.CompleteAuroraReport
 import se.gustavkarlsson.skylight.android.service.aurora.Factor
 import se.gustavkarlsson.skylight.android.service.aurora.FactorChances
+import se.gustavkarlsson.skylight.android.service.aurora.activityChance
 import se.gustavkarlsson.skylight.android.service.chance.ChanceEvaluator
 import se.gustavkarlsson.skylight.android.service.chance.ChanceLevel
 import se.gustavkarlsson.skylight.android.service.darkness.Darkness
@@ -35,7 +36,7 @@ internal class CombiningAuroraChanceEvaluator @Inject constructor(
         // minBy keeps the first of equal values, so both lists are in TIE_ORDER
         val activityFactor = listOf(Factor.GEOMAG_LOCATION, Factor.KP_INDEX).minBy { factorChances[it] }
         val terms = listOf(
-            activityFactor to factorChances.kpIndex * factorChances.geomagLocation,
+            activityFactor to activityChance(factorChances.kpIndex, factorChances.geomagLocation),
             Factor.DARKNESS to factorChances.darkness,
             Factor.WEATHER to factorChances.weather,
         ).sortedBy { (factor, _) -> TIE_ORDER.indexOf(factor) }
