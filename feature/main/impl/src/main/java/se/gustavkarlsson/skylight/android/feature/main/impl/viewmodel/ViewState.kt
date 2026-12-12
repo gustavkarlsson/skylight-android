@@ -58,7 +58,7 @@ internal data class BannerData(
 )
 
 /**
- * A slider over [times], where null is now.
+ * A time bar over [times], where null is now.
  */
 internal data class TimeSliderState(
     val times: List<Instant?>,
@@ -72,7 +72,35 @@ internal data class TimeSliderState(
      * The index in [times] with the best chance, or null if no time has any chance.
      */
     val bestIndex: Int?,
-)
+    /**
+     * The time at [bestIndex], or null if there is none.
+     */
+    val bestLabel: TextRef?,
+    val dayLabels: List<DayLabel>,
+) {
+    /**
+     * Selects the time before the selected one, or null if it's the first.
+     */
+    val selectEarlier: Event.SelectTime? get() = selectIndex(selectedIndex - 1)
+
+    /**
+     * Selects the time after the selected one, or null if it's the last.
+     */
+    val selectLater: Event.SelectTime? get() = selectIndex(selectedIndex + 1)
+
+    /**
+     * Selects the time with the best chance, or null if there is none.
+     */
+    val selectBest: Event.SelectTime? get() = bestIndex?.let { selectIndex(it) }
+
+    private fun selectIndex(index: Int): Event.SelectTime? =
+        if (index in times.indices) Event.SelectTime(times[index]) else null
+}
+
+/**
+ * The name of a day that starts at [index] in [TimeSliderState.times].
+ */
+internal data class DayLabel(val index: Int, val text: TextRef)
 
 internal data class FactorItem(
     val factor: Factor,

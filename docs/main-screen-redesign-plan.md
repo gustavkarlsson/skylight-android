@@ -116,12 +116,12 @@ Each PR builds on the one before it and leaves the app working.
 
 ## PR 3: Time bar
 
-- [ ] Draw the gradient track, glow and thumb in a custom track and thumb on the M3 `Slider`, so its drag, keyboard and accessibility handling are kept, and keep `systemGestureExclusion`
-- [ ] Best-time star above the track and day labels at midnights
-- [ ] Header row: arrow buttons around the selected time that step 30 minutes and are disabled at the ends, and the "Best" chip, which selects the best time. The chip and the star are hidden when there's no best time
-- [ ] Tests for stepping, including at both ends of the range
-- [ ] The slider's state description includes the chance level at the selected time, such as "Today 23:00, medium chance"
-- [ ] Hidden while the forecast is missing, as the slider is today
+- [x] Draw the gradient track, glow and thumb in a custom track and thumb on the M3 `Slider`, so its drag, keyboard and accessibility handling are kept, and keep `systemGestureExclusion`
+- [x] Best-time star above the track and day labels at midnights
+- [x] Header row: arrow buttons around the selected time that step 30 minutes and are disabled at the ends, and the "Best" chip, which selects the best time. The chip and the star are hidden when there's no best time
+- [x] Tests for stepping, including at both ends of the range
+- [x] The slider's state description includes the chance level at the selected time, such as "Today 23:00, medium chance"
+- [x] Hidden while the forecast is missing, as the slider is today
 
 ## PR 4: Bottom sheet
 

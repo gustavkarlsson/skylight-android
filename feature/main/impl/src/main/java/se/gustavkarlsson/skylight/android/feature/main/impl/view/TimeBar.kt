@@ -1,0 +1,407 @@
+package se.gustavkarlsson.skylight.android.feature.main.impl.view
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.systemGestureExclusion
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.ioki.textref.TextRef
+import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
+import se.gustavkarlsson.skylight.android.core.ui.compose.Typography
+import se.gustavkarlsson.skylight.android.core.ui.compose.textRef
+import se.gustavkarlsson.skylight.android.feature.main.impl.R
+import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.DayLabel
+import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.Event
+import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.TimeSliderState
+import kotlin.math.roundToInt
+import kotlin.math.sin
+
+private const val GLOW_ALPHA = 0.7f
+private const val STAR_GLOW_ALPHA = 0.5f
+
+private val TrackHeight = 8.dp
+private val GlowRadius = 20.dp
+private val ThumbWidth = 4.dp
+private val ThumbHeight = 30.dp
+private val StarSize = 14.dp
+private val StarGlowRadius = 12.dp
+private val StarDistance = 20.dp
+
+/**
+ * A slider over the times in [state], with its track coloured by the aurora chance at each of them.
+ */
+@Composable
+internal fun TimeBar(
+    state: TimeSliderState,
+    chanceLevelText: TextRef,
+    onEvent: (Event) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier) {
+        TimeHeader(
+            modifier = Modifier
+                .fillMaxWidth()
+                // The arrow buttons have some space of their own
+                .padding(start = 8.dp, end = 16.dp),
+            state = state,
+            onEvent = onEvent,
+        )
+        TimeSlider(
+            modifier = Modifier.padding(horizontal = 24.dp),
+            state = state,
+            chanceLevelText = chanceLevelText,
+            onEvent = onEvent,
+        )
+        DayLabels(
+            modifier = Modifier
+                .fillMaxWidth()
+                // The track is inset by half the thumb
+                .padding(horizontal = 24.dp + ThumbWidth / 2),
+            labels = state.dayLabels,
+            lastIndex = state.times.lastIndex,
+        )
+    }
+}
+
+@Composable
+private fun TimeHeader(
+    state: TimeSliderState,
+    onEvent: (Event) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(
+            // The weights only matter when space is tight. Then the texts wrap.
+            modifier = Modifier.weight(3f, fill = false),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ArrowButton(
+                icon = SkylightIcons.ChevronLeft,
+                description = stringResource(R.string.time_earlier),
+                event = state.selectEarlier,
+                onEvent = onEvent,
+            )
+            Text(
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    // Keeps the right arrow still for most labels, to make it easy to tap repeatedly
+                    .widthIn(min = 112.dp),
+                text = textRef(state.label),
+                style = Typography.titleMedium,
+                textAlign = TextAlign.Center,
+            )
+            ArrowButton(
+                icon = SkylightIcons.ChevronRight,
+                description = stringResource(R.string.time_later),
+                event = state.selectLater,
+                onEvent = onEvent,
+            )
+        }
+        val selectBest = state.selectBest
+        if (selectBest != null && state.bestLabel != null) {
+            AssistChip(
+                modifier = Modifier.weight(2f, fill = false),
+                onClick = { onEvent(selectBest) },
+                label = { Text(textRef(state.bestLabel)) },
+                leadingIcon = {
+                    Icon(
+                        modifier = Modifier.size(18.dp),
+                        painter = painterResource(SkylightIcons.StarFilled),
+                        tint = Colors.tertiary,
+                        contentDescription = null,
+                    )
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ArrowButton(
+    @DrawableRes icon: Int,
+    description: String,
+    event: Event?,
+    onEvent: (Event) -> Unit,
+) {
+    IconButton(
+        enabled = event != null,
+        onClick = { event?.let(onEvent) },
+    ) {
+        Icon(painterResource(icon), contentDescription = description)
+    }
+}
+
+@Composable
+private fun TimeSlider(
+    state: TimeSliderState,
+    chanceLevelText: TextRef,
+    onEvent: (Event) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val title = stringResource(R.string.time_slider)
+    val value = "${textRef(state.label)}, ${textRef(chanceLevelText)}"
+    val lastIndex = state.times.lastIndex
+    // No steps: there are too many to show as ticks. The value still snaps, since it comes from the state.
+    val sliderState = remember(lastIndex) { SliderState(trackRange = 0f..lastIndex.toFloat()) }
+    sliderState.value = state.selectedIndex.toFloat()
+    Slider(
+        state = sliderState,
+        modifier = modifier
+            // Keeps the system back gesture from taking drags that start at the screen edge
+            .systemGestureExclusion()
+            .semantics {
+                contentDescription = title
+                stateDescription = value
+            },
+        onValueChange = { newValue ->
+            val index = newValue.roundToInt().coerceIn(state.times.indices)
+            if (index != state.selectedIndex) {
+                onEvent(Event.SelectTime(state.times[index]))
+            }
+        },
+        thumb = {
+            Box(
+                Modifier
+                    .size(ThumbWidth, ThumbHeight)
+                    .background(Colors.onSurface, CircleShape),
+            )
+        },
+        track = { Track(chances = state.chances, bestIndex = state.bestIndex) },
+    )
+}
+
+@Composable
+private fun Track(
+    chances: List<Double?>,
+    bestIndex: Int?,
+) {
+    val colors = Colors
+    val unknown = colors.material.surfaceContainerHighest
+    val starColor = colors.tertiary
+    val star = painterResource(SkylightIcons.StarFilled)
+    Spacer(
+        Modifier
+            .fillMaxWidth()
+            .height(TrackHeight)
+            .drawWithCache {
+                val trackColors = chances.map { chance -> chance?.let { colors.chance(it.toFloat()) } ?: unknown }
+                // The cube makes only the good hours glow
+                val glowColors = trackColors.zip(chances) { color, chance ->
+                    val strength = (chance ?: 0.0).toFloat()
+                    color.copy(alpha = GLOW_ALPHA * strength * strength * strength)
+                }
+                val trackBrush = Brush.horizontalGradient(trackColors)
+                val glowBrush = Brush.horizontalGradient(glowColors)
+                onDrawBehind {
+                    val mirrored = layoutDirection == LayoutDirection.Rtl
+                    scale(scaleX = if (mirrored) -1f else 1f, scaleY = 1f) {
+                        drawGlow(glowBrush)
+                        drawTrack(trackBrush)
+                        if (bestIndex != null) {
+                            val x = size.width * bestIndex / chances.lastIndex
+                            val center = Offset(x, this.center.y - StarDistance.toPx())
+                            drawCircle(
+                                brush = Brush.radialGradient(
+                                    0f to starColor.copy(alpha = STAR_GLOW_ALPHA),
+                                    1f to starColor.copy(alpha = 0f),
+                                    center = center,
+                                    radius = StarGlowRadius.toPx(),
+                                ),
+                                radius = StarGlowRadius.toPx(),
+                                center = center,
+                            )
+                            val starSize = StarSize.toPx()
+                            translate(center.x - starSize / 2, center.y - starSize / 2) {
+                                with(star) { draw(Size(starSize, starSize), colorFilter = ColorFilter.tint(starColor)) }
+                            }
+                        }
+                    }
+                }
+            },
+    )
+}
+
+private fun DrawScope.drawTrack(brush: Brush) {
+    drawRoundRect(brush, cornerRadius = CornerRadius(size.height / 2))
+}
+
+/** Draws [brush] fading out around the track. A real blur needs Android 12. */
+private fun DrawScope.drawGlow(brush: Brush) {
+    val radius = GlowRadius.toPx()
+    val bounds = Rect(Offset.Zero, size).inflate(radius - size.height / 2)
+    val canvas = drawContext.canvas
+    // The masks must only affect the glow, not what's already behind it
+    canvas.saveLayer(bounds, Paint())
+    drawRect(brush, bounds.topLeft, bounds.size)
+    drawMask(
+        bounds,
+        Brush.verticalGradient(
+            0f to Color.Transparent,
+            0.25f to Color.Black.copy(alpha = 0.2f),
+            0.5f to Color.Black,
+            0.75f to Color.Black.copy(alpha = 0.2f),
+            1f to Color.Transparent,
+            startY = bounds.top,
+            endY = bounds.bottom,
+        ),
+    )
+    val fade = radius / bounds.width
+    drawMask(
+        bounds,
+        Brush.horizontalGradient(
+            0f to Color.Transparent,
+            fade to Color.Black,
+            1f - fade to Color.Black,
+            1f to Color.Transparent,
+            startX = bounds.left,
+            endX = bounds.right,
+        ),
+    )
+    canvas.restore()
+}
+
+private fun DrawScope.drawMask(bounds: Rect, brush: Brush) {
+    drawRect(brush, bounds.topLeft, bounds.size, blendMode = BlendMode.DstIn)
+}
+
+/** The days, each from where it starts on the track. A day that starts too close to the end gets no label. */
+@Composable
+private fun DayLabels(
+    labels: List<DayLabel>,
+    lastIndex: Int,
+    modifier: Modifier = Modifier,
+) {
+    val tickColor = Colors.material.outline
+    Layout(
+        // The slider says the day of the selected time
+        modifier = modifier.clearAndSetSemantics {},
+        content = {
+            labels.forEach { label ->
+                Text(
+                    modifier = Modifier
+                        .drawWithCache {
+                            onDrawBehind {
+                                val x = if (layoutDirection == LayoutDirection.Rtl) size.width else 0f
+                                drawLine(tickColor, Offset(x, 0f), Offset(x, 4.dp.toPx()), strokeWidth = 1.dp.toPx())
+                            }
+                        }
+                        .padding(start = 4.dp),
+                    text = textRef(label.text),
+                    style = Typography.labelMedium,
+                    color = Colors.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
+        },
+    ) { measurables, constraints ->
+        val placeables = measurables.map { it.measure(Constraints()) }
+        layout(constraints.maxWidth, placeables.maxOfOrNull { it.height } ?: 0) {
+            placeables.forEachIndexed { i, placeable ->
+                val x = (constraints.maxWidth * labels[i].index.toFloat() / lastIndex).roundToInt()
+                if (x + placeable.width <= constraints.maxWidth) placeable.placeRelative(x, 0)
+            }
+        }
+    }
+}
+
+internal val PreviewTimeSliderState = run {
+    val chances = List(145) { index -> (0.5 + 0.45 * sin(index / 12.0)).takeIf { index > 0 } }
+    TimeSliderState(
+        times = chances.map { null },
+        selectedIndex = 2,
+        label = TextRef.string("Today 23:00"),
+        chances = chances,
+        bestIndex = 94,
+        bestLabel = TextRef.string("Best: Sun 18:00"),
+        dayLabels = listOf(
+            DayLabel(4, TextRef.string("Sat")),
+            DayLabel(52, TextRef.string("Sun")),
+            DayLabel(100, TextRef.string("Mon")),
+        ),
+    )
+}
+
+@Preview
+@Composable
+private fun PreviewTimeBar() = PreviewTimeBar(PreviewTimeSliderState)
+
+@Preview(widthDp = 320)
+@Composable
+private fun PreviewTimeBarNarrow() = PreviewTimeBar(
+    PreviewTimeSliderState.copy(
+        label = TextRef.string("Tomorrow 10:30 PM"),
+        bestLabel = TextRef.string("Best: Sun 10:30 PM"),
+    ),
+)
+
+@Preview
+@Composable
+private fun PreviewTimeBarNoBestTime() = PreviewTimeBar(
+    PreviewTimeSliderState.copy(
+        selectedIndex = 0,
+        label = TextRef.string("Right now"),
+        chances = PreviewTimeSliderState.chances.map { 0.0 },
+        bestIndex = null,
+        bestLabel = null,
+    ),
+)
+
+@Composable
+private fun PreviewTimeBar(state: TimeSliderState) = SkylightTheme {
+    TimeBar(
+        modifier = Modifier.background(Colors.background),
+        state = state,
+        chanceLevelText = TextRef.string("Medium chance"),
+        onEvent = {},
+    )
+}

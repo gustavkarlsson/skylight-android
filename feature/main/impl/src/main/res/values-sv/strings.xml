@@ -3,6 +3,10 @@
     <string name="right_now">Just nu</string>
     <string name="time_today">Idag %s</string>
     <string name="time_tomorrow">Imorgon %s</string>
+    <string name="time_best">Bäst: %s</string>
+    <string name="time_earlier">Tidigare</string>
+    <string name="time_later">Senare</string>
+    <string name="time_slider">Tid</string>
     <string name="open_settings">Öppna Appinformation</string>
     <string name="grant_permission">Ge behörighet</string>
     <string name="fix">Fixa</string>
