@@ -30,6 +30,7 @@ import se.gustavkarlsson.skylight.android.service.aurora.FactorChances
 import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraReport
 import se.gustavkarlsson.skylight.android.service.chance.Chance
 import se.gustavkarlsson.skylight.android.service.chance.ChanceEvaluator
+import se.gustavkarlsson.skylight.android.service.chance.Formatter
 import se.gustavkarlsson.skylight.android.service.chance.TriggerLevel
 import se.gustavkarlsson.skylight.android.service.darkness.Darkness
 import se.gustavkarlsson.skylight.android.service.geomaglocation.GeomagLocation
@@ -109,17 +110,17 @@ class StateToViewStateMapperTest {
 
     @Test
     fun takeawayFollowsTheChance() {
-        assertThat(map(LOADED).item(Factor.KP_INDEX).takeawayText)
-            .isEqualTo(TextRef.stringRes(R.string.factor_kp_index_takeaway_low))
-        assertThat(map(LOADED).item(Factor.WEATHER).takeawayText)
-            .isEqualTo(TextRef.stringRes(R.string.factor_weather_takeaway_medium))
+        assertThat(map(LOADED).item(Factor.KP_INDEX).takeaway)
+            .isEqualTo(Takeaway(TextRef.stringRes(R.string.factor_kp_index_takeaway_low)))
+        assertThat(map(LOADED).item(Factor.WEATHER).takeaway)
+            .isEqualTo(Takeaway(TextRef.stringRes(R.string.factor_weather_takeaway_medium)))
     }
 
     @Test
     fun errorReplacesTheTakeaway() {
         val item = map(LOADED.copy(weather = Loaded(WeatherError.Connectivity.left()))).item(Factor.WEATHER)
 
-        assertThat(item.takeawayText).isEqualTo(TextRef.stringRes(R.string.cause_connectivity))
+        assertThat(item.takeaway).isEqualTo(Takeaway(TextRef.stringRes(R.string.cause_connectivity)))
         assertThat(item.valueContextText).isNull()
     }
 }
@@ -171,18 +172,34 @@ private fun <T> chanceOf(chance: Double) = object : ChanceEvaluator<T> {
     override fun evaluate(value: T): Chance = Chance(chance)
 }
 
+private val darknessChanceEvaluator = chanceOf<Darkness>(0.3)
+private val geomagLocationChanceEvaluator = chanceOf<GeomagLocation>(0.2)
+private val kpIndexChanceEvaluator = chanceOf<KpIndex>(0.1)
+private val kpIndexFormatter = Formatter<KpIndex> { TextRef.string("3+") }
+private val weatherChanceEvaluator = chanceOf<Weather>(0.4)
+private val timeLabelFormatter = TimeLabelFormatter(FakeTime)
+
 private val mapper = StateToViewStateMapper(
     auroraChanceEvaluator = FakeAuroraChanceEvaluator,
     chanceLevelFormatter = { TextRef.string("Medium") },
-    darknessChanceEvaluator = chanceOf(0.3),
+    darknessChanceEvaluator = darknessChanceEvaluator,
     darknessFormatter = { TextRef.string("100%") },
-    geomagLocationChanceEvaluator = chanceOf(0.2),
+    geomagLocationChanceEvaluator = geomagLocationChanceEvaluator,
     geomagLocationFormatter = { TextRef.string("65°") },
-    kpIndexChanceEvaluator = chanceOf(0.1),
-    kpIndexFormatter = { TextRef.string("3+") },
-    weatherChanceEvaluator = chanceOf(0.4),
+    kpIndexChanceEvaluator = kpIndexChanceEvaluator,
+    kpIndexFormatter = kpIndexFormatter,
+    weatherChanceEvaluator = weatherChanceEvaluator,
     weatherFormatter = { TextRef.string("Clear") },
     backgroundLocationName = "",
     time = FakeTime,
-    timeLabelFormatter = TimeLabelFormatter(FakeTime),
+    timeLabelFormatter = timeLabelFormatter,
+    factorOutlookMapper = FactorOutlookMapper(
+        darknessChanceEvaluator = darknessChanceEvaluator,
+        geomagLocationChanceEvaluator = geomagLocationChanceEvaluator,
+        kpIndexChanceEvaluator = kpIndexChanceEvaluator,
+        kpIndexFormatter = kpIndexFormatter,
+        weatherChanceEvaluator = weatherChanceEvaluator,
+        time = FakeTime,
+        timeLabelFormatter = timeLabelFormatter,
+    ),
 )

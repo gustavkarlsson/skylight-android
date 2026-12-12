@@ -34,7 +34,8 @@ internal class KlausBrunnerDarknessForecastProvider(
     ) : this(
         time = time,
         step = 30.minutes,
-        length = 3.days,
+        // A day more than the other forecasts, to always know when it gets dark or light next
+        length = 4.days,
         pollingInterval = 10.minutes,
     )
 

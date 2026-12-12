@@ -31,3 +31,9 @@ public data class FactorChances(
             Factor.WEATHER -> weather
         }
 }
+
+/**
+ * The combined chance of how strong the aurora is and how close the place is to it. A strong aurora can be seen from
+ * further away, so neither says much on its own.
+ */
+public fun activityChance(kpIndex: Chance, geomagLocation: Chance): Chance = kpIndex * geomagLocation

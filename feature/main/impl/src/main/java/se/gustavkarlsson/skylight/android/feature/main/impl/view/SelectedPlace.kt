@@ -86,6 +86,9 @@ private fun PreviewSelectedPlace(
     )
 }
 
+/** Leaves room for all badges of the star but the bottom one, to switch between them. */
+private const val PORTRAIT_SHEET_FRACTION = 0.53f
+
 @Composable
 internal fun SelectedPlace(
     modifier: Modifier,
@@ -120,7 +123,7 @@ internal fun SelectedPlace(
                     }
                 }
             } else {
-                FactorSheet(Modifier, state, onEvent) { padding ->
+                FactorSheet(Modifier, state, onEvent, maxOpenFraction = PORTRAIT_SHEET_FRACTION) { padding ->
                     Column(Modifier.fillMaxSize().padding(padding)) {
                         Header(state, onEvent)
                         Star(Modifier.weight(1f).fillMaxWidth(), state, onEvent)
@@ -137,6 +140,7 @@ private fun FactorSheet(
     modifier: Modifier,
     state: ContentState.PlaceSelected,
     onEvent: (Event) -> Unit,
+    maxOpenFraction: Float = 1f,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     FactorSheetScaffold(
@@ -144,6 +148,7 @@ private fun FactorSheet(
         state = state.factorSheet,
         items = state.factorItems,
         onEvent = onEvent,
+        maxOpenFraction = maxOpenFraction,
         content = content,
     )
 }
