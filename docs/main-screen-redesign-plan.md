@@ -53,7 +53,7 @@ The badge of the factor shown in the sheet is marked:
 
 - Tapping another badge while the sheet is open switches it to that factor.
 - Dragging it down collapses it to the peek (back to the limiting factor), or hides it if nothing is limiting.
-- A collapse button (a downward chevron) in the header does the same, as does tapping the badge of the factor that's open.
+- A collapse button (a downward chevron) in the header does the same, as does tapping the badge of the factor that's open, or going back.
 
 **Factor details.** All four share a layout:
 

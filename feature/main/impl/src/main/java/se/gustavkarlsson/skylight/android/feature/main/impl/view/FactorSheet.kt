@@ -1,5 +1,6 @@
 package se.gustavkarlsson.skylight.android.feature.main.impl.view
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.ScrollState
@@ -105,6 +106,7 @@ internal fun FactorSheetScaffold(
         enabledValues = setOf(SheetValue.PartiallyExpanded, SheetValue.Expanded),
     )
     KeepInSync(sheetState, state, onEvent)
+    BackHandler(enabled = state.isOpen) { onEvent(state.collapse) }
 
     val shownItem = items.find { it.factor == state.shownFactor }
     val shown = shownItem?.let { ShownFactor(it, isLimiting = it.factor == state.limitingFactor) }
