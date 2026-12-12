@@ -375,10 +375,10 @@ internal class StateToViewStateMapper @Inject constructor(
 @get:StringRes
 private val Factor.title: Int
     get() = when (this) {
-        Factor.KP_INDEX -> R.string.factor_kp_index_title_compact
-        Factor.GEOMAG_LOCATION -> R.string.factor_geomag_location_title_compact
-        Factor.DARKNESS -> R.string.factor_darkness_title_compact
-        Factor.WEATHER -> R.string.factor_weather_title_compact
+        Factor.KP_INDEX -> R.string.factor_kp_index_title
+        Factor.GEOMAG_LOCATION -> R.string.factor_geomag_location_title
+        Factor.DARKNESS -> R.string.factor_darkness_title
+        Factor.WEATHER -> R.string.factor_weather_title
     }
 
 @get:StringRes
