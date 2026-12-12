@@ -86,9 +86,9 @@ private const val INTERRUPTED_RETRY_MILLIS = 100L
 
 /**
  * Shows [content] with a bottom sheet over it, which explains the factor that [state] says. The sheet peeks, hides or
- * opens along with [state], and reports back when the user drags it.
+ * opens along with [state], and reports back when the user drags it. It opens as far as its content needs, and scrolls if
+ * that's more than the whole height.
  *
- * @param maxOpenFraction How much of the height the open sheet can take up. Content that doesn't fit scrolls.
  * @param content What's under the sheet. Gets the space that the sheet takes up while collapsed as padding.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -98,7 +98,6 @@ internal fun FactorSheetScaffold(
     items: List<FactorItem>,
     onEvent: (Event) -> Unit,
     modifier: Modifier = Modifier,
-    maxOpenFraction: Float = 1f,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val sheetState = rememberBottomSheetState(
@@ -142,7 +141,7 @@ internal fun FactorSheetScaffold(
                     if (!state.isOpen) scrollState.animateScrollTo(0)
                 }
                 val handleHeight = DragHandlePadding * 2 + DragHandleHeight
-                val maxHeight = with(density) { (scaffoldHeight * maxOpenFraction).toDp() } - handleHeight
+                val maxHeight = with(density) { scaffoldHeight.toDp() } - handleHeight
                 FactorDetails(
                     modifier = if (scaffoldHeight > 0) Modifier.heightIn(max = maxHeight) else Modifier,
                     item = lastShown.item,
