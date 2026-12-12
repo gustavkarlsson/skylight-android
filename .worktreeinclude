@@ -1,0 +1,6 @@
+# Git-ignored files that worktree_setup.sh copies from the main checkout to a new worktree.
+# Uses .gitignore syntax.
+/app/google-services.json
+/service/weather/impl/gradle.properties
+/service/geocoder/impl/gradle.properties
+/feature/placesearch/impl/gradle.properties
