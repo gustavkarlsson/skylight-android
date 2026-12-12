@@ -86,9 +86,41 @@ class StateToViewStateMapperTest {
     }
 
     @Test
-    fun passesOnTheSelectedFactor() {
-        assertThat(map(LOADED, selectedFactor = null).selectedFactor).isNull()
-        assertThat(map(LOADED, selectedFactor = Factor.WEATHER).selectedFactor).isEqualTo(Factor.WEATHER)
+    fun sheetHasTheLimitingAndTheSelectedFactor() {
+        assertThat(map(LOADED, selectedFactor = null).factorSheet)
+            .isEqualTo(FactorSheetState(limitingFactor = Factor.KP_INDEX, openFactor = null))
+        assertThat(map(LOADED, selectedFactor = Factor.WEATHER).factorSheet)
+            .isEqualTo(FactorSheetState(limitingFactor = Factor.KP_INDEX, openFactor = Factor.WEATHER))
+    }
+
+    @Test
+    fun nothingIsLimitingWhileLoading() {
+        assertThat(map(LOADED.copy(darkness = Loading)).factorSheet.limitingFactor).isNull()
+    }
+
+    @Test
+    fun weatherDetailsHaveTheCloudCover() {
+        val item = map(LOADED).item(Factor.WEATHER)
+
+        assertThat(item.detailedValueText).isEqualTo(TextRef.stringRes(R.string.factor_weather_detailed_value, 10))
+        assertThat(item.valueContextText)
+            .isEqualTo(TextRef.stringRes(R.string.factor_weather_context, TextRef.stringRes(R.string.right_now)))
+    }
+
+    @Test
+    fun takeawayFollowsTheChance() {
+        assertThat(map(LOADED).item(Factor.KP_INDEX).takeawayText)
+            .isEqualTo(TextRef.stringRes(R.string.factor_kp_index_takeaway_low))
+        assertThat(map(LOADED).item(Factor.WEATHER).takeawayText)
+            .isEqualTo(TextRef.stringRes(R.string.factor_weather_takeaway_medium))
+    }
+
+    @Test
+    fun errorReplacesTheTakeaway() {
+        val item = map(LOADED.copy(weather = Loaded(WeatherError.Connectivity.left()))).item(Factor.WEATHER)
+
+        assertThat(item.takeawayText).isEqualTo(TextRef.stringRes(R.string.cause_connectivity))
+        assertThat(item.valueContextText).isNull()
     }
 }
 
@@ -131,7 +163,7 @@ private object FakeTime : Time {
 private object FakeAuroraChanceEvaluator : AuroraChanceEvaluator {
     override fun evaluate(report: CompleteAuroraReport): AuroraChance {
         val chance = Chance(0.5)
-        return AuroraChance(chance, FactorChances(chance, chance, chance, chance), limitingFactor = null)
+        return AuroraChance(chance, FactorChances(chance, chance, chance, chance), limitingFactor = Factor.KP_INDEX)
     }
 }
 

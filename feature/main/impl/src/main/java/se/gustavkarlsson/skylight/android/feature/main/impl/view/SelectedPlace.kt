@@ -19,10 +19,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -35,6 +39,8 @@ import com.ioki.textref.TextRef
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.BannerData
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.ContentState
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.Event
+import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.FactorSheetState
+import se.gustavkarlsson.skylight.android.service.aurora.Factor
 import se.gustavkarlsson.skylight.android.core.ui.compose.Banner
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
@@ -47,12 +53,22 @@ import java.util.Locale
 @Composable
 private fun PreviewSelectedPlacePortrait() = PreviewSelectedPlace()
 
+@Preview(widthDp = 412, heightDp = 780)
+@Composable
+private fun PreviewSelectedPlaceOpen() = PreviewSelectedPlace(FactorSheetState(Factor.WEATHER, Factor.WEATHER))
+
+@Preview(widthDp = 412, heightDp = 780)
+@Composable
+private fun PreviewSelectedPlaceNothingLimiting() = PreviewSelectedPlace(FactorSheetState(null, null))
+
 @Preview(widthDp = 892, heightDp = 300)
 @Composable
 private fun PreviewSelectedPlaceLandscape() = PreviewSelectedPlace()
 
 @Composable
-private fun PreviewSelectedPlace() = SkylightTheme {
+private fun PreviewSelectedPlace(
+    factorSheet: FactorSheetState = FactorSheetState(limitingFactor = Factor.WEATHER, openFactor = null),
+) = SkylightTheme {
     SelectedPlace(
         modifier = Modifier
             .fillMaxSize()
@@ -62,7 +78,7 @@ private fun PreviewSelectedPlace() = SkylightTheme {
             errorBannerData = null,
             notificationsButtonState = ToggleButtonState.Enabled(checked = false),
             factorItems = PreviewFactorItems.typical,
-            selectedFactor = null,
+            factorSheet = factorSheet,
             timeSlider = PreviewTimeSliderState,
             onNotificationClickedEvent = Event.Noop,
         ),
@@ -85,24 +101,51 @@ internal fun SelectedPlace(
         BoxWithConstraints(Modifier.weight(1f)) {
             if (maxWidth > maxHeight) {
                 Row(Modifier.fillMaxSize()) {
-                    Star(Modifier.weight(1f).fillMaxHeight(), state, onEvent)
-                    Column(
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        verticalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Header(state, onEvent)
-                        TimeBar(state, onEvent)
+                    Star(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .padding(WindowInsets.navigationBars.asPaddingValues()),
+                        state = state,
+                        onEvent = onEvent,
+                    )
+                    FactorSheet(Modifier.weight(1f), state, onEvent) { padding ->
+                        Column(
+                            modifier = Modifier.fillMaxSize().padding(padding),
+                            verticalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Header(state, onEvent)
+                            TimeBar(state, onEvent)
+                        }
                     }
                 }
             } else {
-                Column(Modifier.fillMaxSize()) {
-                    Header(state, onEvent)
-                    Star(Modifier.weight(1f).fillMaxWidth(), state, onEvent)
-                    TimeBar(state, onEvent)
+                FactorSheet(Modifier, state, onEvent) { padding ->
+                    Column(Modifier.fillMaxSize().padding(padding)) {
+                        Header(state, onEvent)
+                        Star(Modifier.weight(1f).fillMaxWidth(), state, onEvent)
+                        TimeBar(state, onEvent)
+                    }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun FactorSheet(
+    modifier: Modifier,
+    state: ContentState.PlaceSelected,
+    onEvent: (Event) -> Unit,
+    content: @Composable (PaddingValues) -> Unit,
+) {
+    FactorSheetScaffold(
+        modifier = modifier,
+        state = state.factorSheet,
+        items = state.factorItems,
+        onEvent = onEvent,
+        content = content,
+    )
 }
 
 @Composable
@@ -141,10 +184,9 @@ private fun Star(
     FactorStar(
         modifier = modifier.padding(16.dp),
         items = state.factorItems,
-        shownFactor = state.selectedFactor,
-        onFactorClick = { factor ->
-            onEvent(Event.SelectFactor(factor.takeUnless { it == state.selectedFactor }))
-        },
+        shownFactor = state.factorSheet.shownFactor,
+        expanded = state.factorSheet.isOpen,
+        onFactorClick = { factor -> onEvent(state.factorSheet.toggle(factor)) },
     )
 }
 

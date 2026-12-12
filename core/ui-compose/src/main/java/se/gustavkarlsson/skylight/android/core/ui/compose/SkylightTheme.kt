@@ -29,6 +29,10 @@ public class SkylightColors internal constructor(
     public val error: Color get() = material.error
     public val onError: Color get() = material.onError
 
+    /** Behind things that hold the chance back, without being errors. */
+    public val cautionContainer: Color get() = CautionContainer
+    public val onCautionContainer: Color get() = OnCautionContainer
+
     /**
      * The colour of a chance from 0 to 1: red for none, amber halfway and green at best. Values outside 0..1 are
      * clamped.
@@ -46,6 +50,8 @@ public class SkylightColors internal constructor(
 private val ChanceNone = Color(0xFFFF8A80)
 private val ChanceHalf = Color(0xFFFFD54F)
 private val ChanceBest = Color(0xFF69F0AE)
+private val CautionContainer = Color(0xFF4A3F12)
+private val OnCautionContainer = Color(0xFFFFE38A)
 
 // background linked to the app's colors.xml
 private val darkScheme = darkColorScheme(

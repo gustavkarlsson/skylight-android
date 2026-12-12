@@ -27,6 +27,8 @@ public object SkylightIcons {
 
     @DrawableRes public val Info: Int = R.drawable.ic_info
 
+    @DrawableRes public val KeyboardArrowDown: Int = R.drawable.ic_keyboard_arrow_down
+
     @DrawableRes public val List: Int = R.drawable.ic_list
 
     @DrawableRes public val LocationOn: Int = R.drawable.ic_location_on

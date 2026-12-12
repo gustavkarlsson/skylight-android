@@ -9,9 +9,11 @@ import se.gustavkarlsson.skylight.android.core.ui.compose.FullScreenDialogAction
 import se.gustavkarlsson.skylight.android.core.ui.compose.FullScreenDialogIcon
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -47,8 +49,9 @@ internal fun Ready(
                 SelectedPlace(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(WindowInsets.navigationBars.asPaddingValues())
-                        .padding(paddingValues),
+                        .padding(paddingValues)
+                        // The bottom sheet goes behind the navigation bar
+                        .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal)),
                     state = content,
                     onEvent = onEvent,
                 )
