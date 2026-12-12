@@ -11,8 +11,7 @@
     <string name="grant_permission">Ge behörighet</string>
     <string name="fix">Fixa</string>
 
-    <string name="factor_geomag_location_title_full">Geomagnetisk plats</string>
-    <string name="factor_geomag_location_title_compact">Plats</string>
+    <string name="factor_geomag_location_title">Plats</string>
     <string name="factor_geomag_location_desc">Norrsken är bara synligt nära
         de geomagnetiska polerna belägna nära de magnetiska nord och syd-polerna.
         Det här värdet visar din geomagnetiska latitud.
@@ -21,8 +20,7 @@
     <string name="factor_geomag_location_takeaway_low">Platsen är långt från där norrsken är vanligast.</string>
     <string name="factor_geomag_location_takeaway_medium">Platsen är en bit från där norrsken är vanligast.</string>
     <string name="factor_geomag_location_takeaway_high">Platsen är nära där norrsken är vanligast.</string>
-    <string name="factor_kp_index_title_full">Kp index</string>
-    <string name="factor_kp_index_title_compact">Kp index</string>
+    <string name="factor_kp_index_title">Kp index</string>
     <string name="factor_kp_index_desc">Grundorsaken till norrsken
         kommer från interaktionen mellan solarvindar och jordens magnetosfär.
         Detta kan representeras som ett värde på Kp index-skalan som går
@@ -36,8 +34,7 @@
     <string name="factor_limiting">Begränsande faktor</string>
     <string name="factor_collapse">Fäll ihop</string>
     <string name="factor_description_heading">Vad det betyder</string>
-    <string name="factor_weather_title_full">Väderförhållanden</string>
-    <string name="factor_weather_title_compact">Väder</string>
+    <string name="factor_weather_title">Väder</string>
     <string name="factor_weather_desc">Dåligt väder kan blockera sikten och göra det svårt att se
         norrsken. Det här värdet indikerar nuvarande väderförhållanden.
         Klar himmel innebär god sikt.</string>
@@ -46,8 +43,7 @@
     <string name="factor_weather_takeaway_low">Moln döljer troligen norrskenet.</string>
     <string name="factor_weather_takeaway_medium">Moln kan dölja delar av norrskenet.</string>
     <string name="factor_weather_takeaway_high">Himlen är klar nog för att se norrsken.</string>
-    <string name="factor_darkness_title_full">Utomhusmörker</string>
-    <string name="factor_darkness_title_compact">Mörker</string>
+    <string name="factor_darkness_title">Mörker</string>
     <string name="factor_darkness_desc">Eftersom norrsken bara syns i mörker är solens position
         på himlen viktig.
         Det här värdet visar hur mörkt det är ute på nuvarande plats baserat på solens position.
