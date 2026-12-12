@@ -43,14 +43,13 @@ The badge of the factor shown in the sheet is marked:
   - The arrows step 30 minutes back or forward, for fine adjustment, since three days of half-hour steps are only about 2.5dp apart on the track. Each arrow is disabled at its end of the range.
   - Tapping the chip selects the best time.
 
-**Bottom sheet.** The standard, non-modal sheet (`BottomSheetScaffold`), with no scrim. It never blocks taps outside itself. It has four states:
+**Bottom sheet.** The standard, non-modal sheet (`BottomSheetScaffold`), with no scrim. It never blocks taps outside itself. It has three states:
 
 | State | When | Content |
 | --- | --- | --- |
 | Hidden | No factor is limiting and the sheet isn't expanded | Nothing. The time bar moves down to the bottom |
 | Peeking | A factor is limiting and the sheet isn't expanded | The limiting factor: icon, name, an amber "Limiting factor" chip and a one-line takeaway |
-| Half open | Dragged up from the peek, or a badge was tapped | That factor's details |
-| Fully open | Dragged up further | The same, with room for the whole chart and text |
+| Open | Dragged up from the peek, the peek was tapped, or a badge was tapped | That factor's details. As tall as the content, which scrolls if it doesn't fit |
 
 - Tapping another badge while the sheet is open switches it to that factor.
 - Dragging it down collapses it to the peek (back to the limiting factor), or hides it if nothing is limiting.
@@ -58,7 +57,7 @@ The badge of the factor shown in the sheet is marked:
 
 **Factor details.** All four share a layout:
 
-1. A header with the icon, full title, the "Limiting factor" chip if it applies, and the collapse button on the right. The button only shows while the sheet is open, not while it peeks.
+1. A header with the icon, title, the "Limiting factor" chip if it applies, and the collapse button on the right. The button only shows while the sheet is open, not while it peeks.
 2. The big value in the factor's chance colour, with context next to it.
 3. A takeaway sentence.
 4. A chart that suits the factor.
@@ -125,18 +124,19 @@ Each PR builds on the one before it and leaves the app working.
 
 ## PR 4: Bottom sheet
 
-- [ ] M3 `BottomSheetScaffold` (non-modal, no scrim) with a peek height that fits the limiting-factor card, a half-open and a fully open state
-- [ ] Hide the sheet when no factor is limiting and it isn't expanded, and move the time bar down to the bottom
-- [ ] Tapping a badge opens the sheet half way on that factor, or switches it if it's already open. The collapse button (downward chevron), tapping the open factor's badge, or dragging down collapses it back to the limiting factor (or hides it)
-- [ ] Mark the badge of the factor in the sheet: thicker ring when peeking, filled when expanded
-- [ ] Tests for the sheet's state changes in the view model
-- [ ] Shared detail layout: header, big value, takeaway, "What it means" (existing strings)
-- [ ] Takeaway for the peek card per factor, from the current values
-- [ ] The errors that the factor cards showed when expanded move into the sheet; the error banner stays as it is
-- [ ] Strings in English and Swedish
+- [x] M3 `BottomSheetScaffold` (non-modal, no scrim) with a peek height that fits the limiting-factor card, an open state as tall as its content. Material's sheet has no separate half-open stop, and without the charts the details take up less than half the screen anyway. If the content doesn't fit, it scrolls
+- [x] Hide the sheet when no factor is limiting and it isn't expanded, and move the time bar down to the bottom
+- [x] Tapping a badge opens the sheet on that factor, or switches it if it's already open. The collapse button (downward chevron), tapping the open factor's badge, or dragging down collapses it back to the limiting factor (or hides it)
+- [x] Mark the badge of the factor in the sheet: thicker ring when peeking, filled when expanded
+- [x] Tests for the sheet's state changes in the view model
+- [x] Shared detail layout: header, big value, takeaway, "What it means" (existing strings)
+- [x] Takeaway for the peek card per factor, from the current values
+- [x] The errors that the factor cards showed when expanded move into the sheet; the error banner stays as it is
+- [x] Strings in English and Swedish
 
 ## PR 5: Factor charts
 
+- [ ] Check that the open sheet leaves enough of the star visible with the charts in it
 - [ ] Weather: hourly clear-sky bars for 12 hours from the selected time, the "clears" marker and sentence when the sky clears within that window
 - [ ] Kp index: the 0–9 scale with the "enough here" line, forecast bars in 3-hour blocks, and a sentence about the peak if it's higher than now
 - [ ] Darkness: the sun curve for 24 hours from the selected time with horizon and "dark enough" lines; the "dark enough until/from" sentence, with special cases for polar night and midnight sun

@@ -33,6 +33,7 @@ import kotlinx.coroutines.launch
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.AppBarState
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.ContentState
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.Event
+import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.FactorSheetState
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.MainViewModel
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.ViewState
 import se.gustavkarlsson.skylight.android.core.permissions.Permission
@@ -117,7 +118,7 @@ private fun PreviewContent() = SkylightTheme {
                 errorBannerData = null,
                 notificationsButtonState = ToggleButtonState.Enabled(checked = false),
                 factorItems = PreviewFactorItems.typical,
-                selectedFactor = null,
+                factorSheet = FactorSheetState(limitingFactor = null, openFactor = null),
                 timeSlider = null,
                 onNotificationClickedEvent = Event.Noop,
             ),
