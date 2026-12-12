@@ -17,25 +17,45 @@
         the geomagnetic poles located close to the magnetic north and south poles.
         This value shows your geomagnetic latitude.
         The best latitude for aurora sightings is around 67° and -67°.</string>
+    <string name="factor_geomag_location_context">geomagnetic latitude</string>
+    <string name="factor_geomag_location_takeaway_low">This place is far from where the aurora is most common.</string>
+    <string name="factor_geomag_location_takeaway_medium">This place is a bit away from where the aurora is most common.</string>
+    <string name="factor_geomag_location_takeaway_high">This place is close to where the aurora is most common.</string>
     <string name="factor_kp_index_title_full">Kp index</string>
     <string name="factor_kp_index_title_compact">Kp index</string>
     <string name="factor_kp_index_desc">The basic cause of the aurora involves the
         interaction of the solar wind with the Earth\'s magnetosphere.
         This can be represented as a value on the Kp index scale, ranging from
         0 to 9. A higher value means higher chance to see the aurora.</string>
+    <string name="factor_kp_index_context">geomagnetic activity · %s</string>
+    <string name="factor_kp_index_takeaway_low">Activity is low, so the aurora is likely weak.</string>
+    <string name="factor_kp_index_takeaway_medium">Activity is moderate.</string>
+    <string name="factor_kp_index_takeaway_high">Activity is high, so the aurora can be strong.</string>
     <string name="factor_kp_index_value">Kp %s</string>
     <string name="factor_loading">Loading</string>
+    <string name="factor_limiting">Limiting factor</string>
+    <string name="factor_collapse">Collapse</string>
+    <string name="factor_description_heading">What it means</string>
     <string name="factor_weather_title_full">Weather conditions</string>
     <string name="factor_weather_title_compact">Weather</string>
     <string name="factor_weather_desc">Bad weather can block your view of the aurora.
         This value indicates the current weather conditions.
         Clear skies ensure good visibility of the aurora.</string>
+    <string name="factor_weather_detailed_value">%d%%</string>
+    <string name="factor_weather_context">cloud cover · %s</string>
+    <string name="factor_weather_takeaway_low">Clouds are likely to hide the aurora.</string>
+    <string name="factor_weather_takeaway_medium">Clouds could hide parts of the aurora.</string>
+    <string name="factor_weather_takeaway_high">The sky is clear enough to see the aurora.</string>
     <string name="factor_darkness_title_full">Outdoor darkness</string>
     <string name="factor_darkness_title_compact">Darkness</string>
     <string name="factor_darkness_desc">Since the aurora is only visible in the dark
         the position of the sun is important.
         This value shows how dark your current location is based on the sun\'s position.
         100\% darkness is perfect for aurora sightings.</string>
+    <string name="factor_darkness_context">darkness · %s</string>
+    <string name="factor_darkness_takeaway_low">It\'s too light to see the aurora.</string>
+    <string name="factor_darkness_takeaway_medium">It\'s not fully dark, so a weak aurora can be hard to see.</string>
+    <string name="factor_darkness_takeaway_high">It\'s dark enough to see the aurora.</string>
 
     <string name="cause_location_permission">Location permission missing</string>
     <string name="cause_location">Could not determine the current location</string>
