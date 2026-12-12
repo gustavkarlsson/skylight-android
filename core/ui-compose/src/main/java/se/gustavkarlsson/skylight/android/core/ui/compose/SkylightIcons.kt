@@ -13,6 +13,10 @@ public object SkylightIcons {
 
     @DrawableRes public val BoltFilled: Int = R.drawable.ic_bolt_filled
 
+    @DrawableRes public val ChevronLeft: Int = R.drawable.ic_chevron_left
+
+    @DrawableRes public val ChevronRight: Int = R.drawable.ic_chevron_right
+
     @DrawableRes public val Close: Int = R.drawable.ic_close
 
     @DrawableRes public val CloudFilled: Int = R.drawable.ic_cloud_filled
@@ -40,6 +44,8 @@ public object SkylightIcons {
     @DrawableRes public val Search: Int = R.drawable.ic_search
 
     @DrawableRes public val Settings: Int = R.drawable.ic_settings
+
+    @DrawableRes public val StarFilled: Int = R.drawable.ic_star_filled
 
     @DrawableRes public val Warning: Int = R.drawable.ic_warning
 }

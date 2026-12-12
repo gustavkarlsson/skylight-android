@@ -43,4 +43,22 @@ class TimeLabelFormatterTest {
         assertThat(formatter.format(Instant.parse("2026-12-23T20:00:00Z")))
             .isEqualTo(TextRef.string("Wednesday 21:00"))
     }
+
+    @Test
+    fun shortFormSaysTodayAndNowLikeTheLongOne() {
+        assertThat(formatter.formatShort(null)).isEqualTo(TextRef.stringRes(R.string.right_now))
+        assertThat(formatter.formatShort(Instant.parse("2026-12-21T22:30:00Z")))
+            .isEqualTo(TextRef.stringRes(R.string.time_today, "23:30"))
+    }
+
+    @Test
+    fun shortFormUsesShortWeekdayFromTomorrow() {
+        assertThat(formatter.formatShort(Instant.parse("2026-12-21T23:00:00Z")))
+            .isEqualTo(TextRef.string("Tue 00:00"))
+    }
+
+    @Test
+    fun dayIsTheLocalWeekday() {
+        assertThat(formatter.formatDay(Instant.parse("2026-12-21T23:00:00Z"))).isEqualTo(TextRef.string("Tue"))
+    }
 }

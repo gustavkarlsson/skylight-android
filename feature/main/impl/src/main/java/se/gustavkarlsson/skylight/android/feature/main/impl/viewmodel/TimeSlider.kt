@@ -1,5 +1,7 @@
 package se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel
 
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
@@ -43,4 +45,12 @@ internal fun createTimeSlider(
         1 + if (index == -1) times.lastIndex else index
     }
     return TimeSlider(listOf(null) + times, selectedIndex)
+}
+
+/**
+ * Returns the indices in [times] (where null is [now]) that are the first of a new day in [timeZone].
+ */
+internal fun findDayStarts(now: Instant, times: List<Instant?>, timeZone: TimeZone): List<Int> {
+    val dates = times.map { (it ?: now).toLocalDateTime(timeZone).date }
+    return (1..dates.lastIndex).filter { dates[it] != dates[it - 1] }
 }
