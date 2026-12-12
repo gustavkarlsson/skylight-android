@@ -3,6 +3,10 @@
     <string name="right_now">Right now</string>
     <string name="time_today">Today %s</string>
     <string name="time_tomorrow">Tomorrow %s</string>
+    <string name="time_best">Best: %s</string>
+    <string name="time_earlier">Earlier</string>
+    <string name="time_later">Later</string>
+    <string name="time_slider">Time</string>
     <string name="open_settings">Open App info</string>
     <string name="grant_permission">Grant permission</string>
     <string name="fix">Fix</string>

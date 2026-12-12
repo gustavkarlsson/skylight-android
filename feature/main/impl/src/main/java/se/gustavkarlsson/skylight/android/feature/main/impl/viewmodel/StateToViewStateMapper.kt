@@ -120,9 +120,10 @@ internal class StateToViewStateMapper @Inject constructor(
     }
 
     private fun createSelectedPlaceContent(state: State.Ready): ContentState.PlaceSelected {
+        val now = time.now()
         val forecastReport = state.selectedForecastReport?.toAuroraForecastReport()
         val timeSlider = forecastReport?.timeRange?.let { range ->
-            createTimeSlider(now = time.now(), selectedTime = state.selectedTime, range = range)
+            createTimeSlider(now = now, selectedTime = state.selectedTime, range = range)
         }
         val selectedTime = timeSlider?.selectedTime
         val report = selectedTime?.let { forecastReport.atTime(it) }?.toLoadable()
@@ -148,6 +149,12 @@ internal class StateToViewStateMapper @Inject constructor(
                     label = timeLabelFormatter.format(selectedTime),
                     chances = chanceTimeline.chances.map { it?.value },
                     bestIndex = chanceTimeline.bestIndex,
+                    bestLabel = chanceTimeline.bestIndex?.let { index ->
+                        TextRef.stringRes(R.string.time_best, timeLabelFormatter.formatShort(slider.times[index]))
+                    },
+                    dayLabels = findDayStarts(now, slider.times, time.timeZone()).map { index ->
+                        DayLabel(index, timeLabelFormatter.formatDay(slider.times[index] ?: now))
+                    },
                 )
             },
             onNotificationClickedEvent = createOnNotificationClickedEvent(state),

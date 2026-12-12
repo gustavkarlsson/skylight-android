@@ -2,8 +2,10 @@ package se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel
 
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
+import kotlinx.datetime.TimeZone
 import org.junit.Test
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -65,5 +67,22 @@ class TimeSliderTest {
     private companion object {
         val NOW = Instant.parse("2026-12-21T21:10:00Z")
         val HALF_HOUR_1 = Instant.parse("2026-12-21T21:30:00Z")
+    }
+
+    @Test
+    fun daysStartAtLocalMidnight() {
+        // 23:40 in Stockholm
+        val now = Instant.parse("2026-12-21T22:40:00Z")
+        val midnight = Instant.parse("2026-12-21T23:00:00Z")
+        val times = listOf(null, midnight, midnight + 30.minutes, midnight + 24.hours)
+
+        assertThat(findDayStarts(now, times, TimeZone.of("Europe/Stockholm"))).containsExactly(1, 3)
+    }
+
+    @Test
+    fun noDayStartsWhenAllTimesAreToday() {
+        val now = Instant.parse("2026-12-21T12:10:00Z")
+
+        assertThat(findDayStarts(now, listOf(null, now + 20.minutes), TimeZone.UTC)).isEmpty()
     }
 }
