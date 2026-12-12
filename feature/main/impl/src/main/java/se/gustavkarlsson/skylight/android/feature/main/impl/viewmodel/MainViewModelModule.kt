@@ -64,6 +64,7 @@ internal object MainViewModelModule {
         selectedAuroraReport = LoadableAuroraReport.LOADING,
         selectedForecastReport = null,
         selectedTime = null,
+        selectedFactor = null,
         places = null,
         settings = null,
     )

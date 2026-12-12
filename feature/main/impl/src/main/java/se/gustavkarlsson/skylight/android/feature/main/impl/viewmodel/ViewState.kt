@@ -2,12 +2,11 @@ package se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel
 
 import android.app.Activity
 import androidx.fragment.app.FragmentActivity
-import androidx.compose.ui.graphics.Color
 import androidx.annotation.DrawableRes
 import com.ioki.textref.TextRef
+import se.gustavkarlsson.skylight.android.service.aurora.Factor
 import se.gustavkarlsson.skylight.android.service.places.Place
 import se.gustavkarlsson.skylight.android.service.places.PlaceId
-import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightColors
 import se.gustavkarlsson.skylight.android.core.ui.compose.ToggleButtonState
 import kotlin.time.Instant
 
@@ -38,6 +37,7 @@ internal sealed interface ContentState {
         val errorBannerData: BannerData?,
         val notificationsButtonState: ToggleButtonState,
         val factorItems: List<FactorItem>,
+        val selectedFactor: Factor?,
         val timeSlider: TimeSliderState?,
         val onNotificationClickedEvent: Event,
     ) : ContentState
@@ -75,11 +75,17 @@ internal data class TimeSliderState(
 )
 
 internal data class FactorItem(
+    val factor: Factor,
     val title: TextRef,
     val valueText: TextRef,
     val descriptionText: TextRef,
-    val valueTextColor: SkylightColors.() -> Color,
-    val progress: Double?,
+    /**
+     * The factor's own chance (0..1), or null while loading or after an error.
+     */
+    val chance: Double?,
+    /**
+     * Why the factor could not be loaded, or null if there was no error.
+     */
     val errorText: TextRef?,
 )
 
@@ -93,6 +99,11 @@ internal sealed interface Event {
      * Null selects now.
      */
     data class SelectTime(val time: Instant?) : Event
+
+    /**
+     * Null selects no factor.
+     */
+    data class SelectFactor(val factor: Factor?) : Event
     object RefreshLocationPermission : Event
     object TurnOffCurrentLocationNotifications : Event
     object Noop : Event

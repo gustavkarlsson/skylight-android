@@ -105,14 +105,14 @@ Each PR builds on the one before it and leaves the app working.
 
 ## PR 2: Star diagram
 
-- [ ] `FactorStar` composable in `feature:main:impl`: grid, polygon, badges, glow and pills, drawn on a `Canvas` with the badges and pills as composables so they can be tapped
-- [ ] Animate the polygon and the colours when the selected time changes
-- [ ] Badges are buttons labelled with the factor and its value, so the diagram works with TalkBack. Colour is never the only signal, since the pills carry the value as text
-- [ ] Pill text: "Kp " + the Kp formatter's value; the weather, darkness and location formatters as they are
-- [ ] Selected-factor state in the view model. The badges take a "shown in sheet" style (thicker ring when peeking, filled when expanded) so PR 4 only has to wire it up
-- [ ] Replace the factor cards with it; the headline and notifications button stay
-- [ ] Landscape: the star on the left, the time bar and sheet on the right (fixes the squeezed chance text noted in the m3 plan)
-- [ ] Previews for typical, all-high, all-low and loading/error states. A factor that failed to load shows "?" in its pill and a neutral badge
+- [x] `FactorStar` composable in `feature:main:impl`: grid, polygon, badges, glow and pills, drawn on a `Canvas` with the badges and pills as composables so they can be tapped
+- [x] Animate the polygon and the colours when the selected time changes
+- [x] Badges are buttons labelled with the factor and its value, so the diagram works with TalkBack. Colour is never the only signal, since the pills carry the value as text
+- [x] Pill text: "Kp " + the Kp formatter's value; the weather, darkness and location formatters as they are
+- [x] Selected-factor state in the view model. The badges take a "shown in sheet" style (thicker ring when peeking, filled when expanded) so PR 4 only has to wire it up
+- [x] Replace the factor cards with it; the headline and notifications button stay
+- [x] Landscape: the star on the left, the time bar and sheet on the right (fixes the squeezed chance text noted in the m3 plan)
+- [x] Previews for typical, all-high, all-low and loading/error states. A factor that failed to load shows "?" in its pill and a neutral badge
 
 ## PR 3: Time bar
 
