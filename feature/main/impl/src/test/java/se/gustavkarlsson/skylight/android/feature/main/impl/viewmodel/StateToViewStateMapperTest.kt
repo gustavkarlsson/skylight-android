@@ -29,13 +29,17 @@ import se.gustavkarlsson.skylight.android.service.aurora.AuroraOutlook
 import se.gustavkarlsson.skylight.android.service.aurora.CombinedScore
 import se.gustavkarlsson.skylight.android.service.aurora.CompleteAuroraReport
 import se.gustavkarlsson.skylight.android.service.aurora.Factor
+import se.gustavkarlsson.skylight.android.service.aurora.FactorScores
 import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraReport
+import se.gustavkarlsson.skylight.android.service.aurora.ScoreTimeline
 import se.gustavkarlsson.skylight.android.service.chance.Score
 import se.gustavkarlsson.skylight.android.service.chance.Formatter
 import se.gustavkarlsson.skylight.android.service.chance.TriggerLevel
 import se.gustavkarlsson.skylight.android.service.darkness.Darkness
 import se.gustavkarlsson.skylight.android.service.geomaglocation.GeomagLocation
+import se.gustavkarlsson.skylight.android.service.geomaglocation.GeomagLocationOutlook
 import se.gustavkarlsson.skylight.android.service.kpindex.KpIndex
+import se.gustavkarlsson.skylight.android.service.kpindex.KpIndexOutlook
 import se.gustavkarlsson.skylight.android.service.places.Place
 import se.gustavkarlsson.skylight.android.service.places.PlaceId
 import se.gustavkarlsson.skylight.android.service.settings.Settings
@@ -171,8 +175,24 @@ private object FakeAuroraEvaluator : AuroraEvaluator {
         forecast: AuroraForecastReport?,
         selectedTime: Instant?,
         now: Instant,
-    ): AuroraOutlook? = error("not used")
+    ): AuroraOutlook? = STUB_OUTLOOK
 }
+
+private val STUB_OUTLOOK = AuroraOutlook(
+    combined = CombinedScore(Score(0.5), limitingFactor = Factor.KP_INDEX),
+    factorScores = FactorScores(
+        kpIndex = Score(0.1),
+        geomagLocation = Score(0.2),
+        darkness = Score(0.3),
+        weather = Score(0.8),
+    ),
+    kpIndex = KpIndexOutlook(value = 3.3, scaleScores = emptyList(), blocks = emptyList(), risingPeak = null),
+    geomagLocation = GeomagLocationOutlook(latitude = 65.0, scaleScores = emptyList(), bestLatitude = 67),
+    darkness = null,
+    weather = null,
+    sufficientKp = null,
+    timeline = ScoreTimeline(listOf(ScoreTimeline.Entry(null, Score(0.5))), selectedIndex = 0, bestIndex = 0),
+)
 
 private val kpIndexFormatter = Formatter<KpIndex> { TextRef.string("3+") }
 private val timeLabelFormatter = TimeLabelFormatter(FakeTime)
@@ -187,7 +207,7 @@ private val mapper = StateToViewStateMapper(
     backgroundLocationName = "",
     time = FakeTime,
     timeLabelFormatter = timeLabelFormatter,
-    factorOutlookMapper = FactorOutlookMapper(
+    factorOutlookFormatter = FactorOutlookFormatter(
         kpIndexFormatter = kpIndexFormatter,
         time = FakeTime,
         timeLabelFormatter = timeLabelFormatter,
