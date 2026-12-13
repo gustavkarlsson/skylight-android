@@ -1,4 +1,4 @@
-package se.gustavkarlsson.skylight.android.service.aurora
+package se.gustavkarlsson.skylight.android.core.common
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo

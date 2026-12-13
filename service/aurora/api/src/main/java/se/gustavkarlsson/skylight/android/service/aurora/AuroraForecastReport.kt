@@ -2,9 +2,12 @@ package se.gustavkarlsson.skylight.android.service.aurora
 
 import se.gustavkarlsson.skylight.android.core.location.Location
 import se.gustavkarlsson.skylight.android.service.darkness.DarknessForecast
+import se.gustavkarlsson.skylight.android.service.darkness.atTime
 import se.gustavkarlsson.skylight.android.service.geomaglocation.GeomagLocation
 import se.gustavkarlsson.skylight.android.service.kpindex.KpIndexForecast
+import se.gustavkarlsson.skylight.android.service.kpindex.atTime
 import se.gustavkarlsson.skylight.android.service.weather.WeatherForecast
+import se.gustavkarlsson.skylight.android.service.weather.atTime
 import kotlin.time.Instant
 
 public data class AuroraForecastReport(
