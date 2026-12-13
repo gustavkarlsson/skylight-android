@@ -6,7 +6,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.indication
@@ -18,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
@@ -31,14 +31,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.Layout
@@ -174,37 +173,38 @@ private fun StarCanvas(
 ) {
     val gridColor = Colors.material.outline.copy(alpha = 0.5f)
     val starColor = Colors.primary
-    Canvas(modifier) {
-        drawGrid(gridColor)
-        val star = starPath(chance)
-        drawPath(star, starColor, alpha = POLYGON_FILL_ALPHA)
-        drawPath(star, starColor, style = Stroke(width = 2.dp.toPx(), join = StrokeJoin.Round))
-    }
+    Spacer(
+        modifier.drawWithCache {
+            val center = size.center
+            val radius = size.minDimension / 2
+            val gridStyle = Stroke(
+                width = 1.dp.toPx(),
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 4.dp.toPx())),
+            )
+            val gridPaths = (1..RING_COUNT).map { ring ->
+                Path().apply { buildStar(center, radius) { ring / RING_COUNT.toFloat() } }
+            }
+            val star = Path()
+            onDrawBehind {
+                gridPaths.forEach { drawPath(it, gridColor, style = gridStyle) }
+                drawLine(gridColor, Offset(0f, center.y), Offset(size.width, center.y), strokeWidth = 1.dp.toPx())
+                drawLine(gridColor, Offset(center.x, 0f), Offset(center.x, size.height), strokeWidth = 1.dp.toPx())
+                star.rewind()
+                star.buildStar(center, radius, chance)
+                drawPath(star, starColor, alpha = POLYGON_FILL_ALPHA)
+                drawPath(star, starColor, style = Stroke(width = 2.dp.toPx(), join = StrokeJoin.Round))
+            }
+        },
+    )
 }
 
-private fun DrawScope.drawGrid(color: Color) {
-    val dashes = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 4.dp.toPx()))
-    for (ring in 1..RING_COUNT) {
-        drawPath(
-            path = starPath { ring / RING_COUNT.toFloat() },
-            color = color,
-            style = Stroke(width = 1.dp.toPx(), pathEffect = dashes),
-        )
+/** Fills [this] path with a point on each axis at [length] (0..1) from the centre, then closes it. */
+private fun Path.buildStar(center: Offset, radius: Float, length: (Factor) -> Float) {
+    clockwiseFactors.forEachIndexed { index, factor ->
+        val point = center + factor.direction * (radius * length(factor))
+        if (index == 0) moveTo(point.x, point.y) else lineTo(point.x, point.y)
     }
-    drawLine(color, Offset(0f, center.y), Offset(size.width, center.y), strokeWidth = 1.dp.toPx())
-    drawLine(color, Offset(center.x, 0f), Offset(center.x, size.height), strokeWidth = 1.dp.toPx())
-}
-
-/** A closed path through a point on each axis, at [length] (0..1) from the centre. */
-private fun DrawScope.starPath(length: (Factor) -> Float): Path {
-    val radius = size.minDimension / 2
-    return Path().apply {
-        clockwiseFactors.forEachIndexed { index, factor ->
-            val point = size.center + factor.direction * (radius * length(factor))
-            if (index == 0) moveTo(point.x, point.y) else lineTo(point.x, point.y)
-        }
-        close()
-    }
+    close()
 }
 
 private enum class BadgeStyle(
