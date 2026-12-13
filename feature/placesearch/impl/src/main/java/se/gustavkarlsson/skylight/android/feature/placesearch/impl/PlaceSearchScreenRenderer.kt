@@ -271,7 +271,11 @@ private fun SearchResults(
                 modifier = Modifier.consumeWindowInsets(contentPadding).imePadding(),
                 contentPadding = contentPadding,
             ) {
-                items(suggestions) { suggestion ->
+                items(
+                    items = suggestions,
+                    key = { "${it.location.latitude}_${it.location.longitude}" },
+                    contentType = { "suggestion" },
+                ) { suggestion ->
                     ListItem(
                         modifier = Modifier.clickable { onClick(suggestion) },
                         leadingContent = {
