@@ -133,7 +133,7 @@ private fun ClearSkyBars(chart: FactorChart.ClearSky) {
         }
         if (chart.clearsAt != null) {
             val x = slot * chart.clearsAt
-            drawMark(x, top = 0f, bottom = barsBottom, color = colors.tertiary)
+            drawMark(labels, x, top = 0f, bottom = barsBottom, color = colors.tertiary)
             drawLabelBeside(labels, clears, x = x, top = 0f, color = colors.tertiary)
         }
     }
@@ -178,7 +178,7 @@ private fun KpIndexBars(chart: FactorChart.KpIndex) {
         }
         if (chart.sufficientValue != null) {
             val y = barsHeight * (1 - chart.sufficientValue / HIGHEST_KP_INDEX).toFloat()
-            drawDashedLine(colors.onSurface.copy(alpha = 0.6f), Offset(0f, y), Offset(size.width, y))
+            drawDashedLine(labels, colors.onSurface.copy(alpha = 0.6f), Offset(0f, y), Offset(size.width, y))
         }
         dayLabels.forEach { (index, text) ->
             drawDay(labels, text, x = slot * index, top = barsHeight, color = colors.material.outline)
@@ -190,6 +190,7 @@ private fun KpIndexBars(chart: FactorChart.KpIndex) {
 private fun SunPathCurve(chart: FactorChart.SunPath) {
     val colors = Colors
     val labels = rememberChartLabels()
+    val path = remember { Path() }
     val hourLabels = chart.hourLabels.map { it.position to textRef(it.text) }
     val horizon = stringResource(R.string.factor_darkness_horizon_mark)
     val darkEnough = stringResource(R.string.factor_darkness_dark_enough_mark)
@@ -215,9 +216,9 @@ private fun SunPathCurve(chart: FactorChart.SunPath) {
             size = Size(size.width, height - nightTop),
         )
         drawLine(colors.material.outline, Offset(0f, nightTop), Offset(size.width, nightTop), 1.dp.toPx())
-        drawDashedLine(colors.material.outline, Offset(0f, nightBottom), Offset(size.width, nightBottom))
+        drawDashedLine(labels, colors.material.outline, Offset(0f, nightBottom), Offset(size.width, nightBottom))
 
-        val path = Path()
+        path.rewind()
         chart.elevations.forEachIndexed { index, elevation ->
             val pointX = x(index.toFloat() / chart.elevations.lastIndex)
             if (index == 0) path.moveTo(pointX, y(elevation)) else path.lineTo(pointX, y(elevation))
@@ -301,7 +302,7 @@ private fun PolarMap(
             ),
             radius,
         )
-        val dashed = Stroke(1.dp.toPx(), pathEffect = dashes())
+        val dashed = Stroke(1.dp.toPx(), pathEffect = labels.dash)
         listOf(60.0, 70.0, 80.0).forEach { drawCircle(colors.material.outline, radiusOf(it), style = dashed, alpha = 0.6f) }
         drawCircle(colors.onSurfaceVariant, 2.dp.toPx())
         // Too far south is on the edge
@@ -354,7 +355,7 @@ private fun Scale(
         )
         if (mark != null) {
             val markX = x(mark)
-            drawMark(markX, top = 0f, bottom = trackTop, color = colors.onSurface)
+            drawMark(labels, markX, top = 0f, bottom = trackTop, color = colors.onSurface)
             drawLabelBeside(labels, markText, markX, top = 0f, color = colors.onSurface)
         }
         val thumb = Size(thumbWidth.toPx(), thumbHeight.toPx())
@@ -374,7 +375,12 @@ private fun Scale(
     }
 }
 
-private class ChartLabels(val measurer: TextMeasurer, val style: TextStyle, val height: Dp)
+private class ChartLabels(
+    val measurer: TextMeasurer,
+    val style: TextStyle,
+    val height: Dp,
+    val dash: PathEffect,
+)
 
 @Composable
 private fun rememberChartLabels(): ChartLabels {
@@ -382,7 +388,12 @@ private fun rememberChartLabels(): ChartLabels {
     val style = Typography.labelSmall.copy(color = Colors.onSurfaceVariant)
     val density = LocalDensity.current
     return remember(measurer, style, density) {
-        ChartLabels(measurer, style, height = with(density) { measurer.measure("0", style).size.height.toDp() })
+        ChartLabels(
+            measurer = measurer,
+            style = style,
+            height = with(density) { measurer.measure("0", style).size.height.toDp() },
+            dash = with(density) { PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx())) },
+        )
     }
 }
 
@@ -448,13 +459,11 @@ private fun DrawScope.drawBar(left: Float, width: Float, bottom: Float, height: 
     }
 }
 
-private fun DrawScope.drawMark(x: Float, top: Float, bottom: Float, color: Color) =
-    drawDashedLine(color, Offset(x, top), Offset(x, bottom))
+private fun DrawScope.drawMark(labels: ChartLabels, x: Float, top: Float, bottom: Float, color: Color) =
+    drawDashedLine(labels, color, Offset(x, top), Offset(x, bottom))
 
-private fun DrawScope.drawDashedLine(color: Color, start: Offset, end: Offset) =
-    drawLine(color, start, end, strokeWidth = 1.dp.toPx(), pathEffect = dashes())
-
-private fun DrawScope.dashes() = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx()))
+private fun DrawScope.drawDashedLine(labels: ChartLabels, color: Color, start: Offset, end: Offset) =
+    drawLine(color, start, end, strokeWidth = 1.dp.toPx(), pathEffect = labels.dash)
 
 internal object PreviewFactorCharts {
     private fun text(text: Any) = TextRef.string(text.toString())
