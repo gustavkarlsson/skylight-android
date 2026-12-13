@@ -18,7 +18,6 @@ import org.mobilenativefoundation.store.store5.StoreBuilder
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import se.gustavkarlsson.skylight.android.core.common.Io
-import se.gustavkarlsson.skylight.android.service.chance.ScoreEvaluator
 import se.gustavkarlsson.skylight.android.service.chance.Formatter
 import se.gustavkarlsson.skylight.android.core.time.Time
 import javax.inject.Singleton
@@ -30,9 +29,6 @@ import kotlin.time.Duration.Companion.seconds
 internal object KpIndexModule {
     @Provides
     fun kpIndexFormatter(): Formatter<KpIndex> = KpIndexFormatter
-
-    @Provides
-    fun kpIndexEvaluator(): ScoreEvaluator<KpIndex> = KpIndexEvaluator
 
     @Provides
     @Singleton

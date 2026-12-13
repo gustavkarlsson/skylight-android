@@ -22,7 +22,6 @@ import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraForecastR
 import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraReport
 import se.gustavkarlsson.skylight.android.service.aurora.atTime
 import se.gustavkarlsson.skylight.android.service.chance.Score
-import se.gustavkarlsson.skylight.android.service.chance.ScoreEvaluator
 import se.gustavkarlsson.skylight.android.service.darkness.Darkness
 import se.gustavkarlsson.skylight.android.service.darkness.DarknessForecast
 import se.gustavkarlsson.skylight.android.service.geomaglocation.GeomagLocation
@@ -32,7 +31,6 @@ import se.gustavkarlsson.skylight.android.service.weather.Weather
 import se.gustavkarlsson.skylight.android.service.weather.WeatherError
 import se.gustavkarlsson.skylight.android.service.weather.WeatherForecast
 import java.util.Locale
-import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
@@ -287,22 +285,13 @@ private fun map(
     )
 }
 
-private fun <T> evaluator(evaluate: (T) -> Double) = object : ScoreEvaluator<T> {
-    override fun evaluate(value: T): Score = Score(evaluate(value))
-}
-
 private val time = object : Time {
     override fun now(): Instant = NOW
     override fun timeZone(): TimeZone = TimeZone.UTC
 }
 
-// The same formulas as in the app
 private val mapper = FactorOutlookMapper(
-    darknessScoreEvaluator = evaluator { (it.sunZenithAngle - 96) / 12 },
-    geomagLocationScoreEvaluator = evaluator { 1 - abs(abs(it.latitude) - 67) / 13 },
-    kpIndexScoreEvaluator = evaluator { (it.value - 1) / 7 },
     kpIndexFormatter = { TextRef.string(it.value.toString()) },
-    weatherScoreEvaluator = evaluator { 1 - it.cloudPercentage / 50.0 },
     time = time,
     timeLabelFormatter = TimeLabelFormatter(time) { Locale.UK },
 )

@@ -5,6 +5,7 @@ import arrow.core.nonEmptyListOf
 import arrow.core.right
 import assertk.assertThat
 import assertk.assertions.containsExactlyInAnyOrder
+import assertk.assertions.isCloseTo
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
@@ -29,7 +30,6 @@ import se.gustavkarlsson.skylight.android.service.aurora.Factor
 import se.gustavkarlsson.skylight.android.service.aurora.FactorScores
 import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraReport
 import se.gustavkarlsson.skylight.android.service.chance.Score
-import se.gustavkarlsson.skylight.android.service.chance.ScoreEvaluator
 import se.gustavkarlsson.skylight.android.service.chance.Formatter
 import se.gustavkarlsson.skylight.android.service.chance.TriggerLevel
 import se.gustavkarlsson.skylight.android.service.darkness.Darkness
@@ -56,7 +56,7 @@ class StateToViewStateMapperTest {
         val item = map(LOADED).item(Factor.WEATHER)
 
         assertThat(item.valueText).isEqualTo(TextRef.string("Clear"))
-        assertThat(item.score).isEqualTo(0.4)
+        assertThat(item.score).isNotNull().isCloseTo(0.8, 0.0001)
         assertThat(item.errorText).isNull()
     }
 
@@ -113,7 +113,7 @@ class StateToViewStateMapperTest {
         assertThat(map(LOADED).item(Factor.KP_INDEX).takeaway)
             .isEqualTo(Takeaway(TextRef.stringRes(R.string.factor_kp_index_takeaway_low)))
         assertThat(map(LOADED).item(Factor.WEATHER).takeaway)
-            .isEqualTo(Takeaway(TextRef.stringRes(R.string.factor_weather_takeaway_medium)))
+            .isEqualTo(Takeaway(TextRef.stringRes(R.string.factor_weather_takeaway_high)))
     }
 
     @Test
@@ -168,37 +168,21 @@ private object FakeAuroraScoreEvaluator : AuroraScoreEvaluator {
     }
 }
 
-private fun <T> scoreOf(score: Double) = object : ScoreEvaluator<T> {
-    override fun evaluate(value: T): Score = Score(score)
-}
-
-private val darknessScoreEvaluator = scoreOf<Darkness>(0.3)
-private val geomagLocationScoreEvaluator = scoreOf<GeomagLocation>(0.2)
-private val kpIndexScoreEvaluator = scoreOf<KpIndex>(0.1)
 private val kpIndexFormatter = Formatter<KpIndex> { TextRef.string("3+") }
-private val weatherScoreEvaluator = scoreOf<Weather>(0.4)
 private val timeLabelFormatter = TimeLabelFormatter(FakeTime)
 
 private val mapper = StateToViewStateMapper(
     auroraScoreEvaluator = FakeAuroraScoreEvaluator,
     chanceFormatter = { TextRef.string("Medium") },
-    darknessScoreEvaluator = darknessScoreEvaluator,
     darknessFormatter = { TextRef.string("100%") },
-    geomagLocationScoreEvaluator = geomagLocationScoreEvaluator,
     geomagLocationFormatter = { TextRef.string("65°") },
-    kpIndexScoreEvaluator = kpIndexScoreEvaluator,
     kpIndexFormatter = kpIndexFormatter,
-    weatherScoreEvaluator = weatherScoreEvaluator,
     weatherFormatter = { TextRef.string("Clear") },
     backgroundLocationName = "",
     time = FakeTime,
     timeLabelFormatter = timeLabelFormatter,
     factorOutlookMapper = FactorOutlookMapper(
-        darknessScoreEvaluator = darknessScoreEvaluator,
-        geomagLocationScoreEvaluator = geomagLocationScoreEvaluator,
-        kpIndexScoreEvaluator = kpIndexScoreEvaluator,
         kpIndexFormatter = kpIndexFormatter,
-        weatherScoreEvaluator = weatherScoreEvaluator,
         time = FakeTime,
         timeLabelFormatter = timeLabelFormatter,
     ),

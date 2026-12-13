@@ -9,18 +9,20 @@ import se.gustavkarlsson.skylight.android.service.aurora.CompleteAuroraReport
 import se.gustavkarlsson.skylight.android.service.aurora.Factor
 import se.gustavkarlsson.skylight.android.service.aurora.FactorScores
 import se.gustavkarlsson.skylight.android.service.chance.Score
-import se.gustavkarlsson.skylight.android.service.chance.ScoreEvaluator
 import se.gustavkarlsson.skylight.android.service.darkness.Darkness
+import se.gustavkarlsson.skylight.android.service.darkness.score
 import se.gustavkarlsson.skylight.android.service.geomaglocation.GeomagLocation
+import se.gustavkarlsson.skylight.android.service.geomaglocation.score
 import se.gustavkarlsson.skylight.android.service.kpindex.KpIndex
+import se.gustavkarlsson.skylight.android.service.kpindex.score
 import se.gustavkarlsson.skylight.android.service.weather.Weather
-import kotlin.math.roundToInt
+import se.gustavkarlsson.skylight.android.service.weather.score
 import kotlin.time.Instant
 
 class CombiningAuroraScoreEvaluatorTest {
 
     @Test
-    fun chanceIsLowestOfWeatherDarknessAndActivityTimesLocation() {
+    fun scoreIsLowestOfWeatherDarknessAndActivityTimesLocation() {
         val result = evaluate(kpIndex = 0.8, geomagLocation = 0.5, darkness = 0.6, weather = 0.7)
 
         assertThat(result.score).isEqualTo(Score(0.4))
@@ -118,30 +120,36 @@ class CombiningAuroraScoreEvaluatorTest {
         assertThat(result.limitingFactor).isEqualTo(Factor.WEATHER)
     }
 
-    private fun evaluate(kpIndex: Double, geomagLocation: Double, darkness: Double, weather: Double) =
-        evaluator.evaluate(
-            CompleteAuroraReport(
-                location = Location(latitude = 67.8558, longitude = 20.2253),
-                kpIndex = KpIndex(kpIndex, TIME),
-                geomagLocation = GeomagLocation(geomagLocation),
-                darkness = Darkness(darkness, TIME),
-                weather = Weather(cloudPercentage = (weather * 100).roundToInt(), TIME),
+    @Test
+    fun evaluatesReportUsingEachFactorsScore() {
+        val time = Instant.parse("2026-12-21T21:00:00Z")
+        val report = CompleteAuroraReport(
+            location = Location(latitude = 67.0, longitude = 20.0),
+            kpIndex = KpIndex(4.0, time),
+            geomagLocation = GeomagLocation(67.0),
+            darkness = Darkness(108.0, time),
+            weather = Weather(0, time),
+        )
+
+        val result = CombiningAuroraScoreEvaluator.evaluate(report)
+
+        assertThat(result.factorScores).isEqualTo(
+            FactorScores(
+                kpIndex = report.kpIndex.score(),
+                geomagLocation = report.geomagLocation.score(),
+                darkness = report.darkness.score(),
+                weather = report.weather.score(),
             ),
         )
-
-    private companion object {
-        val TIME: Instant = Instant.parse("2026-12-21T21:00:00Z")
-
-        // Fakes that read each factor's score straight from its value
-        val evaluator = CombiningAuroraScoreEvaluator(
-            kpIndexEvaluator = evaluator { it.value },
-            geomagLocationEvaluator = evaluator { it.latitude },
-            weatherEvaluator = evaluator { it.cloudPercentage / 100.0 },
-            darknessEvaluator = evaluator { it.sunZenithAngle },
-        )
-
-        fun <T> evaluator(score: (T) -> Double) = object : ScoreEvaluator<T> {
-            override fun evaluate(value: T) = Score(score(value))
-        }
     }
+
+    private fun evaluate(kpIndex: Double, geomagLocation: Double, darkness: Double, weather: Double) =
+        combine(
+            FactorScores(
+                kpIndex = Score(kpIndex),
+                geomagLocation = Score(geomagLocation),
+                darkness = Score(darkness),
+                weather = Score(weather),
+            ),
+        )
 }
