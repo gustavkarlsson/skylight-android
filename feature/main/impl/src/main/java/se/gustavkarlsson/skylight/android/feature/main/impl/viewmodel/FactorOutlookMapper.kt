@@ -10,16 +10,19 @@ import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraReport
 import se.gustavkarlsson.skylight.android.service.aurora.activityScore
 import se.gustavkarlsson.skylight.android.service.aurora.atTime
 import se.gustavkarlsson.skylight.android.service.chance.Score
-import se.gustavkarlsson.skylight.android.service.chance.ScoreEvaluator
 import se.gustavkarlsson.skylight.android.service.chance.Chance
 import se.gustavkarlsson.skylight.android.service.chance.Formatter
 import se.gustavkarlsson.skylight.android.service.darkness.Darkness
 import se.gustavkarlsson.skylight.android.service.darkness.DarknessForecast
+import se.gustavkarlsson.skylight.android.service.darkness.score
 import se.gustavkarlsson.skylight.android.service.geomaglocation.GeomagLocation
+import se.gustavkarlsson.skylight.android.service.geomaglocation.score
 import se.gustavkarlsson.skylight.android.service.kpindex.KpIndex
 import se.gustavkarlsson.skylight.android.service.kpindex.KpIndexForecast
+import se.gustavkarlsson.skylight.android.service.kpindex.score
 import se.gustavkarlsson.skylight.android.service.weather.Weather
 import se.gustavkarlsson.skylight.android.service.weather.WeatherForecast
+import se.gustavkarlsson.skylight.android.service.weather.score
 import javax.inject.Inject
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.hours
@@ -46,11 +49,7 @@ internal data class FactorOutlook(val chart: FactorChart, val takeaway: Takeaway
  * Creates the charts of the factors, and the takeaways that say what's about to change.
  */
 internal class FactorOutlookMapper @Inject constructor(
-    private val darknessScoreEvaluator: ScoreEvaluator<Darkness>,
-    private val geomagLocationScoreEvaluator: ScoreEvaluator<GeomagLocation>,
-    private val kpIndexScoreEvaluator: ScoreEvaluator<KpIndex>,
     private val kpIndexFormatter: Formatter<KpIndex>,
-    private val weatherScoreEvaluator: ScoreEvaluator<Weather>,
     private val time: Time,
     private val timeLabelFormatter: TimeLabelFormatter,
 ) {
@@ -97,12 +96,12 @@ internal class FactorOutlookMapper @Inject constructor(
             FactorChart.ClearSky.Hour(
                 label = timeLabelFormatter.formatHour(hour),
                 clearFraction = 1 - weather.cloudPercentage / 100f,
-                score = weatherScoreEvaluator.evaluate(weather).value,
+                score = weather.score().value,
             )
         }
         if (hours.isEmpty()) return null
         val clearsAt = findChanges(timesFrom(start, length = WEATHER_HOURS.hours, step = 30.minutes)) { time ->
-            forecast.atTime(time)?.let { Chance.fromScore(weatherScoreEvaluator.evaluate(it)) == Chance.HIGH }
+            forecast.atTime(time)?.let { Chance.fromScore(it.score()) == Chance.HIGH }
         }
             .takeIf { it.isTrueAtStart == false }
             ?.times?.firstOrNull()
@@ -144,7 +143,7 @@ internal class FactorOutlookMapper @Inject constructor(
                 blocks = blocks.map { (start, value) ->
                     FactorChart.KpIndex.Block(
                         value = value.value,
-                        score = kpIndexScoreEvaluator.evaluate(value).value,
+                        score = value.score().value,
                         isPast = start + KP_INDEX_BLOCK <= selectedTime,
                     )
                 },
@@ -171,7 +170,7 @@ internal class FactorOutlookMapper @Inject constructor(
     }
 
     private fun findSufficientKpIndex(geomagLocation: GeomagLocation): Double? {
-        val locationScore = geomagLocationScoreEvaluator.evaluate(geomagLocation)
+        val locationScore = geomagLocation.score()
         // Kp indexes come in thirds
         return (KP_INDEX_SCALE.first * 3..KP_INDEX_SCALE.last * 3)
             .map { it / 3.0 }
@@ -181,7 +180,7 @@ internal class FactorOutlookMapper @Inject constructor(
     }
 
     private fun kpIndexScore(value: Double): Score =
-        kpIndexScoreEvaluator.evaluate(KpIndex(value, Instant.DISTANT_PAST))
+        KpIndex(value, Instant.DISTANT_PAST).score()
 
     private fun formatKpIndex(kpIndex: KpIndex): TextRef =
         TextRef.stringRes(R.string.factor_kp_index_value, kpIndexFormatter.format(kpIndex))
@@ -223,7 +222,7 @@ internal class FactorOutlookMapper @Inject constructor(
     }
 
     private fun isDarkEnough(darkness: Darkness): Boolean =
-        darknessScoreEvaluator.evaluate(darkness).value >= DARK_ENOUGH_CHANCE
+        darkness.score().value >= DARK_ENOUGH_CHANCE
 
     private fun createDarknessTakeaway(darkness: Changes): Takeaway {
         val times = darkness.times.take(2).map { timeLabelFormatter.formatClockTime(it) }.toTypedArray()
@@ -245,7 +244,7 @@ internal class FactorOutlookMapper @Inject constructor(
 
     private fun createGeomagLocationOutlook(location: GeomagLocation, isCurrentLocation: Boolean): FactorOutlook {
         val scores = LATITUDE_SCALE.associateWith { latitude ->
-            geomagLocationScoreEvaluator.evaluate(GeomagLocation(latitude.toDouble())).value
+            GeomagLocation(latitude.toDouble()).score().value
         }
         return FactorOutlook(
             chart = FactorChart.Latitude(

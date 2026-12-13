@@ -23,10 +23,10 @@ internal abstract class AuroraModule {
         impl: CombiningAuroraForecastReportProvider,
     ): AuroraForecastReportProvider
 
-    @Binds
-    abstract fun auroraScoreEvaluator(impl: CombiningAuroraScoreEvaluator): AuroraScoreEvaluator
-
     companion object {
+        @Provides
+        fun auroraScoreEvaluator(): AuroraScoreEvaluator = CombiningAuroraScoreEvaluator
+
         @Provides
         fun chanceFormatter(): Formatter<Chance> = ChanceFormatter
     }

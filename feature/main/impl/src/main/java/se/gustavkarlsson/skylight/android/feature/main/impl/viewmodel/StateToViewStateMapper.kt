@@ -5,9 +5,13 @@ import arrow.core.Either
 import com.ioki.textref.TextRef
 import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.service.chance.Chance
+import se.gustavkarlsson.skylight.android.service.chance.Score
 import se.gustavkarlsson.skylight.android.core.common.entities.Loadable
-import se.gustavkarlsson.skylight.android.service.chance.ScoreEvaluator
 import se.gustavkarlsson.skylight.android.service.chance.Formatter
+import se.gustavkarlsson.skylight.android.service.darkness.score
+import se.gustavkarlsson.skylight.android.service.geomaglocation.score
+import se.gustavkarlsson.skylight.android.service.kpindex.score
+import se.gustavkarlsson.skylight.android.service.weather.score
 import se.gustavkarlsson.skylight.android.feature.main.impl.R
 import se.gustavkarlsson.skylight.android.feature.main.impl.state.State
 import se.gustavkarlsson.skylight.android.service.aurora.AuroraScore
@@ -37,13 +41,9 @@ import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraReport
 internal class StateToViewStateMapper @Inject constructor(
     private val auroraScoreEvaluator: AuroraScoreEvaluator,
     private val chanceFormatter: Formatter<Chance>,
-    private val darknessScoreEvaluator: ScoreEvaluator<Darkness>,
     private val darknessFormatter: Formatter<Darkness>,
-    private val geomagLocationScoreEvaluator: ScoreEvaluator<GeomagLocation>,
     private val geomagLocationFormatter: Formatter<GeomagLocation>,
-    private val kpIndexScoreEvaluator: ScoreEvaluator<KpIndex>,
     private val kpIndexFormatter: Formatter<KpIndex>,
-    private val weatherScoreEvaluator: ScoreEvaluator<Weather>,
     private val weatherFormatter: Formatter<Weather>,
     @BackgroundLocationName private val backgroundLocationName: String,
     private val time: Time,
@@ -241,7 +241,7 @@ internal class StateToViewStateMapper @Inject constructor(
             factor = Factor.KP_INDEX,
             result = report.kpIndex,
             outlook = outlook,
-            evaluator = kpIndexScoreEvaluator,
+            scoreOf = KpIndex::score,
             formatter = { kpIndex -> TextRef.stringRes(R.string.factor_kp_index_value, kpIndexFormatter.format(kpIndex)) },
             contextText = TextRef.stringRes(R.string.factor_kp_index_context, timeText),
             errorFormatter = { error ->
@@ -259,7 +259,7 @@ internal class StateToViewStateMapper @Inject constructor(
             factor = Factor.GEOMAG_LOCATION,
             result = report.geomagLocation,
             outlook = outlook,
-            evaluator = geomagLocationScoreEvaluator,
+            scoreOf = GeomagLocation::score,
             formatter = geomagLocationFormatter,
             contextText = TextRef.stringRes(R.string.factor_geomag_location_context),
         )
@@ -273,7 +273,7 @@ internal class StateToViewStateMapper @Inject constructor(
             factor = Factor.DARKNESS,
             result = report.darkness,
             outlook = outlook,
-            evaluator = darknessScoreEvaluator,
+            scoreOf = Darkness::score,
             formatter = darknessFormatter,
             contextText = TextRef.stringRes(R.string.factor_darkness_context, timeText),
         )
@@ -287,7 +287,7 @@ internal class StateToViewStateMapper @Inject constructor(
             factor = Factor.WEATHER,
             result = report.weather,
             outlook = outlook,
-            evaluator = weatherScoreEvaluator,
+            scoreOf = Weather::score,
             formatter = weatherFormatter,
             detailedFormatter = { weather ->
                 TextRef.stringRes(R.string.factor_weather_detailed_value, weather.cloudPercentage)
@@ -321,7 +321,7 @@ internal class StateToViewStateMapper @Inject constructor(
         factor: Factor,
         result: Loadable<T>,
         outlook: FactorOutlook?,
-        evaluator: ScoreEvaluator<T>,
+        scoreOf: (T) -> Score,
         formatter: Formatter<T>,
         contextText: TextRef,
     ): FactorItem =
@@ -329,7 +329,7 @@ internal class StateToViewStateMapper @Inject constructor(
             factor = factor,
             result = result.map { it.right() },
             outlook = outlook,
-            evaluator = evaluator,
+            scoreOf = scoreOf,
             formatter = formatter,
             contextText = contextText,
             errorFormatter = { error -> error },
@@ -339,14 +339,14 @@ internal class StateToViewStateMapper @Inject constructor(
         factor: Factor,
         result: Loadable<Either<L, R>>,
         outlook: FactorOutlook?,
-        evaluator: ScoreEvaluator<R>,
+        scoreOf: (R) -> Score,
         formatter: Formatter<R>,
         contextText: TextRef,
         errorFormatter: Formatter<L>,
         detailedFormatter: Formatter<R> = formatter,
     ): FactorItem {
         val value = result.getOrNull()
-        val score = value?.getOrNull()?.let { evaluator.evaluate(it) }
+        val score = value?.getOrNull()?.let { scoreOf(it) }
         val errorText = value?.leftOrNull()?.let { errorFormatter.format(it) }
         fun format(formatter: Formatter<R>): TextRef = when (value) {
             null -> TextRef.string("…")
