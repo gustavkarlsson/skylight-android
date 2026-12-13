@@ -6,9 +6,9 @@ import assertk.assertThat
 import assertk.assertions.isBetween
 import assertk.assertions.isEqualTo
 import org.junit.Test
-import se.gustavkarlsson.skylight.android.service.chance.Chance
-import se.gustavkarlsson.skylight.android.service.chance.Chance.Companion.IMPOSSIBLE
-import se.gustavkarlsson.skylight.android.service.chance.Chance.Companion.MAX
+import se.gustavkarlsson.skylight.android.service.chance.Score
+import se.gustavkarlsson.skylight.android.service.chance.Score.Companion.IMPOSSIBLE
+import se.gustavkarlsson.skylight.android.service.chance.Score.Companion.MAX
 import kotlin.time.Instant
 
 class WeatherEvaluatorTest {
@@ -18,36 +18,36 @@ class WeatherEvaluatorTest {
 
     @Test
     fun _0CloudPercentageEvaluatesToMax() {
-        val chance = impl.evaluate(Weather(0, timestamp))
+        val score = impl.evaluate(Weather(0, timestamp))
 
-        assertThat(chance).isEqualTo(MAX)
+        assertThat(score).isEqualTo(MAX)
     }
 
     @Test
     fun _100CloudPercentageEvaluatesToImpossible() {
-        val chance = impl.evaluate(Weather(100, timestamp))
+        val score = impl.evaluate(Weather(100, timestamp))
 
-        assertThat(chance).isEqualTo(IMPOSSIBLE)
+        assertThat(score).isEqualTo(IMPOSSIBLE)
     }
 
     @Test
     fun minus1CloudPercentageIsClampedToMax() {
-        val chance = impl.evaluate(Weather(-1, timestamp))
+        val score = impl.evaluate(Weather(-1, timestamp))
 
-        assertThat(chance).isEqualTo(MAX)
+        assertThat(score).isEqualTo(MAX)
     }
 
     @Test
     fun _101CloudPercentageIsClampedToImpossible() {
-        val chance = impl.evaluate(Weather(101, timestamp))
+        val score = impl.evaluate(Weather(101, timestamp))
 
-        assertThat(chance).isEqualTo(IMPOSSIBLE)
+        assertThat(score).isEqualTo(IMPOSSIBLE)
     }
 
     @Test
-    fun _50CloudPercentageEvaluatesToMediumChance() {
-        val chance = impl.evaluate(Weather(25, timestamp))
+    fun _50CloudPercentageEvaluatesToMediumScore() {
+        val score = impl.evaluate(Weather(25, timestamp))
 
-        assertThat(chance).isBetween(Chance(0.4), Chance(0.6))
+        assertThat(score).isBetween(Score(0.4), Score(0.6))
     }
 }

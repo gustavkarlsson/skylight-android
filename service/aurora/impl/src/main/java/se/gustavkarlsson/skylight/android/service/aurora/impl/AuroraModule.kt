@@ -1,6 +1,6 @@
 package se.gustavkarlsson.skylight.android.service.aurora.impl
 
-import se.gustavkarlsson.skylight.android.service.aurora.AuroraChanceEvaluator
+import se.gustavkarlsson.skylight.android.service.aurora.AuroraScoreEvaluator
 import se.gustavkarlsson.skylight.android.service.aurora.AuroraForecastReportProvider
 import se.gustavkarlsson.skylight.android.service.aurora.AuroraReportProvider
 
@@ -9,7 +9,7 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.Provides
-import se.gustavkarlsson.skylight.android.service.chance.ChanceLevel
+import se.gustavkarlsson.skylight.android.service.chance.Chance
 import se.gustavkarlsson.skylight.android.service.chance.Formatter
 
 @Module
@@ -24,10 +24,10 @@ internal abstract class AuroraModule {
     ): AuroraForecastReportProvider
 
     @Binds
-    abstract fun auroraChanceEvaluator(impl: CombiningAuroraChanceEvaluator): AuroraChanceEvaluator
+    abstract fun auroraScoreEvaluator(impl: CombiningAuroraScoreEvaluator): AuroraScoreEvaluator
 
     companion object {
         @Provides
-        fun chanceLevelFormatter(): Formatter<ChanceLevel> = ChanceLevelFormatter
+        fun chanceFormatter(): Formatter<Chance> = ChanceFormatter
     }
 }

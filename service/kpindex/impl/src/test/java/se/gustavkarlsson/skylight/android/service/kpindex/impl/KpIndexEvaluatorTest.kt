@@ -6,9 +6,9 @@ import assertk.assertThat
 import assertk.assertions.isBetween
 import assertk.assertions.isEqualTo
 import org.junit.Test
-import se.gustavkarlsson.skylight.android.service.chance.Chance
-import se.gustavkarlsson.skylight.android.service.chance.Chance.Companion.IMPOSSIBLE
-import se.gustavkarlsson.skylight.android.service.chance.Chance.Companion.MAX
+import se.gustavkarlsson.skylight.android.service.chance.Score
+import se.gustavkarlsson.skylight.android.service.chance.Score.Companion.IMPOSSIBLE
+import se.gustavkarlsson.skylight.android.service.chance.Score.Companion.MAX
 import kotlin.time.Instant
 
 class KpIndexEvaluatorTest {
@@ -18,36 +18,36 @@ class KpIndexEvaluatorTest {
 
     @Test
     fun _0KpIndexEvaluatesToImpossible() {
-        val chance = impl.evaluate(KpIndex(0.0, timestamp))
+        val score = impl.evaluate(KpIndex(0.0, timestamp))
 
-        assertThat(chance).isEqualTo(IMPOSSIBLE)
+        assertThat(score).isEqualTo(IMPOSSIBLE)
     }
 
     @Test
     fun _9KpIndexEvaluatesToMax() {
-        val chance = impl.evaluate(KpIndex(9.0, timestamp))
+        val score = impl.evaluate(KpIndex(9.0, timestamp))
 
-        assertThat(chance).isEqualTo(MAX)
+        assertThat(score).isEqualTo(MAX)
     }
 
     @Test
-    fun _4KpIndexEvaluatesToMediumChance() {
-        val chance = impl.evaluate(KpIndex(4.0, timestamp))
+    fun _4KpIndexEvaluatesToMediumScore() {
+        val score = impl.evaluate(KpIndex(4.0, timestamp))
 
-        assertThat(chance).isBetween(Chance(0.4), Chance(0.5))
+        assertThat(score).isBetween(Score(0.4), Score(0.5))
     }
 
     @Test
     fun minus1KpIndexIsClampedToImpossible() {
-        val chance = impl.evaluate(KpIndex(-1.0, timestamp))
+        val score = impl.evaluate(KpIndex(-1.0, timestamp))
 
-        assertThat(chance).isEqualTo(IMPOSSIBLE)
+        assertThat(score).isEqualTo(IMPOSSIBLE)
     }
 
     @Test
     fun _10KpIndexIsClampedToMax() {
-        val chance = impl.evaluate(KpIndex(10.0, timestamp))
+        val score = impl.evaluate(KpIndex(10.0, timestamp))
 
-        assertThat(chance).isEqualTo(MAX)
+        assertThat(score).isEqualTo(MAX)
     }
 }

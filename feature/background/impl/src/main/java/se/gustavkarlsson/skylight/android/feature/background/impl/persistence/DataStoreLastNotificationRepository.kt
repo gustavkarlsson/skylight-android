@@ -11,7 +11,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
-import se.gustavkarlsson.skylight.android.service.chance.ChanceLevel
+import se.gustavkarlsson.skylight.android.service.chance.Chance
 import se.gustavkarlsson.skylight.android.core.common.logging.logWarn
 import se.gustavkarlsson.skylight.android.feature.background.impl.notifications.Notification
 import se.gustavkarlsson.skylight.android.feature.background.impl.notifications.PlaceWithChance
@@ -60,8 +60,8 @@ internal class DataStoreLastNotificationRepository @Inject constructor(
 
     private fun read(key: Preferences.Key<*>, value: Any?): PlaceIdWithChance {
         val placeId = getPlaceId(key.name)
-        val chanceLevel = getChanceLevel(value)
-        return PlaceIdWithChance(placeId, chanceLevel)
+        val chance = getChance(value)
+        return PlaceIdWithChance(placeId, chance)
     }
 
     private fun getPlaceId(key: String): PlaceId {
@@ -69,7 +69,7 @@ internal class DataStoreLastNotificationRepository @Inject constructor(
         return PlaceId.fromLong(keyId.toLong())
     }
 
-    private fun getChanceLevel(value: Any?): ChanceLevel {
+    private fun getChance(value: Any?): Chance {
         val storedValue = value as Int
         return STORED_CHANCE_LEVELS.entries.first { it.value == storedValue }.key
     }
@@ -97,7 +97,7 @@ internal class DataStoreLastNotificationRepository @Inject constructor(
         return intPreferencesKey(keyString)
     }
 
-    private fun PlaceWithChance.getValue(): Int = STORED_CHANCE_LEVELS.getValue(chanceLevel)
+    private fun PlaceWithChance.getValue(): Int = STORED_CHANCE_LEVELS.getValue(chance)
 }
 
 private const val PREFS_FILE_NAME = "last_notification"
@@ -114,8 +114,8 @@ private const val PLACE_ID_KEY_PREFIX = "place_"
 
 // Stored values were once ordinals, back when 0 meant an unknown chance. Keep them stable.
 private val STORED_CHANCE_LEVELS = mapOf(
-    ChanceLevel.NONE to 1,
-    ChanceLevel.LOW to 2,
-    ChanceLevel.MEDIUM to 3,
-    ChanceLevel.HIGH to 4,
+    Chance.NONE to 1,
+    Chance.LOW to 2,
+    Chance.MEDIUM to 3,
+    Chance.HIGH to 4,
 )

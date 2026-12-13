@@ -1,7 +1,7 @@
 package se.gustavkarlsson.skylight.android.service.aurora
 
 /**
- * One of the four factors that decide the aurora chance.
+ * One of the four factors that decide the aurora score.
  */
 public enum class Factor {
     KP_INDEX,

@@ -114,7 +114,7 @@ private fun PreviewContent() = SkylightTheme {
         state = ViewState.Ready(
             appBar = AppBarState(TextRef.string("Some Place")),
             content = ContentState.PlaceSelected(
-                chanceLevelText = TextRef.EMPTY,
+                chanceText = TextRef.EMPTY,
                 errorBannerData = null,
                 notificationsButtonState = ToggleButtonState.Enabled(checked = false),
                 factorItems = PreviewFactorItems.typical,

@@ -5,40 +5,40 @@ import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
 import org.junit.Test
-import se.gustavkarlsson.skylight.android.service.chance.Chance
+import se.gustavkarlsson.skylight.android.service.chance.Score
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-class ChanceTimelineTest {
+class ScoreTimelineTest {
 
     @Test
-    fun hasTheChanceAtEachTime() {
+    fun hasTheScoreAtEachTime() {
         val timeline = timeline(0.2, null, 0.5)
 
-        assertThat(timeline.chances).containsExactly(Chance(0.2), null, Chance(0.5))
+        assertThat(timeline.scores).containsExactly(Score(0.2), null, Score(0.5))
     }
 
     @Test
     fun passesNullForNow() {
         val asked = mutableListOf<Instant?>()
 
-        createChanceTimeline(TIMES.take(2)) { time ->
+        createScoreTimeline(TIMES.take(2)) { time ->
             asked += time
-            Chance(0.5)
+            Score(0.5)
         }
 
         assertThat(asked).containsExactly(null, TIMES[1])
     }
 
     @Test
-    fun bestIsTheHighestChance() {
+    fun bestIsTheHighestScore() {
         val timeline = timeline(0.2, 0.7, 0.4)
 
         assertThat(timeline.bestIndex).isEqualTo(1)
     }
 
     @Test
-    fun bestIsTheEarliestOfEqualChances() {
+    fun bestIsTheEarliestOfEqualScores() {
         val timeline = timeline(0.2, 0.7, 0.7)
 
         assertThat(timeline.bestIndex).isEqualTo(1)
@@ -52,15 +52,15 @@ class ChanceTimelineTest {
     }
 
     @Test
-    fun noBestWhenNoTimeHasAnyChance() {
+    fun noBestWhenNoTimeHasAnyScore() {
         val timeline = timeline(0.0, null, 0.0)
 
         assertThat(timeline.bestIndex).isNull()
     }
 
-    private fun timeline(vararg chances: Double?): ChanceTimeline {
-        val times = TIMES.take(chances.size)
-        return createChanceTimeline(times) { time -> chances[times.indexOf(time)]?.let(::Chance) }
+    private fun timeline(vararg scores: Double?): ScoreTimeline {
+        val times = TIMES.take(scores.size)
+        return createScoreTimeline(times) { time -> scores[times.indexOf(time)]?.let(::Score) }
     }
 
     private companion object {

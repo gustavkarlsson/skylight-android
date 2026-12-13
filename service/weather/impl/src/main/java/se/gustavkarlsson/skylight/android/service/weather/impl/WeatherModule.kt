@@ -18,7 +18,7 @@ import org.mobilenativefoundation.store.store5.StoreBuilder
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import se.gustavkarlsson.skylight.android.core.common.Io
-import se.gustavkarlsson.skylight.android.service.chance.ChanceEvaluator
+import se.gustavkarlsson.skylight.android.service.chance.ScoreEvaluator
 import se.gustavkarlsson.skylight.android.service.chance.Formatter
 import se.gustavkarlsson.skylight.android.core.location.ApproximatedLocation
 import se.gustavkarlsson.skylight.android.core.time.Time
@@ -33,7 +33,7 @@ internal object WeatherModule {
     fun weatherFormatter(): Formatter<Weather> = WeatherFormatter
 
     @Provides
-    fun weatherEvaluator(): ChanceEvaluator<Weather> = WeatherEvaluator
+    fun weatherEvaluator(): ScoreEvaluator<Weather> = WeatherEvaluator
 
     @Provides
     @Singleton

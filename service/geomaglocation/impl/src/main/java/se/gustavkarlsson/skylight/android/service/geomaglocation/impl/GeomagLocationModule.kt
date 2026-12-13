@@ -8,7 +8,7 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.Provides
-import se.gustavkarlsson.skylight.android.service.chance.ChanceEvaluator
+import se.gustavkarlsson.skylight.android.service.chance.ScoreEvaluator
 import se.gustavkarlsson.skylight.android.service.chance.Formatter
 
 @Module
@@ -19,7 +19,7 @@ internal abstract class GeomagLocationModule {
 
     companion object {
         @Provides
-        fun geomagLocationChanceEvaluator(): ChanceEvaluator<GeomagLocation> = GeomagLocationEvaluator
+        fun geomagLocationScoreEvaluator(): ScoreEvaluator<GeomagLocation> = GeomagLocationEvaluator
 
         @Provides
         fun geomagLocationProvider(): GeomagLocationProvider = GeomagLocationProviderImpl

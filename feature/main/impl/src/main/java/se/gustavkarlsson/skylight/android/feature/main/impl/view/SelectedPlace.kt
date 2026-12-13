@@ -74,7 +74,7 @@ private fun PreviewSelectedPlace(
             .fillMaxSize()
             .background(Colors.background),
         state = ContentState.PlaceSelected(
-            chanceLevelText = TextRef.string("Medium chance"),
+            chanceText = TextRef.string("Medium chance"),
             errorBannerData = null,
             notificationsButtonState = ToggleButtonState.Enabled(checked = false),
             factorItems = PreviewFactorItems.typical,
@@ -163,7 +163,7 @@ private fun Header(
                 .align(Alignment.Center)
                 // Room for the button, on both sides to keep the text centred
                 .padding(horizontal = 48.dp),
-            text = textRef(state.chanceLevelText),
+            text = textRef(state.chanceText),
             style = Typography.headlineMedium,
             textAlign = TextAlign.Center,
         )
@@ -201,7 +201,7 @@ private fun TimeBar(
                 .fillMaxWidth()
                 .padding(bottom = 8.dp),
             state = state.timeSlider,
-            chanceLevelText = state.chanceLevelText,
+            chanceText = state.chanceText,
             onEvent = onEvent,
         )
     }

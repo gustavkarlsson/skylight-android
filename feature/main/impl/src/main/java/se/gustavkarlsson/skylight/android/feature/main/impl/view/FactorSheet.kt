@@ -394,7 +394,7 @@ private fun Value(
 
 private val FactorItem.valueColor: Color
     @Composable
-    get() = if (chance != null) Colors.chance(chance.toFloat()) else Colors.onSurfaceVariant
+    get() = if (score != null) Colors.score(score.toFloat()) else Colors.onSurfaceVariant
 
 @Preview
 @Composable

@@ -7,11 +7,11 @@ import se.gustavkarlsson.skylight.android.feature.main.impl.R
 import se.gustavkarlsson.skylight.android.feature.main.impl.util.TimeLabelFormatter
 import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraForecastReport
 import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraReport
-import se.gustavkarlsson.skylight.android.service.aurora.activityChance
+import se.gustavkarlsson.skylight.android.service.aurora.activityScore
 import se.gustavkarlsson.skylight.android.service.aurora.atTime
+import se.gustavkarlsson.skylight.android.service.chance.Score
+import se.gustavkarlsson.skylight.android.service.chance.ScoreEvaluator
 import se.gustavkarlsson.skylight.android.service.chance.Chance
-import se.gustavkarlsson.skylight.android.service.chance.ChanceEvaluator
-import se.gustavkarlsson.skylight.android.service.chance.ChanceLevel
 import se.gustavkarlsson.skylight.android.service.chance.Formatter
 import se.gustavkarlsson.skylight.android.service.darkness.Darkness
 import se.gustavkarlsson.skylight.android.service.darkness.DarknessForecast
@@ -46,11 +46,11 @@ internal data class FactorOutlook(val chart: FactorChart, val takeaway: Takeaway
  * Creates the charts of the factors, and the takeaways that say what's about to change.
  */
 internal class FactorOutlookMapper @Inject constructor(
-    private val darknessChanceEvaluator: ChanceEvaluator<Darkness>,
-    private val geomagLocationChanceEvaluator: ChanceEvaluator<GeomagLocation>,
-    private val kpIndexChanceEvaluator: ChanceEvaluator<KpIndex>,
+    private val darknessScoreEvaluator: ScoreEvaluator<Darkness>,
+    private val geomagLocationScoreEvaluator: ScoreEvaluator<GeomagLocation>,
+    private val kpIndexScoreEvaluator: ScoreEvaluator<KpIndex>,
     private val kpIndexFormatter: Formatter<KpIndex>,
-    private val weatherChanceEvaluator: ChanceEvaluator<Weather>,
+    private val weatherScoreEvaluator: ScoreEvaluator<Weather>,
     private val time: Time,
     private val timeLabelFormatter: TimeLabelFormatter,
 ) {
@@ -97,12 +97,12 @@ internal class FactorOutlookMapper @Inject constructor(
             FactorChart.ClearSky.Hour(
                 label = timeLabelFormatter.formatHour(hour),
                 clearFraction = 1 - weather.cloudPercentage / 100f,
-                chance = weatherChanceEvaluator.evaluate(weather).value,
+                score = weatherScoreEvaluator.evaluate(weather).value,
             )
         }
         if (hours.isEmpty()) return null
         val clearsAt = findChanges(timesFrom(start, length = WEATHER_HOURS.hours, step = 30.minutes)) { time ->
-            forecast.atTime(time)?.let { ChanceLevel.fromChance(weatherChanceEvaluator.evaluate(it)) == ChanceLevel.HIGH }
+            forecast.atTime(time)?.let { Chance.fromScore(weatherScoreEvaluator.evaluate(it)) == Chance.HIGH }
         }
             .takeIf { it.isTrueAtStart == false }
             ?.times?.firstOrNull()
@@ -134,7 +134,7 @@ internal class FactorOutlookMapper @Inject constructor(
         return FactorOutlook(
             chart = FactorChart.KpIndex(
                 value = kpIndex.value,
-                scaleChances = KP_INDEX_SCALE.map { kpIndexChance(it.toDouble()).value },
+                scaleScores = KP_INDEX_SCALE.map { kpIndexScore(it.toDouble()).value },
                 sufficientValue = sufficientValue,
                 sufficientText = if (sufficientValue != null) {
                     TextRef.stringRes(R.string.factor_kp_index_sufficient, formatKpIndex(KpIndex(sufficientValue, now)))
@@ -144,7 +144,7 @@ internal class FactorOutlookMapper @Inject constructor(
                 blocks = blocks.map { (start, value) ->
                     FactorChart.KpIndex.Block(
                         value = value.value,
-                        chance = kpIndexChanceEvaluator.evaluate(value).value,
+                        score = kpIndexScoreEvaluator.evaluate(value).value,
                         isPast = start + KP_INDEX_BLOCK <= selectedTime,
                     )
                 },
@@ -171,17 +171,17 @@ internal class FactorOutlookMapper @Inject constructor(
     }
 
     private fun findSufficientKpIndex(geomagLocation: GeomagLocation): Double? {
-        val locationChance = geomagLocationChanceEvaluator.evaluate(geomagLocation)
+        val locationScore = geomagLocationScoreEvaluator.evaluate(geomagLocation)
         // Kp indexes come in thirds
         return (KP_INDEX_SCALE.first * 3..KP_INDEX_SCALE.last * 3)
             .map { it / 3.0 }
             .firstOrNull { value ->
-                ChanceLevel.fromChance(activityChance(kpIndexChance(value), locationChance)) >= ChanceLevel.MEDIUM
+                Chance.fromScore(activityScore(kpIndexScore(value), locationScore)) >= Chance.MEDIUM
             }
     }
 
-    private fun kpIndexChance(value: Double): Chance =
-        kpIndexChanceEvaluator.evaluate(KpIndex(value, Instant.DISTANT_PAST))
+    private fun kpIndexScore(value: Double): Score =
+        kpIndexScoreEvaluator.evaluate(KpIndex(value, Instant.DISTANT_PAST))
 
     private fun formatKpIndex(kpIndex: KpIndex): TextRef =
         TextRef.stringRes(R.string.factor_kp_index_value, kpIndexFormatter.format(kpIndex))
@@ -223,7 +223,7 @@ internal class FactorOutlookMapper @Inject constructor(
     }
 
     private fun isDarkEnough(darkness: Darkness): Boolean =
-        darknessChanceEvaluator.evaluate(darkness).value >= DARK_ENOUGH_CHANCE
+        darknessScoreEvaluator.evaluate(darkness).value >= DARK_ENOUGH_CHANCE
 
     private fun createDarknessTakeaway(darkness: Changes): Takeaway {
         val times = darkness.times.take(2).map { timeLabelFormatter.formatClockTime(it) }.toTypedArray()
@@ -244,14 +244,14 @@ internal class FactorOutlookMapper @Inject constructor(
     }
 
     private fun createGeomagLocationOutlook(location: GeomagLocation, isCurrentLocation: Boolean): FactorOutlook {
-        val chances = LATITUDE_SCALE.associateWith { latitude ->
-            geomagLocationChanceEvaluator.evaluate(GeomagLocation(latitude.toDouble())).value
+        val scores = LATITUDE_SCALE.associateWith { latitude ->
+            geomagLocationScoreEvaluator.evaluate(GeomagLocation(latitude.toDouble())).value
         }
         return FactorOutlook(
             chart = FactorChart.Latitude(
                 latitude = abs(location.latitude),
-                scaleChances = chances.values.toList(),
-                bestLatitude = chances.maxBy { it.value }.key,
+                scaleScores = scores.values.toList(),
+                bestLatitude = scores.maxBy { it.value }.key,
                 isCurrentLocation = isCurrentLocation,
             ),
         )

@@ -22,14 +22,14 @@ import se.gustavkarlsson.skylight.android.core.time.Time
 import se.gustavkarlsson.skylight.android.feature.main.impl.R
 import se.gustavkarlsson.skylight.android.feature.main.impl.state.State
 import se.gustavkarlsson.skylight.android.feature.main.impl.util.TimeLabelFormatter
-import se.gustavkarlsson.skylight.android.service.aurora.AuroraChance
-import se.gustavkarlsson.skylight.android.service.aurora.AuroraChanceEvaluator
+import se.gustavkarlsson.skylight.android.service.aurora.AuroraScore
+import se.gustavkarlsson.skylight.android.service.aurora.AuroraScoreEvaluator
 import se.gustavkarlsson.skylight.android.service.aurora.CompleteAuroraReport
 import se.gustavkarlsson.skylight.android.service.aurora.Factor
-import se.gustavkarlsson.skylight.android.service.aurora.FactorChances
+import se.gustavkarlsson.skylight.android.service.aurora.FactorScores
 import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraReport
-import se.gustavkarlsson.skylight.android.service.chance.Chance
-import se.gustavkarlsson.skylight.android.service.chance.ChanceEvaluator
+import se.gustavkarlsson.skylight.android.service.chance.Score
+import se.gustavkarlsson.skylight.android.service.chance.ScoreEvaluator
 import se.gustavkarlsson.skylight.android.service.chance.Formatter
 import se.gustavkarlsson.skylight.android.service.chance.TriggerLevel
 import se.gustavkarlsson.skylight.android.service.darkness.Darkness
@@ -52,11 +52,11 @@ class StateToViewStateMapperTest {
     }
 
     @Test
-    fun loadedFactorHasItsOwnValueAndChance() {
+    fun loadedFactorHasItsOwnValueAndScore() {
         val item = map(LOADED).item(Factor.WEATHER)
 
         assertThat(item.valueText).isEqualTo(TextRef.string("Clear"))
-        assertThat(item.chance).isEqualTo(0.4)
+        assertThat(item.score).isEqualTo(0.4)
         assertThat(item.errorText).isNull()
     }
 
@@ -69,20 +69,20 @@ class StateToViewStateMapperTest {
     }
 
     @Test
-    fun loadingFactorHasNoChanceOrError() {
+    fun loadingFactorHasNoScoreOrError() {
         val item = map(LOADED.copy(darkness = Loading)).item(Factor.DARKNESS)
 
         assertThat(item.valueText).isEqualTo(TextRef.string("…"))
-        assertThat(item.chance).isNull()
+        assertThat(item.score).isNull()
         assertThat(item.errorText).isNull()
     }
 
     @Test
-    fun failedFactorHasAnErrorAndNoChance() {
+    fun failedFactorHasAnErrorAndNoScore() {
         val item = map(LOADED.copy(weather = Loaded(WeatherError.Connectivity.left()))).item(Factor.WEATHER)
 
         assertThat(item.valueText).isEqualTo(TextRef.string("?"))
-        assertThat(item.chance).isNull()
+        assertThat(item.score).isNull()
         assertThat(item.errorText).isNotNull().isEqualTo(TextRef.stringRes(R.string.cause_connectivity))
     }
 
@@ -109,7 +109,7 @@ class StateToViewStateMapperTest {
     }
 
     @Test
-    fun takeawayFollowsTheChance() {
+    fun takeawayFollowsTheScore() {
         assertThat(map(LOADED).item(Factor.KP_INDEX).takeaway)
             .isEqualTo(Takeaway(TextRef.stringRes(R.string.factor_kp_index_takeaway_low)))
         assertThat(map(LOADED).item(Factor.WEATHER).takeaway)
@@ -161,44 +161,44 @@ private object FakeTime : Time {
     override fun timeZone(): TimeZone = TimeZone.UTC
 }
 
-private object FakeAuroraChanceEvaluator : AuroraChanceEvaluator {
-    override fun evaluate(report: CompleteAuroraReport): AuroraChance {
-        val chance = Chance(0.5)
-        return AuroraChance(chance, FactorChances(chance, chance, chance, chance), limitingFactor = Factor.KP_INDEX)
+private object FakeAuroraScoreEvaluator : AuroraScoreEvaluator {
+    override fun evaluate(report: CompleteAuroraReport): AuroraScore {
+        val score = Score(0.5)
+        return AuroraScore(score, FactorScores(score, score, score, score), limitingFactor = Factor.KP_INDEX)
     }
 }
 
-private fun <T> chanceOf(chance: Double) = object : ChanceEvaluator<T> {
-    override fun evaluate(value: T): Chance = Chance(chance)
+private fun <T> scoreOf(score: Double) = object : ScoreEvaluator<T> {
+    override fun evaluate(value: T): Score = Score(score)
 }
 
-private val darknessChanceEvaluator = chanceOf<Darkness>(0.3)
-private val geomagLocationChanceEvaluator = chanceOf<GeomagLocation>(0.2)
-private val kpIndexChanceEvaluator = chanceOf<KpIndex>(0.1)
+private val darknessScoreEvaluator = scoreOf<Darkness>(0.3)
+private val geomagLocationScoreEvaluator = scoreOf<GeomagLocation>(0.2)
+private val kpIndexScoreEvaluator = scoreOf<KpIndex>(0.1)
 private val kpIndexFormatter = Formatter<KpIndex> { TextRef.string("3+") }
-private val weatherChanceEvaluator = chanceOf<Weather>(0.4)
+private val weatherScoreEvaluator = scoreOf<Weather>(0.4)
 private val timeLabelFormatter = TimeLabelFormatter(FakeTime)
 
 private val mapper = StateToViewStateMapper(
-    auroraChanceEvaluator = FakeAuroraChanceEvaluator,
-    chanceLevelFormatter = { TextRef.string("Medium") },
-    darknessChanceEvaluator = darknessChanceEvaluator,
+    auroraScoreEvaluator = FakeAuroraScoreEvaluator,
+    chanceFormatter = { TextRef.string("Medium") },
+    darknessScoreEvaluator = darknessScoreEvaluator,
     darknessFormatter = { TextRef.string("100%") },
-    geomagLocationChanceEvaluator = geomagLocationChanceEvaluator,
+    geomagLocationScoreEvaluator = geomagLocationScoreEvaluator,
     geomagLocationFormatter = { TextRef.string("65°") },
-    kpIndexChanceEvaluator = kpIndexChanceEvaluator,
+    kpIndexScoreEvaluator = kpIndexScoreEvaluator,
     kpIndexFormatter = kpIndexFormatter,
-    weatherChanceEvaluator = weatherChanceEvaluator,
+    weatherScoreEvaluator = weatherScoreEvaluator,
     weatherFormatter = { TextRef.string("Clear") },
     backgroundLocationName = "",
     time = FakeTime,
     timeLabelFormatter = timeLabelFormatter,
     factorOutlookMapper = FactorOutlookMapper(
-        darknessChanceEvaluator = darknessChanceEvaluator,
-        geomagLocationChanceEvaluator = geomagLocationChanceEvaluator,
-        kpIndexChanceEvaluator = kpIndexChanceEvaluator,
+        darknessScoreEvaluator = darknessScoreEvaluator,
+        geomagLocationScoreEvaluator = geomagLocationScoreEvaluator,
+        kpIndexScoreEvaluator = kpIndexScoreEvaluator,
         kpIndexFormatter = kpIndexFormatter,
-        weatherChanceEvaluator = weatherChanceEvaluator,
+        weatherScoreEvaluator = weatherScoreEvaluator,
         time = FakeTime,
         timeLabelFormatter = timeLabelFormatter,
     ),

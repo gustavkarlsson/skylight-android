@@ -51,7 +51,7 @@ private fun state(selectedIndex: Int = 0, bestIndex: Int? = null) = TimeSliderSt
     times = TIMES,
     selectedIndex = selectedIndex,
     label = TextRef.EMPTY,
-    chances = TIMES.map { 0.5 },
+    scores = TIMES.map { 0.5 },
     bestIndex = bestIndex,
     bestLabel = null,
     dayLabels = emptyList(),

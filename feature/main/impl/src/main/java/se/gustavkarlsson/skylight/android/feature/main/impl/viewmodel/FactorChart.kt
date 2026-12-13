@@ -3,7 +3,7 @@ package se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel
 import com.ioki.textref.TextRef
 
 /**
- * What to draw in a factor's details. All chances are from 0 to 1.
+ * What to draw in a factor's details. All scores are from 0 to 1.
  */
 internal sealed interface FactorChart {
     /**
@@ -19,7 +19,7 @@ internal sealed interface FactorChart {
         /**
          * @property clearFraction How much of the sky is free from clouds, from 0 to 1.
          */
-        data class Hour(val label: TextRef, val clearFraction: Float, val chance: Double)
+        data class Hour(val label: TextRef, val clearFraction: Float, val score: Double)
     }
 
     /**
@@ -28,11 +28,11 @@ internal sealed interface FactorChart {
     data class KpIndex(
         val value: Double,
         /**
-         * The chance at each whole Kp index from 0 to 9.
+         * The score at each whole Kp index from 0 to 9.
          */
-        val scaleChances: List<Double>,
+        val scaleScores: List<Double>,
         /**
-         * The lowest Kp index that gives a fair chance at the place, or null if none does.
+         * The lowest Kp index that gives a fair score at the place, or null if none does.
          */
         val sufficientValue: Double?,
         val sufficientText: TextRef,
@@ -45,7 +45,7 @@ internal sealed interface FactorChart {
         /**
          * @property isPast Whether the block ends before the selected time.
          */
-        data class Block(val value: Double, val chance: Double, val isPast: Boolean)
+        data class Block(val value: Double, val score: Double, val isPast: Boolean)
     }
 
     /**
@@ -78,9 +78,9 @@ internal sealed interface FactorChart {
          */
         val latitude: Double,
         /**
-         * The chance at each whole degree of [LATITUDE_SCALE].
+         * The score at each whole degree of [LATITUDE_SCALE].
          */
-        val scaleChances: List<Double>,
+        val scaleScores: List<Double>,
         val bestLatitude: Int,
         val isCurrentLocation: Boolean,
     ) : FactorChart

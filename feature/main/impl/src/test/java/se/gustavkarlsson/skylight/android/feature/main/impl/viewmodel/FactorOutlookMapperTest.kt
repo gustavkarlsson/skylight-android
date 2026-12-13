@@ -21,8 +21,8 @@ import se.gustavkarlsson.skylight.android.feature.main.impl.util.TimeLabelFormat
 import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraForecastReport
 import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraReport
 import se.gustavkarlsson.skylight.android.service.aurora.atTime
-import se.gustavkarlsson.skylight.android.service.chance.Chance
-import se.gustavkarlsson.skylight.android.service.chance.ChanceEvaluator
+import se.gustavkarlsson.skylight.android.service.chance.Score
+import se.gustavkarlsson.skylight.android.service.chance.ScoreEvaluator
 import se.gustavkarlsson.skylight.android.service.darkness.Darkness
 import se.gustavkarlsson.skylight.android.service.darkness.DarknessForecast
 import se.gustavkarlsson.skylight.android.service.geomaglocation.GeomagLocation
@@ -93,7 +93,7 @@ class FactorOutlookMapperTest {
 
     @Test
     fun sufficientKpIndexIsHigherFurtherFromTheOval() {
-        // Kp 1 to 8 is a chance of 0 to 1, and it takes more than 0.33
+        // Kp 1 to 8 is a score of 0 to 1, and it takes more than 0.33
         assertThat(sufficientKpIndex(latitude = 67.0)).isNotNull().isCloseTo(3.33, 0.01)
         assertThat(sufficientKpIndex(latitude = 60.5)).isNotNull().isCloseTo(5.67, 0.01)
     }
@@ -149,7 +149,7 @@ class FactorOutlookMapperTest {
     fun kpIndexScaleIsThereWithoutAForecast() {
         val chart = kpIndexChart(map(hasForecast = false))
 
-        assertThat(chart.scaleChances).hasSize(10)
+        assertThat(chart.scaleScores).hasSize(10)
         assertThat(chart.blocks).isEmpty()
     }
 
@@ -287,8 +287,8 @@ private fun map(
     )
 }
 
-private fun <T> evaluator(evaluate: (T) -> Double) = object : ChanceEvaluator<T> {
-    override fun evaluate(value: T): Chance = Chance(evaluate(value))
+private fun <T> evaluator(evaluate: (T) -> Double) = object : ScoreEvaluator<T> {
+    override fun evaluate(value: T): Score = Score(evaluate(value))
 }
 
 private val time = object : Time {
@@ -298,11 +298,11 @@ private val time = object : Time {
 
 // The same formulas as in the app
 private val mapper = FactorOutlookMapper(
-    darknessChanceEvaluator = evaluator { (it.sunZenithAngle - 96) / 12 },
-    geomagLocationChanceEvaluator = evaluator { 1 - abs(abs(it.latitude) - 67) / 13 },
-    kpIndexChanceEvaluator = evaluator { (it.value - 1) / 7 },
+    darknessScoreEvaluator = evaluator { (it.sunZenithAngle - 96) / 12 },
+    geomagLocationScoreEvaluator = evaluator { 1 - abs(abs(it.latitude) - 67) / 13 },
+    kpIndexScoreEvaluator = evaluator { (it.value - 1) / 7 },
     kpIndexFormatter = { TextRef.string(it.value.toString()) },
-    weatherChanceEvaluator = evaluator { 1 - it.cloudPercentage / 50.0 },
+    weatherScoreEvaluator = evaluator { 1 - it.cloudPercentage / 50.0 },
     time = time,
     timeLabelFormatter = TimeLabelFormatter(time) { Locale.UK },
 )
