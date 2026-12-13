@@ -1,6 +1,6 @@
 package se.gustavkarlsson.skylight.android.service.aurora.impl
 
-import se.gustavkarlsson.skylight.android.service.aurora.AuroraScoreEvaluator
+import se.gustavkarlsson.skylight.android.service.aurora.AuroraEvaluator
 import se.gustavkarlsson.skylight.android.service.aurora.AuroraForecastReportProvider
 import se.gustavkarlsson.skylight.android.service.aurora.AuroraReportProvider
 
@@ -25,7 +25,7 @@ internal abstract class AuroraModule {
 
     companion object {
         @Provides
-        fun auroraScoreEvaluator(): AuroraScoreEvaluator = CombiningAuroraScoreEvaluator
+        fun auroraEvaluator(): AuroraEvaluator = CombiningAuroraEvaluator
 
         @Provides
         fun chanceFormatter(): Formatter<Chance> = ChanceFormatter

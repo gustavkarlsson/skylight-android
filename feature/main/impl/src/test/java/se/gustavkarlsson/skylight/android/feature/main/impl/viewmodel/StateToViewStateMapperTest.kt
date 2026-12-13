@@ -23,11 +23,12 @@ import se.gustavkarlsson.skylight.android.core.time.Time
 import se.gustavkarlsson.skylight.android.feature.main.impl.R
 import se.gustavkarlsson.skylight.android.feature.main.impl.state.State
 import se.gustavkarlsson.skylight.android.feature.main.impl.util.TimeLabelFormatter
-import se.gustavkarlsson.skylight.android.service.aurora.AuroraScore
-import se.gustavkarlsson.skylight.android.service.aurora.AuroraScoreEvaluator
+import se.gustavkarlsson.skylight.android.service.aurora.AuroraEvaluator
+import se.gustavkarlsson.skylight.android.service.aurora.AuroraForecastReport
+import se.gustavkarlsson.skylight.android.service.aurora.AuroraOutlook
+import se.gustavkarlsson.skylight.android.service.aurora.CombinedScore
 import se.gustavkarlsson.skylight.android.service.aurora.CompleteAuroraReport
 import se.gustavkarlsson.skylight.android.service.aurora.Factor
-import se.gustavkarlsson.skylight.android.service.aurora.FactorScores
 import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraReport
 import se.gustavkarlsson.skylight.android.service.chance.Score
 import se.gustavkarlsson.skylight.android.service.chance.Formatter
@@ -161,18 +162,23 @@ private object FakeTime : Time {
     override fun timeZone(): TimeZone = TimeZone.UTC
 }
 
-private object FakeAuroraScoreEvaluator : AuroraScoreEvaluator {
-    override fun evaluate(report: CompleteAuroraReport): AuroraScore {
-        val score = Score(0.5)
-        return AuroraScore(score, FactorScores(score, score, score, score), limitingFactor = Factor.KP_INDEX)
-    }
+private object FakeAuroraEvaluator : AuroraEvaluator {
+    override fun combine(report: CompleteAuroraReport): CombinedScore =
+        CombinedScore(Score(0.5), limitingFactor = Factor.KP_INDEX)
+
+    override fun outlook(
+        current: CompleteAuroraReport,
+        forecast: AuroraForecastReport?,
+        selectedTime: Instant?,
+        now: Instant,
+    ): AuroraOutlook? = error("not used")
 }
 
 private val kpIndexFormatter = Formatter<KpIndex> { TextRef.string("3+") }
 private val timeLabelFormatter = TimeLabelFormatter(FakeTime)
 
 private val mapper = StateToViewStateMapper(
-    auroraScoreEvaluator = FakeAuroraScoreEvaluator,
+    auroraEvaluator = FakeAuroraEvaluator,
     chanceFormatter = { TextRef.string("Medium") },
     darknessFormatter = { TextRef.string("100%") },
     geomagLocationFormatter = { TextRef.string("65°") },

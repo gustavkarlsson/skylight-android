@@ -14,8 +14,8 @@ import se.gustavkarlsson.skylight.android.service.kpindex.score
 import se.gustavkarlsson.skylight.android.service.weather.score
 import se.gustavkarlsson.skylight.android.feature.main.impl.R
 import se.gustavkarlsson.skylight.android.feature.main.impl.state.State
-import se.gustavkarlsson.skylight.android.service.aurora.AuroraScore
-import se.gustavkarlsson.skylight.android.service.aurora.AuroraScoreEvaluator
+import se.gustavkarlsson.skylight.android.service.aurora.AuroraEvaluator
+import se.gustavkarlsson.skylight.android.service.aurora.CombinedScore
 import se.gustavkarlsson.skylight.android.service.aurora.CompleteAuroraReport
 import se.gustavkarlsson.skylight.android.service.aurora.Factor
 import se.gustavkarlsson.skylight.android.service.darkness.Darkness
@@ -39,7 +39,7 @@ import se.gustavkarlsson.skylight.android.feature.main.impl.util.TimeLabelFormat
 import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraReport
 
 internal class StateToViewStateMapper @Inject constructor(
-    private val auroraScoreEvaluator: AuroraScoreEvaluator,
+    private val auroraEvaluator: AuroraEvaluator,
     private val chanceFormatter: Formatter<Chance>,
     private val darknessFormatter: Formatter<Darkness>,
     private val geomagLocationFormatter: Formatter<GeomagLocation>,
@@ -130,10 +130,10 @@ internal class StateToViewStateMapper @Inject constructor(
         val selectedTime = timeSlider?.selectedTime
         val report = selectedTime?.let { forecastReport.atTime(it) }?.toLoadable()
             ?: state.selectedAuroraReport
-        val auroraScore = report.toCompleteAuroraReport()?.let { auroraScoreEvaluator.evaluate(it) }
+        val combinedScore = report.toCompleteAuroraReport()?.let { auroraEvaluator.combine(it) }
         val timeText = timeLabelFormatter.format(selectedTime)
         return ContentState.PlaceSelected(
-            chanceText = createChanceText(auroraScore),
+            chanceText = createChanceText(combinedScore),
             errorBannerData = createErrorBannerData(state),
             notificationsButtonState = createNotificationButtonState(state),
             factorItems = createFactorItems(
@@ -148,7 +148,7 @@ internal class StateToViewStateMapper @Inject constructor(
                 timeText = timeText,
             ),
             factorSheet = FactorSheetState(
-                limitingFactor = auroraScore?.limitingFactor,
+                limitingFactor = combinedScore?.limitingFactor,
                 openFactor = state.selectedFactor,
             ),
             timeSlider = timeSlider?.let { slider ->
@@ -158,7 +158,7 @@ internal class StateToViewStateMapper @Inject constructor(
                     } else {
                         forecastReport.atTime(time)
                     }
-                    reportAtTime?.let { auroraScoreEvaluator.evaluate(it).score }
+                    reportAtTime?.let { auroraEvaluator.combine(it).score }
                 }
                 TimeSliderState(
                     times = slider.times,
@@ -187,11 +187,11 @@ internal class StateToViewStateMapper @Inject constructor(
             weather = Loaded(weather.right()),
         )
 
-    private fun createChanceText(auroraScore: AuroraScore?): TextRef =
-        if (auroraScore == null) {
+    private fun createChanceText(combinedScore: CombinedScore?): TextRef =
+        if (combinedScore == null) {
             TextRef.stringRes(CoreR.string.aurora_chance_unknown)
         } else {
-            chanceFormatter.format(Chance.fromScore(auroraScore.score))
+            chanceFormatter.format(combinedScore.chance)
         }
 
     private fun createErrorBannerData(state: State.Ready): BannerData? {
