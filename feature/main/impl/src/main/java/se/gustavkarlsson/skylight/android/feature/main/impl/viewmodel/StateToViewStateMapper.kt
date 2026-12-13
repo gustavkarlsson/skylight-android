@@ -8,16 +8,14 @@ import se.gustavkarlsson.skylight.android.service.chance.Chance
 import se.gustavkarlsson.skylight.android.service.chance.Score
 import se.gustavkarlsson.skylight.android.core.common.entities.Loadable
 import se.gustavkarlsson.skylight.android.service.chance.Formatter
-import se.gustavkarlsson.skylight.android.service.darkness.score
-import se.gustavkarlsson.skylight.android.service.geomaglocation.score
-import se.gustavkarlsson.skylight.android.service.kpindex.score
-import se.gustavkarlsson.skylight.android.service.weather.score
 import se.gustavkarlsson.skylight.android.feature.main.impl.R
 import se.gustavkarlsson.skylight.android.feature.main.impl.state.State
 import se.gustavkarlsson.skylight.android.service.aurora.AuroraEvaluator
+import se.gustavkarlsson.skylight.android.service.aurora.AuroraOutlook
 import se.gustavkarlsson.skylight.android.service.aurora.CombinedScore
 import se.gustavkarlsson.skylight.android.service.aurora.CompleteAuroraReport
 import se.gustavkarlsson.skylight.android.service.aurora.Factor
+import se.gustavkarlsson.skylight.android.service.aurora.ScoreTimeline
 import se.gustavkarlsson.skylight.android.service.darkness.Darkness
 import se.gustavkarlsson.skylight.android.service.geomaglocation.GeomagLocation
 import se.gustavkarlsson.skylight.android.service.kpindex.KpIndex
@@ -37,6 +35,7 @@ import se.gustavkarlsson.skylight.android.core.common.entities.Loaded
 import se.gustavkarlsson.skylight.android.core.time.Time
 import se.gustavkarlsson.skylight.android.feature.main.impl.util.TimeLabelFormatter
 import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraReport
+import kotlin.time.Instant
 
 internal class StateToViewStateMapper @Inject constructor(
     private val auroraEvaluator: AuroraEvaluator,
@@ -48,7 +47,7 @@ internal class StateToViewStateMapper @Inject constructor(
     @BackgroundLocationName private val backgroundLocationName: String,
     private val time: Time,
     private val timeLabelFormatter: TimeLabelFormatter,
-    private val factorOutlookMapper: FactorOutlookMapper,
+    private val factorOutlookFormatter: FactorOutlookFormatter,
 ) {
 
     fun map(state: State): ViewState = createViewState(state)
@@ -123,57 +122,29 @@ internal class StateToViewStateMapper @Inject constructor(
 
     private fun createSelectedPlaceContent(state: State.Ready): ContentState.PlaceSelected {
         val now = time.now()
-        val forecastReport = state.selectedForecastReport?.toAuroraForecastReport()
-        val timeSlider = forecastReport?.timeRange?.let { range ->
-            createTimeSlider(now = now, selectedTime = state.selectedTime, range = range)
-        }
-        val selectedTime = timeSlider?.selectedTime
-        val report = selectedTime?.let { forecastReport.atTime(it) }?.toLoadable()
+        val forecast = state.selectedForecastReport?.toAuroraForecastReport()
+        val current = state.selectedAuroraReport.toCompleteAuroraReport()
+        val outlook = current?.let { auroraEvaluator.outlook(it, forecast, state.selectedTime, now) }
+        val selectedTime = outlook?.timeline?.entries?.get(outlook.timeline.selectedIndex)?.time
+        val report = selectedTime?.let { forecast?.atTime(it) }?.toLoadable()
             ?: state.selectedAuroraReport
-        val combinedScore = report.toCompleteAuroraReport()?.let { auroraEvaluator.combine(it) }
         val timeText = timeLabelFormatter.format(selectedTime)
         return ContentState.PlaceSelected(
-            chanceText = createChanceText(combinedScore),
+            chanceText = createChanceText(outlook?.combined),
             errorBannerData = createErrorBannerData(state),
             notificationsButtonState = createNotificationButtonState(state),
             factorItems = createFactorItems(
                 report = report,
-                outlooks = factorOutlookMapper.map(
-                    report = report,
-                    forecastReport = state.selectedForecastReport,
-                    selectedTime = selectedTime ?: now,
-                    now = now,
-                    isCurrentLocation = state.selectedPlace == Place.Current,
-                ),
+                outlook = outlook,
+                now = now,
+                isCurrentLocation = state.selectedPlace == Place.Current,
                 timeText = timeText,
             ),
             factorSheet = FactorSheetState(
-                limitingFactor = combinedScore?.limitingFactor,
+                limitingFactor = outlook?.combined?.limitingFactor,
                 openFactor = state.selectedFactor,
             ),
-            timeSlider = timeSlider?.let { slider ->
-                val chanceTimeline = createScoreTimeline(slider.times) { time ->
-                    val reportAtTime = if (time == null) {
-                        state.selectedAuroraReport.toCompleteAuroraReport()
-                    } else {
-                        forecastReport.atTime(time)
-                    }
-                    reportAtTime?.let { auroraEvaluator.combine(it).score }
-                }
-                TimeSliderState(
-                    times = slider.times,
-                    selectedIndex = slider.selectedIndex,
-                    label = timeText,
-                    scores = chanceTimeline.scores.map { it?.value },
-                    bestIndex = chanceTimeline.bestIndex,
-                    bestLabel = chanceTimeline.bestIndex?.let { index ->
-                        TextRef.stringRes(R.string.time_best, timeLabelFormatter.formatShort(slider.times[index]))
-                    },
-                    dayLabels = findDayStarts(now, slider.times, time.timeZone()).map { index ->
-                        DayLabel(index, timeLabelFormatter.formatDay(slider.times[index] ?: now))
-                    },
-                )
-            },
+            timeSlider = outlook?.let { createTimeSliderState(it.timeline, now, timeText) },
             onNotificationClickedEvent = createOnNotificationClickedEvent(state),
         )
     }
@@ -221,27 +192,31 @@ internal class StateToViewStateMapper @Inject constructor(
 
     private fun createFactorItems(
         report: LoadableAuroraReport,
-        outlooks: FactorOutlooks,
+        outlook: AuroraOutlook?,
+        now: Instant,
+        isCurrentLocation: Boolean,
         timeText: TextRef,
     ): List<FactorItem> {
+        val outlooks = outlook?.let { factorOutlookFormatter.format(it, now, isCurrentLocation) }
         return listOf(
-            createKpIndexItem(report, outlooks.kpIndex, timeText),
-            createGeomagLocationItem(report, outlooks.geomagLocation),
-            createDarknessItem(report, outlooks.darkness, timeText),
-            createWeatherItem(report, outlooks.weather, timeText),
+            createKpIndexItem(report, outlooks?.kpIndex, outlook?.factorScores?.kpIndex, timeText),
+            createGeomagLocationItem(report, outlooks?.geomagLocation, outlook?.factorScores?.geomagLocation),
+            createDarknessItem(report, outlooks?.darkness, outlook?.factorScores?.darkness, timeText),
+            createWeatherItem(report, outlooks?.weather, outlook?.factorScores?.weather, timeText),
         )
     }
 
     private fun createKpIndexItem(
         report: LoadableAuroraReport,
         outlook: FactorOutlook?,
+        score: Score?,
         timeText: TextRef,
     ): FactorItem =
         createFactorItem(
             factor = Factor.KP_INDEX,
             result = report.kpIndex,
+            score = score,
             outlook = outlook,
-            scoreOf = KpIndex::score,
             formatter = { kpIndex -> TextRef.stringRes(R.string.factor_kp_index_value, kpIndexFormatter.format(kpIndex)) },
             contextText = TextRef.stringRes(R.string.factor_kp_index_context, timeText),
             errorFormatter = { error ->
@@ -254,12 +229,16 @@ internal class StateToViewStateMapper @Inject constructor(
             },
         )
 
-    private fun createGeomagLocationItem(report: LoadableAuroraReport, outlook: FactorOutlook?): FactorItem =
+    private fun createGeomagLocationItem(
+        report: LoadableAuroraReport,
+        outlook: FactorOutlook?,
+        score: Score?,
+    ): FactorItem =
         createFactorItem(
             factor = Factor.GEOMAG_LOCATION,
             result = report.geomagLocation,
+            score = score,
             outlook = outlook,
-            scoreOf = GeomagLocation::score,
             formatter = geomagLocationFormatter,
             contextText = TextRef.stringRes(R.string.factor_geomag_location_context),
         )
@@ -267,13 +246,14 @@ internal class StateToViewStateMapper @Inject constructor(
     private fun createDarknessItem(
         report: LoadableAuroraReport,
         outlook: FactorOutlook?,
+        score: Score?,
         timeText: TextRef,
     ): FactorItem =
         createFactorItem(
             factor = Factor.DARKNESS,
             result = report.darkness,
+            score = score,
             outlook = outlook,
-            scoreOf = Darkness::score,
             formatter = darknessFormatter,
             contextText = TextRef.stringRes(R.string.factor_darkness_context, timeText),
         )
@@ -281,13 +261,14 @@ internal class StateToViewStateMapper @Inject constructor(
     private fun createWeatherItem(
         report: LoadableAuroraReport,
         outlook: FactorOutlook?,
+        score: Score?,
         timeText: TextRef,
     ): FactorItem =
         createFactorItem(
             factor = Factor.WEATHER,
             result = report.weather,
+            score = score,
             outlook = outlook,
-            scoreOf = Weather::score,
             formatter = weatherFormatter,
             detailedFormatter = { weather ->
                 TextRef.stringRes(R.string.factor_weather_detailed_value, weather.cloudPercentage)
@@ -300,6 +281,21 @@ internal class StateToViewStateMapper @Inject constructor(
                     WeatherError.Unknown -> R.string.cause_unknown
                 }
                 TextRef.stringRes(text)
+            },
+        )
+
+    private fun createTimeSliderState(timeline: ScoreTimeline, now: Instant, timeText: TextRef): TimeSliderState =
+        TimeSliderState(
+            times = timeline.entries.map { it.time },
+            selectedIndex = timeline.selectedIndex,
+            label = timeText,
+            scores = timeline.entries.map { it.score?.value },
+            bestIndex = timeline.bestIndex,
+            bestLabel = timeline.bestIndex?.let { index ->
+                TextRef.stringRes(R.string.time_best, timeLabelFormatter.formatShort(timeline.entries[index].time))
+            },
+            dayLabels = findDayStarts(now, timeline.entries.map { it.time }, time.timeZone()).map { index ->
+                DayLabel(index, timeLabelFormatter.formatDay(timeline.entries[index].time ?: now))
             },
         )
 
@@ -320,16 +316,16 @@ internal class StateToViewStateMapper @Inject constructor(
     private fun <T : Any> createFactorItem(
         factor: Factor,
         result: Loadable<T>,
+        score: Score?,
         outlook: FactorOutlook?,
-        scoreOf: (T) -> Score,
         formatter: Formatter<T>,
         contextText: TextRef,
     ): FactorItem =
         createFactorItem<Nothing, T>(
             factor = factor,
             result = result.map { it.right() },
+            score = score,
             outlook = outlook,
-            scoreOf = scoreOf,
             formatter = formatter,
             contextText = contextText,
             errorFormatter = { error -> error },
@@ -338,15 +334,14 @@ internal class StateToViewStateMapper @Inject constructor(
     private fun <L, R> createFactorItem(
         factor: Factor,
         result: Loadable<Either<L, R>>,
+        score: Score?,
         outlook: FactorOutlook?,
-        scoreOf: (R) -> Score,
         formatter: Formatter<R>,
         contextText: TextRef,
         errorFormatter: Formatter<L>,
         detailedFormatter: Formatter<R> = formatter,
     ): FactorItem {
         val value = result.getOrNull()
-        val score = value?.getOrNull()?.let { scoreOf(it) }
         val errorText = value?.leftOrNull()?.let { errorFormatter.format(it) }
         fun format(formatter: Formatter<R>): TextRef = when (value) {
             null -> TextRef.string("…")
