@@ -32,6 +32,7 @@ private fun State.Loading.updateLoading(): State {
             selectedAuroraReport = selectedAuroraReport,
             selectedForecastReport = selectedForecastReport,
             selectedTime = selectedTime,
+            selectedFactor = selectedFactor,
             places = places,
             settings = settings,
         )

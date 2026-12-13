@@ -12,6 +12,7 @@ import se.gustavkarlsson.skylight.android.core.permissions.Permission
 import se.gustavkarlsson.skylight.android.core.permissions.PermissionChecker
 import se.gustavkarlsson.skylight.android.core.permissions.PermissionRequester
 import se.gustavkarlsson.skylight.android.feature.main.impl.state.State
+import se.gustavkarlsson.skylight.android.service.aurora.Factor
 import se.gustavkarlsson.skylight.android.service.places.PlaceId
 import se.gustavkarlsson.skylight.android.service.places.SelectedPlaceRepository
 import se.gustavkarlsson.skylight.android.service.settings.SettingsRepository
@@ -50,6 +51,9 @@ internal class EventHandler @Inject constructor(
             is Event.SelectTime -> {
                 onSelectTime(event.time)
             }
+            is Event.SelectFactor -> {
+                onSelectFactor(event.factor)
+            }
             Event.RefreshLocationPermission -> {
                 permissionChecker.refresh()
             }
@@ -66,6 +70,17 @@ internal class EventHandler @Inject constructor(
                 when (this) {
                     is State.Loading -> copy(selectedTime = time)
                     is State.Ready -> copy(selectedTime = time)
+                }
+            }
+        }
+    }
+
+    private suspend fun onSelectFactor(factor: Factor?) {
+        store.issue { stateFlow ->
+            stateFlow.update {
+                when (this) {
+                    is State.Loading -> copy(selectedFactor = factor)
+                    is State.Ready -> copy(selectedFactor = factor)
                 }
             }
         }

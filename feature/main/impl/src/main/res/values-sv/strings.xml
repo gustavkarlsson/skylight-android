@@ -19,6 +19,8 @@
         kommer från interaktionen mellan solarvindar och jordens magnetosfär.
         Detta kan representeras som ett värde på Kp index-skalan som går
         från 0 till 9. Högre värde betyder högre chans att se norrsken.</string>
+    <string name="factor_kp_index_value">Kp %s</string>
+    <string name="factor_loading">Laddar</string>
     <string name="factor_weather_title_full">Väderförhållanden</string>
     <string name="factor_weather_title_compact">Väder</string>
     <string name="factor_weather_desc">Dåligt väder kan blockera sikten och göra det svårt att se

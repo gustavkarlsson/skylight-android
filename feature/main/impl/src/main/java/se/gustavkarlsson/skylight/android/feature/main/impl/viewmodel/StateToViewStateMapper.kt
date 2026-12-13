@@ -12,6 +12,7 @@ import se.gustavkarlsson.skylight.android.feature.main.impl.R
 import se.gustavkarlsson.skylight.android.feature.main.impl.state.State
 import se.gustavkarlsson.skylight.android.service.aurora.AuroraChanceEvaluator
 import se.gustavkarlsson.skylight.android.service.aurora.CompleteAuroraReport
+import se.gustavkarlsson.skylight.android.service.aurora.Factor
 import se.gustavkarlsson.skylight.android.service.darkness.Darkness
 import se.gustavkarlsson.skylight.android.service.geomaglocation.GeomagLocation
 import se.gustavkarlsson.skylight.android.service.kpindex.KpIndex
@@ -131,6 +132,7 @@ internal class StateToViewStateMapper @Inject constructor(
             errorBannerData = createErrorBannerData(state),
             notificationsButtonState = createNotificationButtonState(state),
             factorItems = createFactorItems(report),
+            selectedFactor = state.selectedFactor,
             timeSlider = timeSlider?.let { slider ->
                 val chanceTimeline = createChanceTimeline(slider.times) { time ->
                     val reportAtTime = if (time == null) {
@@ -202,57 +204,53 @@ internal class StateToViewStateMapper @Inject constructor(
         )
     }
 
-    private fun createKpIndexItem(report: LoadableAuroraReport): FactorItem {
-        return report.kpIndex
-            .resultToFactorItem(
-                texts = ItemTexts.KP_INDEX,
-                evaluator = kpIndexChanceEvaluator,
-                formatter = kpIndexFormatter,
-                errorFormatter = { error ->
-                    val text = when (error) {
-                        KpIndexError.Connectivity -> R.string.cause_connectivity
-                        KpIndexError.ServerResponse -> R.string.cause_server_response
-                        KpIndexError.Unknown -> R.string.cause_unknown
-                    }
-                    TextRef.stringRes(text)
-                },
-            )
-    }
+    private fun createKpIndexItem(report: LoadableAuroraReport): FactorItem =
+        createFactorItem(
+            factor = Factor.KP_INDEX,
+            result = report.kpIndex,
+            evaluator = kpIndexChanceEvaluator,
+            formatter = { kpIndex -> TextRef.stringRes(R.string.factor_kp_index_value, kpIndexFormatter.format(kpIndex)) },
+            errorFormatter = { error ->
+                val text = when (error) {
+                    KpIndexError.Connectivity -> R.string.cause_connectivity
+                    KpIndexError.ServerResponse -> R.string.cause_server_response
+                    KpIndexError.Unknown -> R.string.cause_unknown
+                }
+                TextRef.stringRes(text)
+            },
+        )
 
-    private fun createGeomagLocationItem(report: LoadableAuroraReport): FactorItem {
-        return report.geomagLocation
-            .toFactorItem(
-                texts = ItemTexts.GEOMAG_LOCATION,
-                evaluator = geomagLocationChanceEvaluator,
-                formatter = geomagLocationFormatter,
-            )
-    }
+    private fun createGeomagLocationItem(report: LoadableAuroraReport): FactorItem =
+        createFactorItem(
+            factor = Factor.GEOMAG_LOCATION,
+            result = report.geomagLocation,
+            evaluator = geomagLocationChanceEvaluator,
+            formatter = geomagLocationFormatter,
+        )
 
-    private fun createDarknessItem(report: LoadableAuroraReport): FactorItem {
-        return report.darkness
-            .toFactorItem(
-                texts = ItemTexts.DARKNESS,
-                evaluator = darknessChanceEvaluator,
-                formatter = darknessFormatter,
-            )
-    }
+    private fun createDarknessItem(report: LoadableAuroraReport): FactorItem =
+        createFactorItem(
+            factor = Factor.DARKNESS,
+            result = report.darkness,
+            evaluator = darknessChanceEvaluator,
+            formatter = darknessFormatter,
+        )
 
-    private fun createWeatherItem(report: LoadableAuroraReport): FactorItem {
-        return report.weather
-            .resultToFactorItem(
-                texts = ItemTexts.WEATHER,
-                evaluator = weatherChanceEvaluator,
-                formatter = weatherFormatter,
-                errorFormatter = { error ->
-                    val text = when (error) {
-                        WeatherError.Connectivity -> R.string.cause_connectivity
-                        WeatherError.ServerResponse -> R.string.cause_server_response
-                        WeatherError.Unknown -> R.string.cause_unknown
-                    }
-                    TextRef.stringRes(text)
-                },
-            )
-    }
+    private fun createWeatherItem(report: LoadableAuroraReport): FactorItem =
+        createFactorItem(
+            factor = Factor.WEATHER,
+            result = report.weather,
+            evaluator = weatherChanceEvaluator,
+            formatter = weatherFormatter,
+            errorFormatter = { error ->
+                val text = when (error) {
+                    WeatherError.Connectivity -> R.string.cause_connectivity
+                    WeatherError.ServerResponse -> R.string.cause_server_response
+                    WeatherError.Unknown -> R.string.cause_unknown
+                }
+                TextRef.stringRes(text)
+            },
+        )
 
     private fun createCurrentLocationDisplayName(state: State): String? {
         return state.currentLocationName
@@ -268,105 +266,57 @@ internal class StateToViewStateMapper @Inject constructor(
         return Event.SetNotifications(selectedPlace, !enabled)
     }
 
-    // TODO avoid duplication with similar function below
-    private fun <L, R> Loadable<Either<L, R>>.resultToFactorItem(
-        texts: ItemTexts,
+    private fun <T : Any> createFactorItem(
+        factor: Factor,
+        result: Loadable<T>,
+        evaluator: ChanceEvaluator<T>,
+        formatter: Formatter<T>,
+    ): FactorItem =
+        createFactorItem<Nothing, T>(
+            factor = factor,
+            result = result.map { it.right() },
+            evaluator = evaluator,
+            formatter = formatter,
+            errorFormatter = { error -> error },
+        )
+
+    private fun <L, R> createFactorItem(
+        factor: Factor,
+        result: Loadable<Either<L, R>>,
         evaluator: ChanceEvaluator<R>,
         formatter: Formatter<R>,
         errorFormatter: Formatter<L>,
-    ): FactorItem = fold(
-        ifEmpty = {
-            FactorItem(
-                title = TextRef.stringRes(texts.shortTitle),
-                valueText = TextRef.string("…"),
-                descriptionText = TextRef.stringRes(texts.description),
-                valueTextColor = { onSurface.copy(alpha = 0.7F) },
-                progress = null,
-                errorText = null,
-            )
-        },
-        ifSome = { result ->
-            result.fold(
-                ifLeft = { error ->
-                    FactorItem(
-                        title = TextRef.stringRes(texts.shortTitle),
-                        valueText = TextRef.string("?"),
-                        descriptionText = TextRef.stringRes(texts.description),
-                        valueTextColor = { this.error },
-                        progress = null,
-                        errorText = errorFormatter.format(error),
-                    )
-                },
-                ifRight = { value ->
-                    val valueText = formatter.format(value)
-                    val chance = evaluator.evaluate(value).value
-                    FactorItem(
-                        title = TextRef.stringRes(texts.shortTitle),
-                        valueText = valueText,
-                        descriptionText = TextRef.stringRes(texts.description),
-                        valueTextColor = { onSurface },
-                        progress = chance,
-                        errorText = null,
-                    )
-                },
-            )
-        },
-    )
-
-    // TODO avoid duplication with similar function above
-    private fun <T : Any> Loadable<T>.toFactorItem(
-        texts: ItemTexts,
-        evaluator: ChanceEvaluator<T>,
-        formatter: Formatter<T>,
-    ): FactorItem = fold(
-        ifEmpty = {
-            FactorItem(
-                title = TextRef.stringRes(texts.shortTitle),
-                valueText = TextRef.string("…"),
-                descriptionText = TextRef.stringRes(texts.description),
-                valueTextColor = { onSurface.copy(alpha = 0.7F) },
-                progress = null,
-                errorText = null,
-            )
-        },
-        ifSome = { value ->
-            val valueText = formatter.format(value)
-            val chance = evaluator.evaluate(value).value
-            FactorItem(
-                title = TextRef.stringRes(texts.shortTitle),
-                valueText = valueText,
-                descriptionText = TextRef.stringRes(texts.description),
-                valueTextColor = { onSurface },
-                progress = chance,
-                errorText = null,
-            )
-        },
-    )
+    ): FactorItem {
+        val value = result.getOrNull()
+        return FactorItem(
+            factor = factor,
+            title = TextRef.stringRes(factor.title),
+            valueText = when (value) {
+                null -> TextRef.string("…")
+                is Either.Left -> TextRef.string("?")
+                is Either.Right -> formatter.format(value.value)
+            },
+            descriptionText = TextRef.stringRes(factor.description),
+            chance = value?.getOrNull()?.let { evaluator.evaluate(it).value },
+            errorText = value?.leftOrNull()?.let { errorFormatter.format(it) },
+        )
+    }
 }
 
-private enum class ItemTexts(
-    @StringRes val shortTitle: Int,
-    @StringRes val longTitle: Int,
-    @StringRes val description: Int,
-) {
-    KP_INDEX(
-        shortTitle = R.string.factor_kp_index_title_compact,
-        longTitle = R.string.factor_kp_index_title_full,
-        description = R.string.factor_kp_index_desc,
-    ),
-    GEOMAG_LOCATION(
-        shortTitle = R.string.factor_geomag_location_title_compact,
-        longTitle = R.string.factor_geomag_location_title_full,
-        description = R.string.factor_geomag_location_desc,
-    ),
-    DARKNESS(
-        shortTitle = R.string.factor_darkness_title_compact,
-        longTitle = R.string.factor_darkness_title_full,
-        description = R.string.factor_darkness_desc,
-    ),
-    WEATHER(
-        shortTitle = R.string.factor_weather_title_compact,
-        longTitle = R.string.factor_weather_title_full,
-        description = R.string.factor_weather_desc,
-    ),
-}
+@get:StringRes
+private val Factor.title: Int
+    get() = when (this) {
+        Factor.KP_INDEX -> R.string.factor_kp_index_title_compact
+        Factor.GEOMAG_LOCATION -> R.string.factor_geomag_location_title_compact
+        Factor.DARKNESS -> R.string.factor_darkness_title_compact
+        Factor.WEATHER -> R.string.factor_weather_title_compact
+    }
+
+@get:StringRes
+private val Factor.description: Int
+    get() = when (this) {
+        Factor.KP_INDEX -> R.string.factor_kp_index_desc
+        Factor.GEOMAG_LOCATION -> R.string.factor_geomag_location_desc
+        Factor.DARKNESS -> R.string.factor_darkness_desc
+        Factor.WEATHER -> R.string.factor_weather_desc
+    }
