@@ -354,7 +354,7 @@ private val Factor.valueAboveBadge: Boolean
     get() = this == Factor.KP_INDEX
 
 @get:DrawableRes
-private val Factor.icon: Int
+internal val Factor.icon: Int
     get() = when (this) {
         Factor.KP_INDEX -> SkylightIcons.BoltFilled
         Factor.DARKNESS -> SkylightIcons.DarkModeFilled
@@ -375,7 +375,19 @@ internal object PreviewFactorItems {
                 factor = factor,
                 title = TextRef.string(factor.name),
                 valueText = TextRef.string(value),
-                descriptionText = TextRef.EMPTY,
+                detailedValueText = TextRef.string(value),
+                valueContextText = TextRef.string("some value · Today 23:00").takeIf { chance != null },
+                takeawayText = TextRef.string(
+                    when {
+                        value == "?" -> "No internet connection"
+                        chance == null -> "Loading"
+                        else -> "This is what the value means for the aurora."
+                    },
+                ),
+                descriptionText = TextRef.string(
+                    "This is a longer text about what the factor is and how it affects the aurora. It takes up a " +
+                        "few lines, so that it's clear what the details look like with real texts.",
+                ),
                 chance = chance,
                 errorText = if (value == "?") TextRef.string("No internet connection") else null,
             )

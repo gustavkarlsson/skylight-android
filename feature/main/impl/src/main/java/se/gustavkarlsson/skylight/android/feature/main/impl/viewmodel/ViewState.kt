@@ -37,7 +37,7 @@ internal sealed interface ContentState {
         val errorBannerData: BannerData?,
         val notificationsButtonState: ToggleButtonState,
         val factorItems: List<FactorItem>,
-        val selectedFactor: Factor?,
+        val factorSheet: FactorSheetState,
         val timeSlider: TimeSliderState?,
         val onNotificationClickedEvent: Event,
     ) : ContentState
@@ -106,6 +106,18 @@ internal data class FactorItem(
     val factor: Factor,
     val title: TextRef,
     val valueText: TextRef,
+    /**
+     * The value for the factor's details, which can be more exact than [valueText].
+     */
+    val detailedValueText: TextRef,
+    /**
+     * What the value is and when it applies, such as "cloud cover · Today 23:00", or null if there is no value.
+     */
+    val valueContextText: TextRef?,
+    /**
+     * What the value means for seeing the aurora, or why there is none.
+     */
+    val takeawayText: TextRef,
     val descriptionText: TextRef,
     /**
      * The factor's own chance (0..1), or null while loading or after an error.
