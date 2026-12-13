@@ -48,6 +48,7 @@ internal class StateToViewStateMapper @Inject constructor(
     @BackgroundLocationName private val backgroundLocationName: String,
     private val time: Time,
     private val timeLabelFormatter: TimeLabelFormatter,
+    private val factorOutlookMapper: FactorOutlookMapper,
 ) {
 
     fun map(state: State): ViewState = createViewState(state)
@@ -135,7 +136,17 @@ internal class StateToViewStateMapper @Inject constructor(
             chanceLevelText = createChanceLevelText(auroraChance),
             errorBannerData = createErrorBannerData(state),
             notificationsButtonState = createNotificationButtonState(state),
-            factorItems = createFactorItems(report, timeText),
+            factorItems = createFactorItems(
+                report = report,
+                outlooks = factorOutlookMapper.map(
+                    report = report,
+                    forecastReport = state.selectedForecastReport,
+                    selectedTime = selectedTime ?: now,
+                    now = now,
+                    isCurrentLocation = state.selectedPlace == Place.Current,
+                ),
+                timeText = timeText,
+            ),
             factorSheet = FactorSheetState(
                 limitingFactor = auroraChance?.limitingFactor,
                 openFactor = state.selectedFactor,
@@ -208,19 +219,28 @@ internal class StateToViewStateMapper @Inject constructor(
         return ToggleButtonState.Enabled(notificationChecked)
     }
 
-    private fun createFactorItems(report: LoadableAuroraReport, timeText: TextRef): List<FactorItem> {
+    private fun createFactorItems(
+        report: LoadableAuroraReport,
+        outlooks: FactorOutlooks,
+        timeText: TextRef,
+    ): List<FactorItem> {
         return listOf(
-            createKpIndexItem(report, timeText),
-            createGeomagLocationItem(report),
-            createDarknessItem(report, timeText),
-            createWeatherItem(report, timeText),
+            createKpIndexItem(report, outlooks.kpIndex, timeText),
+            createGeomagLocationItem(report, outlooks.geomagLocation),
+            createDarknessItem(report, outlooks.darkness, timeText),
+            createWeatherItem(report, outlooks.weather, timeText),
         )
     }
 
-    private fun createKpIndexItem(report: LoadableAuroraReport, timeText: TextRef): FactorItem =
+    private fun createKpIndexItem(
+        report: LoadableAuroraReport,
+        outlook: FactorOutlook?,
+        timeText: TextRef,
+    ): FactorItem =
         createFactorItem(
             factor = Factor.KP_INDEX,
             result = report.kpIndex,
+            outlook = outlook,
             evaluator = kpIndexChanceEvaluator,
             formatter = { kpIndex -> TextRef.stringRes(R.string.factor_kp_index_value, kpIndexFormatter.format(kpIndex)) },
             contextText = TextRef.stringRes(R.string.factor_kp_index_context, timeText),
@@ -234,28 +254,39 @@ internal class StateToViewStateMapper @Inject constructor(
             },
         )
 
-    private fun createGeomagLocationItem(report: LoadableAuroraReport): FactorItem =
+    private fun createGeomagLocationItem(report: LoadableAuroraReport, outlook: FactorOutlook?): FactorItem =
         createFactorItem(
             factor = Factor.GEOMAG_LOCATION,
             result = report.geomagLocation,
+            outlook = outlook,
             evaluator = geomagLocationChanceEvaluator,
             formatter = geomagLocationFormatter,
             contextText = TextRef.stringRes(R.string.factor_geomag_location_context),
         )
 
-    private fun createDarknessItem(report: LoadableAuroraReport, timeText: TextRef): FactorItem =
+    private fun createDarknessItem(
+        report: LoadableAuroraReport,
+        outlook: FactorOutlook?,
+        timeText: TextRef,
+    ): FactorItem =
         createFactorItem(
             factor = Factor.DARKNESS,
             result = report.darkness,
+            outlook = outlook,
             evaluator = darknessChanceEvaluator,
             formatter = darknessFormatter,
             contextText = TextRef.stringRes(R.string.factor_darkness_context, timeText),
         )
 
-    private fun createWeatherItem(report: LoadableAuroraReport, timeText: TextRef): FactorItem =
+    private fun createWeatherItem(
+        report: LoadableAuroraReport,
+        outlook: FactorOutlook?,
+        timeText: TextRef,
+    ): FactorItem =
         createFactorItem(
             factor = Factor.WEATHER,
             result = report.weather,
+            outlook = outlook,
             evaluator = weatherChanceEvaluator,
             formatter = weatherFormatter,
             detailedFormatter = { weather ->
@@ -289,6 +320,7 @@ internal class StateToViewStateMapper @Inject constructor(
     private fun <T : Any> createFactorItem(
         factor: Factor,
         result: Loadable<T>,
+        outlook: FactorOutlook?,
         evaluator: ChanceEvaluator<T>,
         formatter: Formatter<T>,
         contextText: TextRef,
@@ -296,6 +328,7 @@ internal class StateToViewStateMapper @Inject constructor(
         createFactorItem<Nothing, T>(
             factor = factor,
             result = result.map { it.right() },
+            outlook = outlook,
             evaluator = evaluator,
             formatter = formatter,
             contextText = contextText,
@@ -305,6 +338,7 @@ internal class StateToViewStateMapper @Inject constructor(
     private fun <L, R> createFactorItem(
         factor: Factor,
         result: Loadable<Either<L, R>>,
+        outlook: FactorOutlook?,
         evaluator: ChanceEvaluator<R>,
         formatter: Formatter<R>,
         contextText: TextRef,
@@ -325,7 +359,12 @@ internal class StateToViewStateMapper @Inject constructor(
             valueText = format(formatter),
             detailedValueText = format(detailedFormatter),
             valueContextText = contextText.takeIf { chance != null },
-            takeawayText = errorText ?: TextRef.stringRes(chance?.let { factor.takeaway(it) } ?: R.string.factor_loading),
+            takeaway = when {
+                errorText != null -> Takeaway(errorText)
+                chance == null -> Takeaway(TextRef.stringRes(R.string.factor_loading))
+                else -> outlook?.takeaway ?: Takeaway(TextRef.stringRes(factor.takeaway(chance)))
+            },
+            chart = outlook?.chart,
             descriptionText = TextRef.stringRes(factor.description),
             chance = chance?.value,
             errorText = errorText,

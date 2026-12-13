@@ -65,6 +65,7 @@ import se.gustavkarlsson.skylight.android.core.ui.compose.Typography
 import se.gustavkarlsson.skylight.android.core.ui.compose.textRef
 import se.gustavkarlsson.skylight.android.feature.main.impl.R
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.FactorItem
+import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.Takeaway
 import se.gustavkarlsson.skylight.android.service.aurora.Factor
 import kotlin.math.roundToInt
 
@@ -377,13 +378,20 @@ internal object PreviewFactorItems {
                 valueText = TextRef.string(value),
                 detailedValueText = TextRef.string(value),
                 valueContextText = TextRef.string("some value · Today 23:00").takeIf { chance != null },
-                takeawayText = TextRef.string(
-                    when {
-                        value == "?" -> "No internet connection"
-                        chance == null -> "Loading"
-                        else -> "This is what the value means for the aurora."
-                    },
-                ),
+                takeaway = when {
+                    value == "?" -> Takeaway(TextRef.string("No internet connection"))
+                    chance == null -> Takeaway(TextRef.string("Loading"))
+                    else -> Takeaway(
+                        text = TextRef.string("Good enough until 07:50, and again from 16:10."),
+                        highlights = listOf(TextRef.string("07:50"), TextRef.string("16:10")),
+                    )
+                },
+                chart = when (factor) {
+                    Factor.KP_INDEX -> PreviewFactorCharts.kpIndex
+                    Factor.DARKNESS -> PreviewFactorCharts.sunPath
+                    Factor.WEATHER -> PreviewFactorCharts.clearSky
+                    Factor.GEOMAG_LOCATION -> PreviewFactorCharts.latitude
+                }.takeIf { chance != null },
                 descriptionText = TextRef.string(
                     "This is a longer text about what the factor is and how it affects the aurora. It takes up a " +
                         "few lines, so that it's clear what the details look like with real texts.",

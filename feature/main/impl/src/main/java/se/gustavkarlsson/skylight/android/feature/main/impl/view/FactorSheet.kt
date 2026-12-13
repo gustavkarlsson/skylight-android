@@ -1,5 +1,6 @@
 package se.gustavkarlsson.skylight.android.feature.main.impl.view
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.ScrollState
@@ -52,9 +53,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -69,6 +72,7 @@ import se.gustavkarlsson.skylight.android.feature.main.impl.R
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.Event
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.FactorItem
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.FactorSheetState
+import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.Takeaway
 import se.gustavkarlsson.skylight.android.service.aurora.Factor
 
 // Without a peek height, Material drops the collapsed position. This is too small to see.
@@ -83,7 +87,8 @@ private const val INTERRUPTED_RETRY_MILLIS = 100L
 
 /**
  * Shows [content] with a bottom sheet over it, which explains the factor that [state] says. The sheet peeks, hides or
- * opens along with [state], and reports back when the user drags it.
+ * opens along with [state], and reports back when the user drags it. It opens as far as its content needs, and scrolls if
+ * that's more than the whole height.
  *
  * @param content What's under the sheet. Gets the space that the sheet takes up while collapsed as padding.
  */
@@ -101,6 +106,7 @@ internal fun FactorSheetScaffold(
         enabledValues = setOf(SheetValue.PartiallyExpanded, SheetValue.Expanded),
     )
     KeepInSync(sheetState, state, onEvent)
+    BackHandler(enabled = state.isOpen) { onEvent(state.collapse) }
 
     val shownItem = items.find { it.factor == state.shownFactor }
     val shown = shownItem?.let { ShownFactor(it, isLimiting = it.factor == state.limitingFactor) }
@@ -136,7 +142,10 @@ internal fun FactorSheetScaffold(
                 LaunchedEffect(state.isOpen) {
                     if (!state.isOpen) scrollState.animateScrollTo(0)
                 }
+                val handleHeight = DragHandlePadding * 2 + DragHandleHeight
+                val maxHeight = with(density) { scaffoldHeight.toDp() } - handleHeight
                 FactorDetails(
+                    modifier = if (scaffoldHeight > 0) Modifier.heightIn(max = maxHeight) else Modifier,
                     item = lastShown.item,
                     isLimiting = lastShown.isLimiting,
                     isOpen = state.isOpen,
@@ -152,7 +161,11 @@ internal fun FactorSheetScaffold(
                             if (state.isOpen) 1f else 0f
                         }
                     },
-                    onSummaryHeightChanged = { summaryHeight = it },
+                    onSummaryHeightChanged = { height ->
+                        // An open sheet can be about another factor than the one to peek with. Following its height
+                        // would move what's under the sheet.
+                        if (!state.isOpen || summaryHeight == 0) summaryHeight = height
+                    },
                     onOpen = { onEvent(state.open) },
                     onCollapse = { onEvent(state.collapse) },
                 )
@@ -233,13 +246,14 @@ private fun FactorDetails(
     onSummaryHeightChanged: (Int) -> Unit,
     onOpen: () -> Unit,
     onCollapse: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     var valueHeight by remember { mutableIntStateOf(0) }
     var headerAndTakeawayHeight by remember { mutableIntStateOf(0) }
-    LaunchedEffect(valueHeight, headerAndTakeawayHeight) {
+    LaunchedEffect(valueHeight, headerAndTakeawayHeight, isOpen) {
         onSummaryHeightChanged(headerAndTakeawayHeight - valueHeight)
     }
-    Column(Modifier.verticalScroll(scrollState)) {
+    Column(modifier.verticalScroll(scrollState)) {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -258,7 +272,7 @@ private fun FactorDetails(
                 modifier = Modifier
                     .graphicsLayer { translationY = -valueHeight * (1 - revealed()) }
                     .padding(start = 24.dp, end = 24.dp, bottom = SummaryBottomPadding),
-                text = textRef(item.takeawayText),
+                text = highlighted(item.takeaway),
                 style = Typography.bodyLarge,
             )
         }
@@ -267,14 +281,10 @@ private fun FactorDetails(
                 .graphicsLayer { alpha = revealed() }
                 .padding(horizontal = 24.dp),
         ) {
-            Text(
-                modifier = Modifier
-                    .semantics { heading() }
-                    .padding(top = 4.dp, bottom = 8.dp),
-                text = stringResource(R.string.factor_description_heading).uppercase(Locale.ROOT),
-                color = Colors.primary,
-                style = Typography.labelMedium,
-            )
+            if (item.chart != null) {
+                FactorChart(item.chart, Modifier.padding(bottom = 16.dp))
+            }
+            SectionHeading(stringResource(R.string.factor_description_heading))
             Text(
                 modifier = Modifier.padding(bottom = 24.dp),
                 text = textRef(item.descriptionText),
@@ -283,6 +293,25 @@ private fun FactorDetails(
             )
         }
         Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+    }
+}
+
+/** The takeaway's text, with its highlights in a colour that stands out. */
+@Composable
+private fun highlighted(takeaway: Takeaway): AnnotatedString {
+    val text = textRef(takeaway.text)
+    val highlights = takeaway.highlights.map { textRef(it) }
+    val style = SpanStyle(color = Colors.tertiary)
+    return buildAnnotatedString {
+        append(text)
+        var searchFrom = 0
+        highlights.forEach { highlight ->
+            val start = text.indexOf(highlight, searchFrom)
+            if (start != -1) {
+                searchFrom = start + highlight.length
+                addStyle(style, start, searchFrom)
+            }
+        }
     }
 }
 

@@ -49,11 +49,11 @@ The badge of the factor shown in the sheet is marked:
 | --- | --- | --- |
 | Hidden | No factor is limiting and the sheet isn't expanded | Nothing. The time bar moves down to the bottom |
 | Peeking | A factor is limiting and the sheet isn't expanded | The limiting factor: icon, name, an amber "Limiting factor" chip and a one-line takeaway |
-| Open | Dragged up from the peek, the peek was tapped, or a badge was tapped | That factor's details. As tall as the content, which scrolls if it doesn't fit |
+| Open | Dragged up from the peek, the peek was tapped, or a badge was tapped | That factor's details. As tall as the content, up to the top app bar. If that still isn't enough, it scrolls |
 
 - Tapping another badge while the sheet is open switches it to that factor.
 - Dragging it down collapses it to the peek (back to the limiting factor), or hides it if nothing is limiting.
-- A collapse button (a downward chevron) in the header does the same, as does tapping the badge of the factor that's open.
+- A collapse button (a downward chevron) in the header does the same, as does tapping the badge of the factor that's open, or going back.
 
 **Factor details.** All four share a layout:
 
@@ -68,9 +68,9 @@ The chart differs per factor:
 | Factor | Chart | Takeaway |
 | --- | --- | --- |
 | Weather | Clear sky for the next 12 hours, one bar per hour, with a pink "clears" marker | "Skies should clear around 00:30" |
-| Kp index | A 0–9 scale with the current value and an "enough here" line, then the Kp forecast as 3-hour bars with the same line | "Rising to Kp 6 on Sunday evening" |
+| Kp index | A 0–9 scale with the current value and an "enough here" line, then the Kp forecast as 3-hour bars with the same line | "Rising to Kp 6 (Sun 18:00)" |
 | Darkness | The sun's height over the next 24 hours, with horizon and "dark enough" lines and a pink "now" dot | "Dark enough until 07:50, and again from 16:10", plus a line for polar night or midnight sun |
-| Location | A schematic map seen from above the pole, with the auroral oval at 67° and a pink "You" dot, and a 50°–80° latitude scale with 67° marked as best. A chip says it only changes if you move | "You're near the auroral oval" |
+| Location | A schematic map seen from above the pole, with the auroral oval at 67° and a pink "You" dot, and a 50°–80° latitude scale with 67° marked as best. A chip says it only changes if you move. For a saved place the dot says "Here" and there's no chip | "You're near the auroral oval" |
 
 ## What the data already supports
 
@@ -80,7 +80,7 @@ The forecast layer from #117 covers most of this.
 - **Limiting factor:** the lowest of the three terms. If it's `kp × location`, it's whichever of the two is lower. No factor is limiting when the overall chance is high (above 0.66, `ChanceLevel.HIGH`). This needs a small addition, since the evaluator only returns the final chance.
 - **Weather forecast** is OpenWeatherMap's 3-hourly forecast. The hourly bars interpolate it with `atTime`.
 - **Kp forecast** comes from `kp-index-forecast`. "Enough here" is the lowest Kp at which `kp × location` reaches the medium level (0.33), found through the injected evaluators.
-- **Darkness forecast** is the sun's zenith angle every 30 minutes for three days. The sun's height is 90° minus that angle. "Dark enough" is a darkness chance of at least 0.5, which is a zenith angle of 102°, or the sun 12° below the horizon.
+- **Darkness forecast** is the sun's zenith angle every 30 minutes for four days, so that there are always 24 hours ahead of the selected time. The sun's height is 90° minus that angle. "Dark enough" is a darkness chance of at least 0.5, which is a zenith angle of 102°, or the sun 12° below the horizon.
 - **Geomagnetic latitude** is a single value, so the location sheet has no forecast.
 
 ## Order of work
@@ -136,13 +136,13 @@ Each PR builds on the one before it and leaves the app working.
 
 ## PR 5: Factor charts
 
-- [ ] Check that the open sheet leaves enough of the star visible with the charts in it
-- [ ] Weather: hourly clear-sky bars for 12 hours from the selected time, the "clears" marker and sentence when the sky clears within that window
-- [ ] Kp index: the 0–9 scale with the "enough here" line, forecast bars in 3-hour blocks, and a sentence about the peak if it's higher than now
-- [ ] Darkness: the sun curve for 24 hours from the selected time with horizon and "dark enough" lines; the "dark enough until/from" sentence, with special cases for polar night and midnight sun
-- [ ] Location: the polar schematic and latitude scale, using the absolute latitude so it works in the southern hemisphere
-- [ ] Tests for the sentence logic: when skies clear, the Kp threshold, and the dark windows including polar night and midnight sun
-- [ ] Previews for each chart
+- [x] Let the open sheet grow as tall as its content, over the star if needed, up to the top app bar. It only scrolls if that still isn't enough
+- [x] Weather: hourly clear-sky bars for 12 hours from the selected time, the "clears" marker and sentence when the sky clears within that window
+- [x] Kp index: the 0–9 scale with the "enough here" line, forecast bars in 3-hour blocks, and a sentence about the peak if it's at least half a step higher than at the selected time. The bars always start now, and those before the selected time are dimmed
+- [x] Darkness: the sun curve for 24 hours from the selected time with horizon and "dark enough" lines; the "dark enough until/from" sentence, with special cases for polar night and midnight sun
+- [x] Location: the polar schematic and latitude scale, using the absolute latitude so it works in the southern hemisphere
+- [x] Tests for the sentence logic: when skies clear, the Kp threshold, and the dark windows including polar night and midnight sun
+- [x] Previews for each chart
 
 ## PR 6: Cleanup
 
