@@ -54,20 +54,18 @@ private fun Aurora(
             colors = color1 to color2,
             ttlMillis = ttlMillis,
         )
-        EveryFrame { timeMillis ->
+        EveryFrame { time ->
             Canvas(Modifier.fillMaxSize()) {
-                renderer.render(this, timeMillis)
+                renderer.render(this, time())
             }
         }
     }
 }
 
 @Composable
-private fun EveryFrame(content: @Composable (timeMillis: Long) -> Unit) {
+private fun EveryFrame(content: @Composable (() -> Long) -> Unit) {
     var frameTime by remember { mutableStateOf(0L) }
-    if (frameTime > 0) {
-        content(frameTime)
-    }
+    content { frameTime }
     LaunchedEffect(key1 = null) {
         while (true) {
             frameTime = withFrameMillis { it }
