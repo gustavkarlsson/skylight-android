@@ -10,6 +10,7 @@ import se.gustavkarlsson.skylight.android.service.chance.ChanceEvaluator
 import se.gustavkarlsson.skylight.android.service.chance.Formatter
 import se.gustavkarlsson.skylight.android.feature.main.impl.R
 import se.gustavkarlsson.skylight.android.feature.main.impl.state.State
+import se.gustavkarlsson.skylight.android.service.aurora.AuroraChanceEvaluator
 import se.gustavkarlsson.skylight.android.service.aurora.CompleteAuroraReport
 import se.gustavkarlsson.skylight.android.service.darkness.Darkness
 import se.gustavkarlsson.skylight.android.service.geomaglocation.GeomagLocation
@@ -32,7 +33,7 @@ import se.gustavkarlsson.skylight.android.feature.main.impl.util.TimeLabelFormat
 import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraReport
 
 internal class StateToViewStateMapper @Inject constructor(
-    private val auroraChanceEvaluator: ChanceEvaluator<CompleteAuroraReport>,
+    private val auroraChanceEvaluator: AuroraChanceEvaluator,
     private val chanceLevelFormatter: Formatter<ChanceLevel>,
     private val darknessChanceEvaluator: ChanceEvaluator<Darkness>,
     private val darknessFormatter: Formatter<Darkness>,
@@ -130,8 +131,22 @@ internal class StateToViewStateMapper @Inject constructor(
             errorBannerData = createErrorBannerData(state),
             notificationsButtonState = createNotificationButtonState(state),
             factorItems = createFactorItems(report),
-            timeSlider = timeSlider?.let {
-                TimeSliderState(it.times, it.selectedIndex, timeLabelFormatter.format(selectedTime))
+            timeSlider = timeSlider?.let { slider ->
+                val chanceTimeline = createChanceTimeline(slider.times) { time ->
+                    val reportAtTime = if (time == null) {
+                        state.selectedAuroraReport.toCompleteAuroraReport()
+                    } else {
+                        forecastReport.atTime(time)
+                    }
+                    reportAtTime?.let { auroraChanceEvaluator.evaluate(it).chance }
+                }
+                TimeSliderState(
+                    times = slider.times,
+                    selectedIndex = slider.selectedIndex,
+                    label = timeLabelFormatter.format(selectedTime),
+                    chances = chanceTimeline.chances.map { it?.value },
+                    bestIndex = chanceTimeline.bestIndex,
+                )
             },
             onNotificationClickedEvent = createOnNotificationClickedEvent(state),
         )
@@ -149,7 +164,7 @@ internal class StateToViewStateMapper @Inject constructor(
     private fun createChangeLevelText(report: LoadableAuroraReport): TextRef {
         val completeReport = report.toCompleteAuroraReport()
             ?: return TextRef.stringRes(CoreR.string.aurora_chance_unknown)
-        val level = ChanceLevel.fromChance(auroraChanceEvaluator.evaluate(completeReport))
+        val level = ChanceLevel.fromChance(auroraChanceEvaluator.evaluate(completeReport).chance)
         return chanceLevelFormatter.format(level)
     }
 

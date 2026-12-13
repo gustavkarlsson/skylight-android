@@ -64,6 +64,14 @@ internal data class TimeSliderState(
     val times: List<Instant?>,
     val selectedIndex: Int,
     val label: TextRef,
+    /**
+     * The aurora chance (0..1) at each of [times], or null where it's unknown.
+     */
+    val chances: List<Double?>,
+    /**
+     * The index in [times] with the best chance, or null if no time has any chance.
+     */
+    val bestIndex: Int?,
 )
 
 internal data class FactorItem(
