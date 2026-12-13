@@ -1,4 +1,4 @@
-package se.gustavkarlsson.skylight.android.service.aurora
+package se.gustavkarlsson.skylight.android.core.common
 
 import kotlin.time.Instant
 
@@ -7,7 +7,7 @@ import kotlin.time.Instant
  *
  * Returns null if [time] is before the first or after the last entry.
  */
-internal fun <T> List<T>.interpolateAt(
+public fun <T> List<T>.interpolateAt(
     time: Instant,
     timestamp: (T) -> Instant,
     value: (T) -> Double,

@@ -2,13 +2,18 @@ package se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel
 
 import com.ioki.textref.TextRef
 import kotlinx.datetime.toLocalDateTime
+import se.gustavkarlsson.skylight.android.core.common.Changes
+import se.gustavkarlsson.skylight.android.core.common.findChanges
+import se.gustavkarlsson.skylight.android.core.common.timesFrom
 import se.gustavkarlsson.skylight.android.core.time.Time
 import se.gustavkarlsson.skylight.android.feature.main.impl.R
 import se.gustavkarlsson.skylight.android.feature.main.impl.util.TimeLabelFormatter
 import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraForecastReport
 import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraReport
 import se.gustavkarlsson.skylight.android.service.aurora.activityScore
-import se.gustavkarlsson.skylight.android.service.aurora.atTime
+import se.gustavkarlsson.skylight.android.service.darkness.atTime
+import se.gustavkarlsson.skylight.android.service.kpindex.atTime
+import se.gustavkarlsson.skylight.android.service.weather.atTime
 import se.gustavkarlsson.skylight.android.service.chance.Score
 import se.gustavkarlsson.skylight.android.service.chance.Chance
 import se.gustavkarlsson.skylight.android.service.chance.Formatter
