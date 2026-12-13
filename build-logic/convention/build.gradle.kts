@@ -3,7 +3,11 @@ plugins {
 }
 
 kotlin {
-    jvmToolchain(17)
+    jvmToolchain {
+        // Synchronize with github workflows and gradle-daemon-jvm.properties
+        languageVersion.set(JavaLanguageVersion.of(25))
+        vendor.set(JvmVendorSpec.ADOPTIUM) // Adoptium == Temurin
+    }
 }
 
 // Every plugin the build uses is a runtime dependency, so that the main build's settings script puts them all on the
