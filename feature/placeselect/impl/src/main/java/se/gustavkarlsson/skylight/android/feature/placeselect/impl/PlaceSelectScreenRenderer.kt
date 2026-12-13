@@ -128,7 +128,7 @@ private fun Content(
                 bottom = contentPadding.calculateBottomPadding() + 88.dp,
             ),
         ) {
-            items(state.items, key = { it.place.id.value }) { item ->
+            items(state.items, key = { it.place.id.value }, contentType = { "place" }) { item ->
                 PlaceListItem(
                     item = item,
                     onClick = { onClickPlace(item.place) },
