@@ -7,9 +7,9 @@ import org.junit.Test
 import se.gustavkarlsson.skylight.android.core.location.Location
 import se.gustavkarlsson.skylight.android.service.aurora.CompleteAuroraReport
 import se.gustavkarlsson.skylight.android.service.aurora.Factor
-import se.gustavkarlsson.skylight.android.service.aurora.FactorChances
-import se.gustavkarlsson.skylight.android.service.chance.Chance
-import se.gustavkarlsson.skylight.android.service.chance.ChanceEvaluator
+import se.gustavkarlsson.skylight.android.service.aurora.FactorScores
+import se.gustavkarlsson.skylight.android.service.chance.Score
+import se.gustavkarlsson.skylight.android.service.chance.ScoreEvaluator
 import se.gustavkarlsson.skylight.android.service.darkness.Darkness
 import se.gustavkarlsson.skylight.android.service.geomaglocation.GeomagLocation
 import se.gustavkarlsson.skylight.android.service.kpindex.KpIndex
@@ -17,25 +17,25 @@ import se.gustavkarlsson.skylight.android.service.weather.Weather
 import kotlin.math.roundToInt
 import kotlin.time.Instant
 
-class CombiningAuroraChanceEvaluatorTest {
+class CombiningAuroraScoreEvaluatorTest {
 
     @Test
     fun chanceIsLowestOfWeatherDarknessAndActivityTimesLocation() {
         val result = evaluate(kpIndex = 0.8, geomagLocation = 0.5, darkness = 0.6, weather = 0.7)
 
-        assertThat(result.chance).isEqualTo(Chance(0.4))
+        assertThat(result.score).isEqualTo(Score(0.4))
     }
 
     @Test
-    fun keepsEachFactorsChance() {
+    fun keepsEachFactorsScore() {
         val result = evaluate(kpIndex = 0.8, geomagLocation = 0.5, darkness = 0.6, weather = 0.7)
 
-        assertThat(result.factorChances).isEqualTo(
-            FactorChances(
-                kpIndex = Chance(0.8),
-                geomagLocation = Chance(0.5),
-                darkness = Chance(0.6),
-                weather = Chance(0.7),
+        assertThat(result.factorScores).isEqualTo(
+            FactorScores(
+                kpIndex = Score(0.8),
+                geomagLocation = Score(0.5),
+                darkness = Score(0.6),
+                weather = Score(0.7),
             ),
         )
     }
@@ -105,14 +105,14 @@ class CombiningAuroraChanceEvaluatorTest {
     }
 
     @Test
-    fun nothingIsLimitingWhenChanceIsHigh() {
+    fun nothingIsLimitingWhenScoreIsHigh() {
         val result = evaluate(kpIndex = 1.0, geomagLocation = 0.9, darkness = 0.8, weather = 0.7)
 
         assertThat(result.limitingFactor).isNull()
     }
 
     @Test
-    fun somethingIsLimitingWhenChanceIsJustBelowHigh() {
+    fun somethingIsLimitingWhenScoreIsJustBelowHigh() {
         val result = evaluate(kpIndex = 1.0, geomagLocation = 1.0, darkness = 1.0, weather = 0.66)
 
         assertThat(result.limitingFactor).isEqualTo(Factor.WEATHER)
@@ -132,16 +132,16 @@ class CombiningAuroraChanceEvaluatorTest {
     private companion object {
         val TIME: Instant = Instant.parse("2026-12-21T21:00:00Z")
 
-        // Fakes that read each factor's chance straight from its value
-        val evaluator = CombiningAuroraChanceEvaluator(
+        // Fakes that read each factor's score straight from its value
+        val evaluator = CombiningAuroraScoreEvaluator(
             kpIndexEvaluator = evaluator { it.value },
             geomagLocationEvaluator = evaluator { it.latitude },
             weatherEvaluator = evaluator { it.cloudPercentage / 100.0 },
             darknessEvaluator = evaluator { it.sunZenithAngle },
         )
 
-        fun <T> evaluator(chance: (T) -> Double) = object : ChanceEvaluator<T> {
-            override fun evaluate(value: T) = Chance(chance(value))
+        fun <T> evaluator(score: (T) -> Double) = object : ScoreEvaluator<T> {
+            override fun evaluate(value: T) = Score(score(value))
         }
     }
 }

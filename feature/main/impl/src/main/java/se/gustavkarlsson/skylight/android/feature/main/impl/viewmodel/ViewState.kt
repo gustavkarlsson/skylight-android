@@ -33,7 +33,7 @@ internal data class AppBarState(val title: TextRef)
 
 internal sealed interface ContentState {
     data class PlaceSelected(
-        val chanceLevelText: TextRef,
+        val chanceText: TextRef,
         val errorBannerData: BannerData?,
         val notificationsButtonState: ToggleButtonState,
         val factorItems: List<FactorItem>,
@@ -65,11 +65,11 @@ internal data class TimeSliderState(
     val selectedIndex: Int,
     val label: TextRef,
     /**
-     * The aurora chance (0..1) at each of [times], or null where it's unknown.
+     * The aurora score (0..1) at each of [times], or null where it's unknown.
      */
-    val chances: List<Double?>,
+    val scores: List<Double?>,
     /**
-     * The index in [times] with the best chance, or null if no time has any chance.
+     * The index in [times] with the best score, or null if no time has any score.
      */
     val bestIndex: Int?,
     /**
@@ -89,7 +89,7 @@ internal data class TimeSliderState(
     val selectLater: Event.SelectTime? get() = selectIndex(selectedIndex + 1)
 
     /**
-     * Selects the time with the best chance, or null if there is none.
+     * Selects the time with the best score, or null if there is none.
      */
     val selectBest: Event.SelectTime? get() = bestIndex?.let { selectIndex(it) }
 
@@ -124,9 +124,9 @@ internal data class FactorItem(
     val chart: FactorChart?,
     val descriptionText: TextRef,
     /**
-     * The factor's own chance (0..1), or null while loading or after an error.
+     * The factor's own score (0..1), or null while loading or after an error.
      */
-    val chance: Double?,
+    val score: Double?,
     /**
      * Why the factor could not be loaded, or null if there was no error.
      */

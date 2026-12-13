@@ -3,8 +3,8 @@ package se.gustavkarlsson.skylight.android.feature.background.impl.scheduling
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
-import se.gustavkarlsson.skylight.android.service.chance.ChanceLevel
-import se.gustavkarlsson.skylight.android.service.aurora.AuroraChanceEvaluator
+import se.gustavkarlsson.skylight.android.service.chance.Chance
+import se.gustavkarlsson.skylight.android.service.aurora.AuroraScoreEvaluator
 import se.gustavkarlsson.skylight.android.core.common.utils.nonEmpty
 import se.gustavkarlsson.skylight.android.feature.background.impl.notifications.AppVisibilityEvaluator
 import se.gustavkarlsson.skylight.android.feature.background.impl.notifications.Notification
@@ -27,7 +27,7 @@ internal class BackgroundWorkImpl @Inject constructor(
     private val locationProvider: LocationProvider,
     private val reportProvider: AuroraReportProvider,
     private val notificationEvaluator: NotificationEvaluator,
-    private val chanceEvaluator: AuroraChanceEvaluator,
+    private val scoreEvaluator: AuroraScoreEvaluator,
     private val notifier: Notifier,
     private val time: Time,
 ) : BackgroundWork {
@@ -45,10 +45,10 @@ internal class BackgroundWorkImpl @Inject constructor(
         val placesWithChance = settings.placeIdsWithNotification
             .mapNotNull { placeId ->
                 getPlaceWithChance(placeId)?.takeIf {
-                    it.chanceLevel isGreaterOrEqual settings.notificationTriggerLevel
+                    it.chance isGreaterOrEqual settings.notificationTriggerLevel
                 }
             }
-            .sortedByDescending { it.chanceLevel }
+            .sortedByDescending { it.chance }
             .nonEmpty()
 
         return placesWithChance.map { list ->
@@ -61,9 +61,9 @@ internal class BackgroundWorkImpl @Inject constructor(
         val place = places.find { place -> place.id == placeId } ?: return null
         val location = getLocation(place) ?: return null
         val report = reportProvider.get(location) ?: return null
-        val chance = chanceEvaluator.evaluate(report).chance
-        val chanceLevel = ChanceLevel.fromChance(chance)
-        return PlaceWithChance(place, chanceLevel)
+        val score = scoreEvaluator.evaluate(report).score
+        val chance = Chance.fromScore(score)
+        return PlaceWithChance(place, chance)
     }
 
     private suspend fun getLocation(place: Place): Location? =

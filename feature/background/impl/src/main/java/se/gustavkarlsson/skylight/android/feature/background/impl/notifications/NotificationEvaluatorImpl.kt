@@ -27,8 +27,8 @@ private infix fun Notification.hasHigherChanceThan(old: NotificationRecord): Boo
     val oldAndNewChances = placesWithChance.map { new ->
         val correspondingOldChance = old.data
             .firstOrNull { old -> new.place.id == old.id }
-            ?.chanceLevel
-        correspondingOldChance to new.chanceLevel
+            ?.chance
+        correspondingOldChance to new.chance
     }
     return oldAndNewChances.any { (old, new) ->
         old == null || new > old

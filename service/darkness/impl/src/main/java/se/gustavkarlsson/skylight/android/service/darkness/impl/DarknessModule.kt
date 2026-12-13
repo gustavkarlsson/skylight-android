@@ -9,7 +9,7 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.Provides
-import se.gustavkarlsson.skylight.android.service.chance.ChanceEvaluator
+import se.gustavkarlsson.skylight.android.service.chance.ScoreEvaluator
 import se.gustavkarlsson.skylight.android.service.chance.Formatter
 
 @Module
@@ -26,6 +26,6 @@ internal abstract class DarknessModule {
         fun darknessFormatter(): Formatter<Darkness> = DarknessFormatter
 
         @Provides
-        fun darknessEvaluator(): ChanceEvaluator<Darkness> = DarknessEvaluator
+        fun darknessEvaluator(): ScoreEvaluator<Darkness> = DarknessEvaluator
     }
 }

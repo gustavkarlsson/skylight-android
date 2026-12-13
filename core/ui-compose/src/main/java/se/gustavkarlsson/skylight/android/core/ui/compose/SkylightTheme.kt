@@ -29,15 +29,15 @@ public class SkylightColors internal constructor(
     public val error: Color get() = material.error
     public val onError: Color get() = material.onError
 
-    /** Behind things that hold the chance back, without being errors. */
+    /** Behind things that hold the score back, without being errors. */
     public val cautionContainer: Color get() = CautionContainer
     public val onCautionContainer: Color get() = OnCautionContainer
 
     /**
-     * The colour of a chance from 0 to 1: red for none, amber halfway and green at best. Values outside 0..1 are
+     * The colour of a score from 0 to 1: red for none, amber halfway and green at best. Values outside 0..1 are
      * clamped.
      */
-    public fun chance(value: Float): Color {
+    public fun score(value: Float): Color {
         val clamped = value.coerceIn(0f, 1f)
         return if (clamped < 0.5f) {
             lerp(ChanceNone, ChanceHalf, clamped * 2)

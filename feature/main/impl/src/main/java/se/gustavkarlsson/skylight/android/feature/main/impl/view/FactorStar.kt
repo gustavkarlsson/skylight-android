@@ -82,13 +82,13 @@ private val ShownRingWidth = 4.5.dp
 private val DefaultAnimationSpec = spring<Float>(stiffness = Spring.StiffnessMediumLow)
 
 /**
- * A star diagram of the aurora factors. Each axis is as long as its factor's chance, and ends in a badge with the
+ * A star diagram of the aurora factors. Each axis is as long as its factor's score, and ends in a badge with the
  * factor's icon and value.
  *
  * @param shownFactor The factor there are details about on screen, if any. Its badge stands out.
  * @param expanded Whether those details are fully open, which dims the other badges.
- * @param starAnimationSpec How the star changes shape when the chances change.
- * @param colorAnimationSpec How the badges change colour and glow when the chances change. It animates the chance
+ * @param starAnimationSpec How the star changes shape when the scores change.
+ * @param colorAnimationSpec How the badges change colour and glow when the scores change. It animates the score
  * that the colour stands for, so going from red to green passes amber.
  */
 @Composable
@@ -101,9 +101,9 @@ internal fun FactorStar(
     starAnimationSpec: AnimationSpec<Float> = DefaultAnimationSpec,
     colorAnimationSpec: AnimationSpec<Float> = DefaultAnimationSpec,
 ) {
-    val starChances = items.associate { item ->
+    val starScores = items.associate { item ->
         item.factor to key(item.factor) {
-            animateFloatAsState(item.chance?.toFloat() ?: 0f, starAnimationSpec)
+            animateFloatAsState(item.score?.toFloat() ?: 0f, starAnimationSpec)
         }
     }
     Layout(
@@ -112,7 +112,7 @@ internal fun FactorStar(
             StarCanvas(
                 modifier = Modifier.layoutId(GRID_ID),
                 // A bouncy animation must not push a point past the centre, to the opposite axis
-                chance = { factor -> starChances[factor]?.value?.coerceAtLeast(0f) ?: 0f },
+                score = { factor -> starScores[factor]?.value?.coerceAtLeast(0f) ?: 0f },
             )
             items.forEach { item ->
                 key(item.factor) {
@@ -168,7 +168,7 @@ internal fun FactorStar(
 
 @Composable
 private fun StarCanvas(
-    chance: (Factor) -> Float,
+    score: (Factor) -> Float,
     modifier: Modifier = Modifier,
 ) {
     val gridColor = Colors.material.outline.copy(alpha = 0.5f)
@@ -190,7 +190,7 @@ private fun StarCanvas(
                 drawLine(gridColor, Offset(0f, center.y), Offset(size.width, center.y), strokeWidth = 1.dp.toPx())
                 drawLine(gridColor, Offset(center.x, 0f), Offset(center.x, size.height), strokeWidth = 1.dp.toPx())
                 star.rewind()
-                star.buildStar(center, radius, chance)
+                star.buildStar(center, radius, score)
                 drawPath(star, starColor, alpha = POLYGON_FILL_ALPHA)
                 drawPath(star, starColor, style = Stroke(width = 2.dp.toPx(), join = StrokeJoin.Round))
             }
@@ -229,7 +229,7 @@ private fun FactorButton(
     val title = textRef(item.title)
     val value = when {
         item.errorText != null -> textRef(item.errorText)
-        item.chance == null -> stringResource(R.string.factor_loading)
+        item.score == null -> stringResource(R.string.factor_loading)
         else -> textRef(item.valueText)
     }
     val interactionSource = remember { MutableInteractionSource() }
@@ -254,7 +254,7 @@ private fun FactorButton(
         if (item.factor.valueAboveBadge) ValuePill(item.valueText)
         Badge(
             icon = item.factor.icon,
-            chance = item.chance?.toFloat(),
+            score = item.score?.toFloat(),
             colorAnimationSpec = colorAnimationSpec,
             style = style,
             interactionSource = interactionSource,
@@ -266,7 +266,7 @@ private fun FactorButton(
 @Composable
 private fun Badge(
     @DrawableRes icon: Int,
-    chance: Float?,
+    score: Float?,
     colorAnimationSpec: AnimationSpec<Float>,
     style: BadgeStyle,
     interactionSource: MutableInteractionSource,
@@ -274,18 +274,18 @@ private fun Badge(
     val colors = Colors
     val neutral = colors.onSurfaceVariant
     val surface = colors.material.surfaceContainerHigh
-    val animatedChance by animateFloatAsState(chance ?: 0f, colorAnimationSpec)
-    val coloured by animateFloatAsState(if (chance != null) 1f else 0f, colorAnimationSpec)
+    val animatedScore by animateFloatAsState(score ?: 0f, colorAnimationSpec)
+    val coloured by animateFloatAsState(if (score != null) 1f else 0f, colorAnimationSpec)
     val filled by animateFloatAsState(if (style.filled) 1f else 0f)
     val alpha by animateFloatAsState(style.alpha)
     val ringWidth by animateDpAsState(style.ringWidth)
     // Dims by blending with the badge's own colour, so that the star stays hidden behind it
-    val color = { lerp(surface, lerp(neutral, colors.chance(animatedChance), coloured.coerceIn(0f, 1f)), alpha) }
+    val color = { lerp(surface, lerp(neutral, colors.score(animatedScore), coloured.coerceIn(0f, 1f)), alpha) }
     Box(
         modifier = Modifier
             .size(BadgeSize)
             .drawBehind {
-                val glow = color().copy(alpha = (GLOW_ALPHA * animatedChance * coloured * alpha).coerceIn(0f, 1f))
+                val glow = color().copy(alpha = (GLOW_ALPHA * animatedScore * coloured * alpha).coerceIn(0f, 1f))
                 val radius = GlowRadius.toPx()
                 drawCircle(
                     brush = Brush.radialGradient(
@@ -371,16 +371,16 @@ internal object PreviewFactorItems {
 
     /** [values] are clockwise from the top. */
     private fun items(vararg values: Pair<Double?, String>): List<FactorItem> =
-        clockwiseFactors.zip(values) { factor, (chance, value) ->
+        clockwiseFactors.zip(values) { factor, (score, value) ->
             FactorItem(
                 factor = factor,
                 title = TextRef.string(factor.name),
                 valueText = TextRef.string(value),
                 detailedValueText = TextRef.string(value),
-                valueContextText = TextRef.string("some value · Today 23:00").takeIf { chance != null },
+                valueContextText = TextRef.string("some value · Today 23:00").takeIf { score != null },
                 takeaway = when {
                     value == "?" -> Takeaway(TextRef.string("No internet connection"))
-                    chance == null -> Takeaway(TextRef.string("Loading"))
+                    score == null -> Takeaway(TextRef.string("Loading"))
                     else -> Takeaway(
                         text = TextRef.string("Good enough until 07:50, and again from 16:10."),
                         highlights = listOf(TextRef.string("07:50"), TextRef.string("16:10")),
@@ -391,12 +391,12 @@ internal object PreviewFactorItems {
                     Factor.DARKNESS -> PreviewFactorCharts.sunPath
                     Factor.WEATHER -> PreviewFactorCharts.clearSky
                     Factor.GEOMAG_LOCATION -> PreviewFactorCharts.latitude
-                }.takeIf { chance != null },
+                }.takeIf { score != null },
                 descriptionText = TextRef.string(
                     "This is a longer text about what the factor is and how it affects the aurora. It takes up a " +
                         "few lines, so that it's clear what the details look like with real texts.",
                 ),
-                chance = chance,
+                score = score,
                 errorText = if (value == "?") TextRef.string("No internet connection") else null,
             )
         }

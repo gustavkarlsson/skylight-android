@@ -8,7 +8,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import android.content.Intent
 import androidx.core.app.NotificationCompat
 import javax.inject.Inject
-import se.gustavkarlsson.skylight.android.service.chance.ChanceLevel
+import se.gustavkarlsson.skylight.android.service.chance.Chance
 import se.gustavkarlsson.skylight.android.service.chance.Formatter
 import se.gustavkarlsson.skylight.android.feature.background.impl.AuroraAlertsChannelId
 import se.gustavkarlsson.skylight.android.feature.background.impl.R
@@ -50,11 +50,11 @@ internal class NotifierImpl @Inject constructor(
     }
 
     private fun createPriority(notification: Notification): Int =
-        when (notification.placesWithChance.map { it.chanceLevel }.maxOrNull()) {
-            ChanceLevel.HIGH -> NotificationCompat.PRIORITY_HIGH
-            ChanceLevel.MEDIUM -> NotificationCompat.PRIORITY_DEFAULT
-            ChanceLevel.LOW -> NotificationCompat.PRIORITY_LOW
-            ChanceLevel.NONE, null -> NotificationCompat.PRIORITY_MIN
+        when (notification.placesWithChance.map { it.chance }.maxOrNull()) {
+            Chance.HIGH -> NotificationCompat.PRIORITY_HIGH
+            Chance.MEDIUM -> NotificationCompat.PRIORITY_DEFAULT
+            Chance.LOW -> NotificationCompat.PRIORITY_LOW
+            Chance.NONE, null -> NotificationCompat.PRIORITY_MIN
         }
 
     private fun createColor(): Int = context.getColor(R.color.notification)

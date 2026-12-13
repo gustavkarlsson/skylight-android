@@ -4,14 +4,14 @@ import androidx.annotation.StringRes
 import arrow.core.Either
 import com.ioki.textref.TextRef
 import javax.inject.Inject
-import se.gustavkarlsson.skylight.android.service.chance.ChanceLevel
+import se.gustavkarlsson.skylight.android.service.chance.Chance
 import se.gustavkarlsson.skylight.android.core.common.entities.Loadable
-import se.gustavkarlsson.skylight.android.service.chance.ChanceEvaluator
+import se.gustavkarlsson.skylight.android.service.chance.ScoreEvaluator
 import se.gustavkarlsson.skylight.android.service.chance.Formatter
 import se.gustavkarlsson.skylight.android.feature.main.impl.R
 import se.gustavkarlsson.skylight.android.feature.main.impl.state.State
-import se.gustavkarlsson.skylight.android.service.aurora.AuroraChance
-import se.gustavkarlsson.skylight.android.service.aurora.AuroraChanceEvaluator
+import se.gustavkarlsson.skylight.android.service.aurora.AuroraScore
+import se.gustavkarlsson.skylight.android.service.aurora.AuroraScoreEvaluator
 import se.gustavkarlsson.skylight.android.service.aurora.CompleteAuroraReport
 import se.gustavkarlsson.skylight.android.service.aurora.Factor
 import se.gustavkarlsson.skylight.android.service.darkness.Darkness
@@ -35,15 +35,15 @@ import se.gustavkarlsson.skylight.android.feature.main.impl.util.TimeLabelFormat
 import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraReport
 
 internal class StateToViewStateMapper @Inject constructor(
-    private val auroraChanceEvaluator: AuroraChanceEvaluator,
-    private val chanceLevelFormatter: Formatter<ChanceLevel>,
-    private val darknessChanceEvaluator: ChanceEvaluator<Darkness>,
+    private val auroraScoreEvaluator: AuroraScoreEvaluator,
+    private val chanceFormatter: Formatter<Chance>,
+    private val darknessScoreEvaluator: ScoreEvaluator<Darkness>,
     private val darknessFormatter: Formatter<Darkness>,
-    private val geomagLocationChanceEvaluator: ChanceEvaluator<GeomagLocation>,
+    private val geomagLocationScoreEvaluator: ScoreEvaluator<GeomagLocation>,
     private val geomagLocationFormatter: Formatter<GeomagLocation>,
-    private val kpIndexChanceEvaluator: ChanceEvaluator<KpIndex>,
+    private val kpIndexScoreEvaluator: ScoreEvaluator<KpIndex>,
     private val kpIndexFormatter: Formatter<KpIndex>,
-    private val weatherChanceEvaluator: ChanceEvaluator<Weather>,
+    private val weatherScoreEvaluator: ScoreEvaluator<Weather>,
     private val weatherFormatter: Formatter<Weather>,
     @BackgroundLocationName private val backgroundLocationName: String,
     private val time: Time,
@@ -130,10 +130,10 @@ internal class StateToViewStateMapper @Inject constructor(
         val selectedTime = timeSlider?.selectedTime
         val report = selectedTime?.let { forecastReport.atTime(it) }?.toLoadable()
             ?: state.selectedAuroraReport
-        val auroraChance = report.toCompleteAuroraReport()?.let { auroraChanceEvaluator.evaluate(it) }
+        val auroraScore = report.toCompleteAuroraReport()?.let { auroraScoreEvaluator.evaluate(it) }
         val timeText = timeLabelFormatter.format(selectedTime)
         return ContentState.PlaceSelected(
-            chanceLevelText = createChanceLevelText(auroraChance),
+            chanceText = createChanceText(auroraScore),
             errorBannerData = createErrorBannerData(state),
             notificationsButtonState = createNotificationButtonState(state),
             factorItems = createFactorItems(
@@ -148,23 +148,23 @@ internal class StateToViewStateMapper @Inject constructor(
                 timeText = timeText,
             ),
             factorSheet = FactorSheetState(
-                limitingFactor = auroraChance?.limitingFactor,
+                limitingFactor = auroraScore?.limitingFactor,
                 openFactor = state.selectedFactor,
             ),
             timeSlider = timeSlider?.let { slider ->
-                val chanceTimeline = createChanceTimeline(slider.times) { time ->
+                val chanceTimeline = createScoreTimeline(slider.times) { time ->
                     val reportAtTime = if (time == null) {
                         state.selectedAuroraReport.toCompleteAuroraReport()
                     } else {
                         forecastReport.atTime(time)
                     }
-                    reportAtTime?.let { auroraChanceEvaluator.evaluate(it).chance }
+                    reportAtTime?.let { auroraScoreEvaluator.evaluate(it).score }
                 }
                 TimeSliderState(
                     times = slider.times,
                     selectedIndex = slider.selectedIndex,
                     label = timeText,
-                    chances = chanceTimeline.chances.map { it?.value },
+                    scores = chanceTimeline.scores.map { it?.value },
                     bestIndex = chanceTimeline.bestIndex,
                     bestLabel = chanceTimeline.bestIndex?.let { index ->
                         TextRef.stringRes(R.string.time_best, timeLabelFormatter.formatShort(slider.times[index]))
@@ -187,11 +187,11 @@ internal class StateToViewStateMapper @Inject constructor(
             weather = Loaded(weather.right()),
         )
 
-    private fun createChanceLevelText(auroraChance: AuroraChance?): TextRef =
-        if (auroraChance == null) {
+    private fun createChanceText(auroraScore: AuroraScore?): TextRef =
+        if (auroraScore == null) {
             TextRef.stringRes(CoreR.string.aurora_chance_unknown)
         } else {
-            chanceLevelFormatter.format(ChanceLevel.fromChance(auroraChance.chance))
+            chanceFormatter.format(Chance.fromScore(auroraScore.score))
         }
 
     private fun createErrorBannerData(state: State.Ready): BannerData? {
@@ -241,7 +241,7 @@ internal class StateToViewStateMapper @Inject constructor(
             factor = Factor.KP_INDEX,
             result = report.kpIndex,
             outlook = outlook,
-            evaluator = kpIndexChanceEvaluator,
+            evaluator = kpIndexScoreEvaluator,
             formatter = { kpIndex -> TextRef.stringRes(R.string.factor_kp_index_value, kpIndexFormatter.format(kpIndex)) },
             contextText = TextRef.stringRes(R.string.factor_kp_index_context, timeText),
             errorFormatter = { error ->
@@ -259,7 +259,7 @@ internal class StateToViewStateMapper @Inject constructor(
             factor = Factor.GEOMAG_LOCATION,
             result = report.geomagLocation,
             outlook = outlook,
-            evaluator = geomagLocationChanceEvaluator,
+            evaluator = geomagLocationScoreEvaluator,
             formatter = geomagLocationFormatter,
             contextText = TextRef.stringRes(R.string.factor_geomag_location_context),
         )
@@ -273,7 +273,7 @@ internal class StateToViewStateMapper @Inject constructor(
             factor = Factor.DARKNESS,
             result = report.darkness,
             outlook = outlook,
-            evaluator = darknessChanceEvaluator,
+            evaluator = darknessScoreEvaluator,
             formatter = darknessFormatter,
             contextText = TextRef.stringRes(R.string.factor_darkness_context, timeText),
         )
@@ -287,7 +287,7 @@ internal class StateToViewStateMapper @Inject constructor(
             factor = Factor.WEATHER,
             result = report.weather,
             outlook = outlook,
-            evaluator = weatherChanceEvaluator,
+            evaluator = weatherScoreEvaluator,
             formatter = weatherFormatter,
             detailedFormatter = { weather ->
                 TextRef.stringRes(R.string.factor_weather_detailed_value, weather.cloudPercentage)
@@ -321,7 +321,7 @@ internal class StateToViewStateMapper @Inject constructor(
         factor: Factor,
         result: Loadable<T>,
         outlook: FactorOutlook?,
-        evaluator: ChanceEvaluator<T>,
+        evaluator: ScoreEvaluator<T>,
         formatter: Formatter<T>,
         contextText: TextRef,
     ): FactorItem =
@@ -339,14 +339,14 @@ internal class StateToViewStateMapper @Inject constructor(
         factor: Factor,
         result: Loadable<Either<L, R>>,
         outlook: FactorOutlook?,
-        evaluator: ChanceEvaluator<R>,
+        evaluator: ScoreEvaluator<R>,
         formatter: Formatter<R>,
         contextText: TextRef,
         errorFormatter: Formatter<L>,
         detailedFormatter: Formatter<R> = formatter,
     ): FactorItem {
         val value = result.getOrNull()
-        val chance = value?.getOrNull()?.let { evaluator.evaluate(it) }
+        val score = value?.getOrNull()?.let { evaluator.evaluate(it) }
         val errorText = value?.leftOrNull()?.let { errorFormatter.format(it) }
         fun format(formatter: Formatter<R>): TextRef = when (value) {
             null -> TextRef.string("…")
@@ -358,15 +358,15 @@ internal class StateToViewStateMapper @Inject constructor(
             title = TextRef.stringRes(factor.title),
             valueText = format(formatter),
             detailedValueText = format(detailedFormatter),
-            valueContextText = contextText.takeIf { chance != null },
+            valueContextText = contextText.takeIf { score != null },
             takeaway = when {
                 errorText != null -> Takeaway(errorText)
-                chance == null -> Takeaway(TextRef.stringRes(R.string.factor_loading))
-                else -> outlook?.takeaway ?: Takeaway(TextRef.stringRes(factor.takeaway(chance)))
+                score == null -> Takeaway(TextRef.stringRes(R.string.factor_loading))
+                else -> outlook?.takeaway ?: Takeaway(TextRef.stringRes(factor.takeaway(score)))
             },
             chart = outlook?.chart,
             descriptionText = TextRef.stringRes(factor.description),
-            chance = chance?.value,
+            score = score?.value,
             errorText = errorText,
         )
     }

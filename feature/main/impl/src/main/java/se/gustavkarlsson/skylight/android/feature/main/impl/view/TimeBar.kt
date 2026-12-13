@@ -74,12 +74,12 @@ private val StarGlowRadius = 12.dp
 private val StarDistance = 20.dp
 
 /**
- * A slider over the times in [state], with its track coloured by the aurora chance at each of them.
+ * A slider over the times in [state], with its track coloured by the aurora score at each of them.
  */
 @Composable
 internal fun TimeBar(
     state: TimeSliderState,
-    chanceLevelText: TextRef,
+    chanceText: TextRef,
     onEvent: (Event) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -95,7 +95,7 @@ internal fun TimeBar(
         TimeSlider(
             modifier = Modifier.padding(horizontal = 24.dp),
             state = state,
-            chanceLevelText = chanceLevelText,
+            chanceText = chanceText,
             onEvent = onEvent,
         )
         DayLabels(
@@ -184,12 +184,12 @@ private fun ArrowButton(
 @Composable
 private fun TimeSlider(
     state: TimeSliderState,
-    chanceLevelText: TextRef,
+    chanceText: TextRef,
     onEvent: (Event) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val title = stringResource(R.string.time_slider)
-    val value = "${textRef(state.label)}, ${textRef(chanceLevelText)}"
+    val value = "${textRef(state.label)}, ${textRef(chanceText)}"
     val lastIndex = state.times.lastIndex
     // No steps: there are too many to show as ticks. The value still snaps, since it comes from the state.
     val sliderState = remember(lastIndex) { SliderState(trackRange = 0f..lastIndex.toFloat()) }
@@ -216,13 +216,13 @@ private fun TimeSlider(
                     .background(Colors.onSurface, CircleShape),
             )
         },
-        track = { Track(chances = state.chances, bestIndex = state.bestIndex) },
+        track = { Track(scores = state.scores, bestIndex = state.bestIndex) },
     )
 }
 
 @Composable
 private fun Track(
-    chances: List<Double?>,
+    scores: List<Double?>,
     bestIndex: Int?,
 ) {
     val colors = Colors
@@ -234,10 +234,10 @@ private fun Track(
             .fillMaxWidth()
             .height(TrackHeight)
             .drawWithCache {
-                val trackColors = chances.map { chance -> chance?.let { colors.chance(it.toFloat()) } ?: unknown }
+                val trackColors = scores.map { score -> score?.let { colors.score(it.toFloat()) } ?: unknown }
                 // The cube makes only the good hours glow
-                val glowColors = trackColors.zip(chances) { color, chance ->
-                    val strength = (chance ?: 0.0).toFloat()
+                val glowColors = trackColors.zip(scores) { color, score ->
+                    val strength = (score ?: 0.0).toFloat()
                     color.copy(alpha = GLOW_ALPHA * strength * strength * strength)
                 }
                 val trackBrush = Brush.horizontalGradient(trackColors)
@@ -248,7 +248,7 @@ private fun Track(
                         drawGlow(glowBrush)
                         drawTrack(trackBrush)
                         if (bestIndex != null) {
-                            val x = size.width * bestIndex / chances.lastIndex
+                            val x = size.width * bestIndex / scores.lastIndex
                             val center = Offset(x, this.center.y - StarDistance.toPx())
                             drawCircle(
                                 brush = Brush.radialGradient(
@@ -355,12 +355,12 @@ private fun DayLabels(
 }
 
 internal val PreviewTimeSliderState = run {
-    val chances = List(145) { index -> (0.5 + 0.45 * sin(index / 12.0)).takeIf { index > 0 } }
+    val scores = List(145) { index -> (0.5 + 0.45 * sin(index / 12.0)).takeIf { index > 0 } }
     TimeSliderState(
-        times = chances.map { null },
+        times = scores.map { null },
         selectedIndex = 2,
         label = TextRef.string("Today 23:00"),
-        chances = chances,
+        scores = scores,
         bestIndex = 94,
         bestLabel = TextRef.string("Best: Sun 18:00"),
         dayLabels = listOf(
@@ -390,7 +390,7 @@ private fun PreviewTimeBarNoBestTime() = PreviewTimeBar(
     PreviewTimeSliderState.copy(
         selectedIndex = 0,
         label = TextRef.string("Right now"),
-        chances = PreviewTimeSliderState.chances.map { 0.0 },
+        scores = PreviewTimeSliderState.scores.map { 0.0 },
         bestIndex = null,
         bestLabel = null,
     ),
@@ -401,7 +401,7 @@ private fun PreviewTimeBar(state: TimeSliderState) = SkylightTheme {
     TimeBar(
         modifier = Modifier.background(Colors.background),
         state = state,
-        chanceLevelText = TextRef.string("Medium chance"),
+        chanceText = TextRef.string("Medium chance"),
         onEvent = {},
     )
 }

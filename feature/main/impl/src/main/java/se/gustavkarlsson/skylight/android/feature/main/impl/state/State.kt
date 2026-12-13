@@ -26,7 +26,7 @@ internal sealed interface State {
     val selectedForecastReport: LoadableAuroraForecastReport?
 
     /**
-     * The time to show the chance for, or null for now.
+     * The time to show the score for, or null for now.
      */
     val selectedTime: Instant?
 

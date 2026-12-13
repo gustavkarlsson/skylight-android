@@ -6,9 +6,9 @@ import assertk.assertThat
 import assertk.assertions.isBetween
 import assertk.assertions.isEqualTo
 import org.junit.Test
-import se.gustavkarlsson.skylight.android.service.chance.Chance
-import se.gustavkarlsson.skylight.android.service.chance.Chance.Companion.IMPOSSIBLE
-import se.gustavkarlsson.skylight.android.service.chance.Chance.Companion.MAX
+import se.gustavkarlsson.skylight.android.service.chance.Score
+import se.gustavkarlsson.skylight.android.service.chance.Score.Companion.IMPOSSIBLE
+import se.gustavkarlsson.skylight.android.service.chance.Score.Companion.MAX
 import se.gustavkarlsson.skylight.android.service.geomaglocation.impl.GeomagLocationEvaluator.BEST
 
 class GeomagLocationEvaluatorTest {
@@ -17,50 +17,50 @@ class GeomagLocationEvaluatorTest {
 
     @Test
     fun _0LatitudeEvaluatesToImpossible() {
-        val chance = impl.evaluate(GeomagLocation(0.0))
+        val score = impl.evaluate(GeomagLocation(0.0))
 
-        assertThat(chance).isEqualTo(IMPOSSIBLE)
+        assertThat(score).isEqualTo(IMPOSSIBLE)
     }
 
     @Test
     fun _90LatitudeEvaluatesToImpossible() {
-        val chance = impl.evaluate(GeomagLocation(90.0))
+        val score = impl.evaluate(GeomagLocation(90.0))
 
-        assertThat(chance).isEqualTo(IMPOSSIBLE)
+        assertThat(score).isEqualTo(IMPOSSIBLE)
     }
 
     @Test
     fun minus90LatitudeEvaluatesToImpossible() {
-        val chance = impl.evaluate(GeomagLocation(-90.0))
+        val score = impl.evaluate(GeomagLocation(-90.0))
 
-        assertThat(chance).isEqualTo(IMPOSSIBLE)
+        assertThat(score).isEqualTo(IMPOSSIBLE)
     }
 
     @Test
     fun bestLatitudeEvaluatesToMax() {
-        val chance = impl.evaluate(GeomagLocation(BEST))
+        val score = impl.evaluate(GeomagLocation(BEST))
 
-        assertThat(chance).isEqualTo(MAX)
+        assertThat(score).isEqualTo(MAX)
     }
 
     @Test
     fun minusBestLatitudeEvaluatesToMax() {
-        val chance = impl.evaluate(GeomagLocation(-BEST))
+        val score = impl.evaluate(GeomagLocation(-BEST))
 
-        assertThat(chance).isEqualTo(MAX)
+        assertThat(score).isEqualTo(MAX)
     }
 
     @Test
-    fun _60LatitudeEvaluatesToMediumChance() {
-        val chance = impl.evaluate(GeomagLocation(60.0))
+    fun _60LatitudeEvaluatesToMediumScore() {
+        val score = impl.evaluate(GeomagLocation(60.0))
 
-        assertThat(chance).isBetween(Chance(0.4), Chance(0.6))
+        assertThat(score).isBetween(Score(0.4), Score(0.6))
     }
 
     @Test
-    fun minus60LatitudeEvaluatesToMediumChance() {
-        val chance = impl.evaluate(GeomagLocation(-60.0))
+    fun minus60LatitudeEvaluatesToMediumScore() {
+        val score = impl.evaluate(GeomagLocation(-60.0))
 
-        assertThat(chance).isBetween(Chance(0.4), Chance(0.6))
+        assertThat(score).isBetween(Score(0.4), Score(0.6))
     }
 }

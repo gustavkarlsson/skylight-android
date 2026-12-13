@@ -1,28 +1,29 @@
 package se.gustavkarlsson.skylight.android.service.chance
 
-/**
- * A chance between 0 and 1. Values outside that range are clamped.
- */
-public class Chance(value: Double) : Comparable<Chance> {
-    public val value: Double = value.coerceIn(LOWEST, HIGHEST)
 
-    public val isPossible: Boolean
-        get() = value > LOWEST
+public enum class Chance {
+    NONE,
+    LOW,
+    MEDIUM,
+    HIGH,
+    ;
 
-    override fun compareTo(other: Chance): Int = value.compareTo(other.value)
-
-    override fun equals(other: Any?): Boolean = other is Chance && value == other.value
-
-    override fun hashCode(): Int = value.hashCode()
-
-    override fun toString(): String = "Chance(value=$value)"
-
-    public operator fun times(other: Chance): Chance = Chance(value * other.value)
+    public infix fun isGreaterOrEqual(triggerLevel: TriggerLevel): Boolean =
+        when (this) {
+            NONE -> false
+            LOW -> triggerLevel == TriggerLevel.LOW
+            MEDIUM -> triggerLevel in (listOf(TriggerLevel.LOW, TriggerLevel.MEDIUM))
+            HIGH -> triggerLevel in (listOf(TriggerLevel.LOW, TriggerLevel.MEDIUM, TriggerLevel.HIGH))
+        }
 
     public companion object {
-        private const val HIGHEST = 1.0
-        private const val LOWEST = 0.0
-        public val IMPOSSIBLE: Chance = Chance(LOWEST)
-        public val MAX: Chance = Chance(HIGHEST)
+        public fun fromScore(score: Score): Chance {
+            return when {
+                !score.isPossible -> NONE
+                score.value <= 0.33 -> LOW
+                score.value <= 0.66 -> MEDIUM
+                else -> HIGH
+            }
+        }
     }
 }

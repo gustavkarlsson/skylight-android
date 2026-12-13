@@ -125,7 +125,7 @@ private fun ClearSkyBars(chart: FactorChart.ClearSky) {
                 width = slot - BarSpacing.toPx(),
                 bottom = barsBottom,
                 height = barsHeight * hour.clearFraction,
-                color = colors.chance(hour.chance.toFloat()),
+                color = colors.score(hour.score.toFloat()),
             )
             if (index % 2 == 0) {
                 drawLabel(labels, hourLabels[index], centerX = slot * (index + 0.5f), top = size.height - labels.height.toPx())
@@ -143,7 +143,7 @@ private fun ClearSkyBars(chart: FactorChart.ClearSky) {
 private fun KpIndexCharts(chart: FactorChart.KpIndex) {
     Scale(
         range = KP_INDEX_SCALE,
-        chances = chart.scaleChances,
+        scores = chart.scaleScores,
         value = chart.value,
         ticks = KP_INDEX_SCALE.toList(),
         formatTick = { it.toString() },
@@ -173,7 +173,7 @@ private fun KpIndexBars(chart: FactorChart.KpIndex) {
                 width = slot - spacing,
                 bottom = barsHeight,
                 height = barsHeight * (block.value / HIGHEST_KP_INDEX).toFloat(),
-                color = colors.chance(block.chance.toFloat()).copy(alpha = if (block.isPast) PAST_ALPHA else 1f),
+                color = colors.score(block.score.toFloat()).copy(alpha = if (block.isPast) PAST_ALPHA else 1f),
             )
         }
         if (chart.sufficientValue != null) {
@@ -261,7 +261,7 @@ private fun LatitudeCharts(chart: FactorChart.Latitude) {
     }
     Scale(
         range = LATITUDE_SCALE,
-        chances = chart.scaleChances,
+        scores = chart.scaleScores,
         value = chart.latitude,
         ticks = listOf(55, 60, chart.bestLatitude, 75),
         formatTick = { "$it°" },
@@ -320,7 +320,7 @@ private const val OVAL_WIDTH = 0.17f
 private const val PLACE_ANGLE_DEGREES = 125.0
 
 /**
- * A line from the first to the last value of [range], coloured by the chance at each value.
+ * A line from the first to the last value of [range], coloured by the score at each value.
  *
  * @param value Where to put the thumb. Values outside the range are at the nearest end.
  * @param mark A value to mark with [markText], or null for none.
@@ -328,7 +328,7 @@ private const val PLACE_ANGLE_DEGREES = 125.0
 @Composable
 private fun Scale(
     range: IntRange,
-    chances: List<Double>,
+    scores: List<Double>,
     value: Double,
     ticks: List<Int>,
     formatTick: (Int) -> String,
@@ -348,7 +348,7 @@ private fun Scale(
         val centerY = (labels.height + LabelSpacing + thumbHeight / 2).toPx()
         val trackTop = centerY - trackHeight.toPx() / 2
         drawRoundRect(
-            Brush.horizontalGradient(chances.map { colors.chance(it.toFloat()) }, startX = inset, endX = inset + width),
+            Brush.horizontalGradient(scores.map { colors.score(it.toFloat()) }, startX = inset, endX = inset + width),
             topLeft = Offset(0f, trackTop),
             size = Size(size.width, trackHeight.toPx()),
             cornerRadius = CornerRadius(trackHeight.toPx() / 2),
@@ -473,20 +473,20 @@ internal object PreviewFactorCharts {
             FactorChart.ClearSky.Hour(
                 label = text(((23 + index) % 24).toString().padStart(2, '0')),
                 clearFraction = 1 - clouds / 100f,
-                chance = (1 - clouds / 50.0).coerceAtLeast(0.0),
+                score = (1 - clouds / 50.0).coerceAtLeast(0.0),
             )
         },
         clearsAt = 4f,
     )
     val kpIndex = FactorChart.KpIndex(
         value = 4.33,
-        scaleChances = KP_INDEX_SCALE.map { ((it - 1) / 7.0).coerceIn(0.0, 1.0) },
+        scaleScores = KP_INDEX_SCALE.map { ((it - 1) / 7.0).coerceIn(0.0, 1.0) },
         sufficientValue = 3.67,
         sufficientText = text("At this latitude, Kp 4- or more is usually enough."),
         blocks = listOf(4, 4, 4, 3, 3, 2, 2, 3, 3, 3, 3, 3, 4, 5, 6, 6, 5, 4, 3, 3, 2, 1, 0, 1).mapIndexed { index, value ->
             FactorChart.KpIndex.Block(
                 value = value.toDouble(),
-                chance = ((value - 1) / 7.0).coerceIn(0.0, 1.0),
+                score = ((value - 1) / 7.0).coerceIn(0.0, 1.0),
                 isPast = index < 2,
             )
         },
@@ -504,7 +504,7 @@ internal object PreviewFactorCharts {
     val sunPathMidnightSun = sunPath(middle = 23.0, swing = 22.0, note = "It's midnight sun: the sun doesn't set.")
     val latitude = FactorChart.Latitude(
         latitude = 65.2,
-        scaleChances = LATITUDE_SCALE.map { 1 - kotlin.math.abs(it - 67) / 13.0 },
+        scaleScores = LATITUDE_SCALE.map { 1 - kotlin.math.abs(it - 67) / 13.0 },
         bestLatitude = 67,
         isCurrentLocation = true,
     )

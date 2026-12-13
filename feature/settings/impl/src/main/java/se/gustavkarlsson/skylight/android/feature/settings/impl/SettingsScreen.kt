@@ -66,7 +66,7 @@ internal class SettingsScreenRenderer @Inject constructor(
 private fun PreviewContent() {
     SkylightTheme {
         Content(
-            notificationLevelText = "At low chance",
+            notificationLevelText = "At low score",
             placesWithTriggerLevelText = "2 places",
             triggerLevelItems = emptyList(),
             onTriggerLevelChanged = {},
