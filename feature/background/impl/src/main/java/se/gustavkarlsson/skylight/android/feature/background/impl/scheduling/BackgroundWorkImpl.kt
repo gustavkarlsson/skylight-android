@@ -3,8 +3,7 @@ package se.gustavkarlsson.skylight.android.feature.background.impl.scheduling
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
-import se.gustavkarlsson.skylight.android.service.chance.Chance
-import se.gustavkarlsson.skylight.android.service.aurora.AuroraScoreEvaluator
+import se.gustavkarlsson.skylight.android.service.aurora.AuroraEvaluator
 import se.gustavkarlsson.skylight.android.core.common.utils.nonEmpty
 import se.gustavkarlsson.skylight.android.feature.background.impl.notifications.AppVisibilityEvaluator
 import se.gustavkarlsson.skylight.android.feature.background.impl.notifications.Notification
@@ -27,7 +26,7 @@ internal class BackgroundWorkImpl @Inject constructor(
     private val locationProvider: LocationProvider,
     private val reportProvider: AuroraReportProvider,
     private val notificationEvaluator: NotificationEvaluator,
-    private val scoreEvaluator: AuroraScoreEvaluator,
+    private val scoreEvaluator: AuroraEvaluator,
     private val notifier: Notifier,
     private val time: Time,
 ) : BackgroundWork {
@@ -61,8 +60,7 @@ internal class BackgroundWorkImpl @Inject constructor(
         val place = places.find { place -> place.id == placeId } ?: return null
         val location = getLocation(place) ?: return null
         val report = reportProvider.get(location) ?: return null
-        val score = scoreEvaluator.evaluate(report).score
-        val chance = Chance.fromScore(score)
+        val chance = scoreEvaluator.combine(report).chance
         return PlaceWithChance(place, chance)
     }
 
