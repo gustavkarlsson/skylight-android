@@ -15,26 +15,22 @@ import kotlinx.coroutines.withContext
 import se.gustavkarlsson.skylight.android.core.location.Location
 import se.gustavkarlsson.skylight.android.service.places.impl.db.DbPlace
 import se.gustavkarlsson.skylight.android.service.places.impl.db.DbPlaceQueries
-import se.gustavkarlsson.skylight.android.core.time.Time
-import kotlin.time.Instant
 
 internal class SqlDelightPlacesRepository(
     private val queries: DbPlaceQueries,
     private val dispatcher: CoroutineDispatcher,
-    private val time: Time,
 ) : PlacesRepository {
 
     override suspend fun insert(name: String, location: Location): Place.Saved = withContext(dispatcher) {
-        val now = time.now()
         queries.transactionWithResult {
             val existing = queries.selectAll().executeAsList()
                 .map(DbPlace::toPlace)
                 .find { it.name == name && it.location == location }
             if (existing != null) {
-                queries.updateLastChanged(now.toEpochMilliseconds(), existing.id.value)
                 queries.selectById(existing.id.value).executeAsOne()
             } else {
-                queries.insert(name, location.latitude, location.longitude, now.toEpochMilliseconds())
+                val sortOrder = queries.selectMaxSortOrder().executeAsOne() + 1
+                queries.insert(name, location.latitude, location.longitude, sortOrder)
                 queries.selectLastInserted().executeAsOne()
             }
         }.toPlace()
@@ -54,12 +50,12 @@ internal class SqlDelightPlacesRepository(
         return changedRows > 0
     }
 
-    override suspend fun updateLastChanged(placeId: PlaceId.Saved): Place.Saved = withContext(dispatcher) {
-        val now = time.now()
-        queries.transactionWithResult {
-            queries.updateLastChanged(now.toEpochMilliseconds(), placeId.value)
-            queries.selectById(placeId.value).executeAsOne()
-        }.toPlace()
+    override suspend fun reorder(ids: List<PlaceId.Saved>) = withContext(dispatcher) {
+        queries.transaction {
+            ids.forEachIndexed { index, id ->
+                queries.updateSortOrder(index.toLong(), id.value)
+            }
+        }
     }
 
     override fun stream(): Flow<NonEmptyList<Place>> =
@@ -67,7 +63,9 @@ internal class SqlDelightPlacesRepository(
             .asFlow()
             .mapToList(dispatcher)
             .map { dbPlaces ->
-                val places = dbPlaces.map(DbPlace::toPlace)
+                val places = dbPlaces
+                    .sortedBy { it.sortOrder }
+                    .map(DbPlace::toPlace)
                 NonEmptyList(Place.Current, places)
             }
             .distinctUntilChanged()
@@ -76,6 +74,5 @@ internal class SqlDelightPlacesRepository(
 private fun DbPlace.toPlace(): Place.Saved {
     val placeId = PlaceId.Saved(id)
     val location = Location(latitude, longitude)
-    val lastChanged = Instant.fromEpochMilliseconds(lastChangedMillis)
-    return Place.Saved(placeId, name, location, lastChanged)
+    return Place.Saved(placeId, name, location, sortOrder.toInt())
 }

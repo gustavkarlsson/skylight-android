@@ -46,6 +46,7 @@ retrofit = "3.0.0"
 solarPositioning = "2.0.6"
 sqldelight = "2.4.1"
 store = "5.0.0"
+reorderable = "3.1.0"
 textref = "3.1.0"
 
 # Test
@@ -104,6 +105,7 @@ leakcanary-android = { module = "com.squareup.leakcanary:leakcanary-android", ve
 navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
 navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation3" }
 navigationevent = { module = "androidx.navigationevent:navigationevent", version.ref = "navigationEvent" }
+reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reorderable" }
 logcat = { module = "com.squareup.logcat:logcat", version.ref = "logcat" }
 mapbox-services = { module = "com.mapbox.mapboxsdk:mapbox-sdk-services", version.ref = "mapboxServices" }
 markwon-core = { module = "io.noties.markwon:core", version.ref = "markwon" }

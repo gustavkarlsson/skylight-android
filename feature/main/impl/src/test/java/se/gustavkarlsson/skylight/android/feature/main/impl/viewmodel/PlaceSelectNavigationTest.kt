@@ -8,11 +8,10 @@ import se.gustavkarlsson.skylight.android.core.location.Location
 import se.gustavkarlsson.skylight.android.core.permissions.Access
 import se.gustavkarlsson.skylight.android.service.places.Place
 import se.gustavkarlsson.skylight.android.service.places.PlaceId
-import kotlin.time.Instant
 
 class PlaceSelectNavigationTest {
 
-    private val saved = Place.Saved(PlaceId.Saved(1), "Kiruna", Location(67.86, 20.23), Instant.fromEpochMilliseconds(0))
+    private val saved = Place.Saved(PlaceId.Saved(1), "Kiruna", Location(67.86, 20.23), 0)
     private val onlyCurrent = listOf(Place.Current)
     private val withSaved = listOf(Place.Current, saved)
 

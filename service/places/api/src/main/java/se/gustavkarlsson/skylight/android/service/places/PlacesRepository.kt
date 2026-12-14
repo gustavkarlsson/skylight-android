@@ -8,6 +8,6 @@ public interface PlacesRepository {
     public suspend fun insert(name: String, location: Location): Place.Saved
     public suspend fun rename(id: PlaceId.Saved, name: String)
     public suspend fun delete(id: PlaceId.Saved): Boolean
-    public suspend fun updateLastChanged(placeId: PlaceId.Saved): Place.Saved
+    public suspend fun reorder(ids: List<PlaceId.Saved>)
     public fun stream(): Flow<NonEmptyList<Place>>
 }

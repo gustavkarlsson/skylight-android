@@ -42,7 +42,7 @@ internal fun createPlaceItems(
     )
     val saved = places
         .filterIsInstance<Place.Saved>()
-        .sortedByDescending { it.lastChanged }
+        .sortedBy { it.sortOrder }
         .map { place ->
             PlaceItem(
                 place = place,

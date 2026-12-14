@@ -109,12 +109,15 @@ internal class PlaceSelectViewModel @Inject constructor(
 
     fun onClickPlace(place: Place) {
         viewModelScope.launch {
-            if (place is Place.Saved) {
-                placesRepository.updateLastChanged(place.id)
-            }
             selectedPlaceRepository.set(place.id)
             // Idempotent, so that double clicks don't close the screen below
             navigator.update { backstack -> backstack.dropLastWhile { it is PlaceSelectScreen } }
+        }
+    }
+
+    fun onReorder(ids: List<PlaceId.Saved>) {
+        viewModelScope.launch {
+            placesRepository.reorder(ids)
         }
     }
 

@@ -1,7 +1,6 @@
 package se.gustavkarlsson.skylight.android.service.places
 
 import se.gustavkarlsson.skylight.android.core.location.Location
-import kotlin.time.Instant
 
 public sealed interface Place {
     public val id: PlaceId
@@ -14,7 +13,7 @@ public sealed interface Place {
         override val id: PlaceId.Saved,
         val name: String,
         val location: Location,
-        val lastChanged: Instant,
+        val sortOrder: Int,
     ) : Place
 }
 

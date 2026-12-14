@@ -1,5 +1,6 @@
 package se.gustavkarlsson.skylight.android.feature.placeselect.impl
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -33,6 +35,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -40,6 +43,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -67,7 +73,8 @@ import se.gustavkarlsson.skylight.android.service.chance.Chance
 import se.gustavkarlsson.skylight.android.service.chance.Score
 import se.gustavkarlsson.skylight.android.service.places.Place
 import se.gustavkarlsson.skylight.android.service.places.PlaceId
-import kotlin.time.Instant
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.rememberReorderableLazyListState
 
 internal class PlaceSelectScreenRenderer @Inject constructor(
     private val navigator: Navigator,
@@ -85,6 +92,7 @@ internal class PlaceSelectScreenRenderer @Inject constructor(
             onClickEdit = viewModel::onClickEdit,
             onSave = viewModel::onSave,
             onDelete = viewModel::onDelete,
+            onReorder = viewModel::onReorder,
             onDismissDialog = viewModel::onDismissDialog,
         )
     }
@@ -93,7 +101,7 @@ internal class PlaceSelectScreenRenderer @Inject constructor(
 @Preview
 @Composable
 private fun PreviewContent() {
-    val saved = Place.Saved(PlaceId.Saved(1), "Kiruna", Location(67.8, 20.2), Instant.fromEpochMilliseconds(0))
+    val saved = Place.Saved(PlaceId.Saved(1), "Kiruna", Location(67.8, 20.2), 0)
     val chances = mapOf<PlaceId, CombinedScore?>(
         PlaceId.Current to CombinedScore(Score(0.6), Factor.WEATHER),
         saved.id to CombinedScore(Score(0.92), null),
@@ -116,6 +124,7 @@ private fun PreviewContent() {
             onClickEdit = {},
             onSave = { _, _, _ -> },
             onDelete = {},
+            onReorder = {},
             onDismissDialog = {},
         )
     }
@@ -190,22 +199,58 @@ private fun Content(
     onClickEdit: (Place) -> Unit,
     onSave: (Place, String, Boolean) -> Unit,
     onDelete: (Place.Saved) -> Unit,
+    onReorder: (List<PlaceId.Saved>) -> Unit,
     onDismissDialog: () -> Unit,
 ) {
     FullScreenScaffold(
         onBackClick = onBackClick,
         title = { Text(stringResource(R.string.places)) },
     ) { contentPadding ->
+        val savedItems = remember { mutableStateListOf<PlaceItem>() }
+        LaunchedEffect(state.items) {
+            savedItems.apply {
+                clear()
+                addAll(state.items.filter { it.place is Place.Saved })
+            }
+        }
+        val lazyListState = rememberLazyListState()
+        val hapticFeedback = LocalHapticFeedback.current
+        val reorderableState = rememberReorderableLazyListState(lazyListState) { from, to ->
+            savedItems.add(to.index - 1, savedItems.removeAt(from.index - 1))
+            hapticFeedback.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
+        }
+        val current = state.items.firstOrNull { it.place == Place.Current }
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
+            state = lazyListState,
             contentPadding = contentPadding,
         ) {
-            items(state.items, key = { it.place.id.value }, contentType = { "place" }) { item ->
-                PlaceListItem(
-                    item = item,
-                    onClick = { onClickPlace(item.place) },
-                    onClickEdit = { onClickEdit(item.place) },
-                )
+            current?.let { item ->
+                item(key = "current", contentType = "place") {
+                    PlaceListItem(
+                        item = item,
+                        onClick = { onClickPlace(item.place) },
+                        onClickEdit = { onClickEdit(item.place) },
+                    )
+                }
+            }
+            items(savedItems, key = { it.place.id.value }, contentType = { "place" }) { item ->
+                ReorderableItem(reorderableState, key = item.place.id.value) { isDragging ->
+                    PlaceListItem(
+                        item = item,
+                        onClick = { onClickPlace(item.place) },
+                        onClickEdit = { onClickEdit(item.place) },
+                        isDragging = isDragging,
+                        modifier = Modifier.longPressDraggableHandle(
+                            onDragStarted = {
+                                hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                            },
+                            onDragStopped = {
+                                onReorder(savedItems.map { (it.place as Place.Saved).id })
+                            },
+                        ),
+                    )
+                }
             }
             item(key = "new-place", contentType = "new-place") {
                 NewPlaceItem(onClick = onAddPlaceClick)
@@ -235,9 +280,17 @@ private fun PlaceListItem(
     item: PlaceItem,
     onClick: () -> Unit,
     onClickEdit: () -> Unit,
+    isDragging: Boolean = false,
+    modifier: Modifier = Modifier,
 ) {
+    val scale by animateFloatAsState(if (isDragging) 1.05f else 1f, label = "lift")
     ListItem(
-        modifier = Modifier.clickable(onClick = onClick),
+        modifier = modifier
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .clickable(onClick = onClick),
         colors = if (item.selected) {
             ListItemDefaults.colors(containerColor = Colors.material.secondaryContainer)
         } else {
@@ -265,7 +318,8 @@ private fun PlaceListItem(
                 item.subtitle?.let { subtitle ->
                     Text(textRef(subtitle))
                 }
-                item.chance?.let { combined ->
+                val combined = item.chance
+                if (combined != null) {
                     val color = Colors.score(combined.score.value.toFloat())
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
@@ -283,6 +337,9 @@ private fun PlaceListItem(
                             )
                         }
                     }
+                } else {
+                    // Reserve the chance line's height so rows don't grow when it loads.
+                    Text(" ")
                 }
             }
         },
