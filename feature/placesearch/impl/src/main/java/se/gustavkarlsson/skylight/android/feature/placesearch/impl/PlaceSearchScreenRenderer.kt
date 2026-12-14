@@ -70,8 +70,7 @@ import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberUpdatedMarkerState
 import javax.inject.Inject
-import kotlin.math.PI
-import kotlin.math.cos
+import kotlin.math.pow
 import kotlinx.coroutines.flow.Flow
 import se.gustavkarlsson.skylight.android.core.location.Location
 import se.gustavkarlsson.skylight.android.core.navigation.Navigator
@@ -89,6 +88,7 @@ import se.gustavkarlsson.skylight.android.service.geocoder.PlaceSuggestion
 private const val PLACE_ZOOM = 12f
 private const val WORLD_ZOOM = 1f
 private const val GENTLE_DURATION_MS = 1200
+private const val EASE_OUT_POWER = 4.0
 
 internal class PlaceSearchScreenRenderer @Inject constructor(
     private val navigator: Navigator,
@@ -499,7 +499,7 @@ private suspend fun CameraPositionState.animateTo(
     while (true) {
         val finished = withFrameNanos { frameTimeNanos ->
             val t = ((frameTimeNanos - startTimeNanos).toDouble() / durationNanos).coerceIn(0.0, 1.0)
-            val p = easeInOutSine(t)
+            val p = easeOut(t)
             val pf = p.toFloat()
             val lat = start.latitude + (target.latitude - start.latitude) * p
             val lng = start.longitude + (target.longitude - start.longitude) * p
@@ -512,8 +512,9 @@ private suspend fun CameraPositionState.animateTo(
     move(CameraUpdateFactory.newLatLngZoom(target, PLACE_ZOOM))
 }
 
-private fun easeInOutSine(t: Double): Double {
-    return (1.0 - cos(PI * t.coerceIn(0.0, 1.0))) / 2.0
+private fun easeOut(t: Double): Double {
+    val u = 1.0 - t.coerceIn(0.0, 1.0)
+    return 1.0 - u.pow(EASE_OUT_POWER)
 }
 
 private val GeocodingError.text: Int
