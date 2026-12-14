@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="add_place">Lägg till plats</string>
-    <string name="search_for_a_place">Sök efter en plats</string>
-    <string name="tap_map_to_drop_pin">…eller tryck på kartan för att släppa en nål</string>
+    <string name="search_places">Sök platser</string>
+    <string name="search_places_tap_map">Sök platser (eller tryck på kartan)</string>
     <string name="clear">Rensa</string>
     <string name="save">Spara</string>
     <string name="name">Namn</string>

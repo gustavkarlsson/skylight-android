@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="add_place">Add place</string>
-    <string name="search_for_a_place">Search for a place</string>
-    <string name="tap_map_to_drop_pin">…or tap the map to drop a pin</string>
+    <string name="search_places">Search places</string>
+    <string name="search_places_tap_map">Search places (or tap the map)</string>
     <string name="clear">Clear</string>
     <string name="save">Save</string>
     <string name="name">Name</string>

@@ -88,7 +88,7 @@ internal class PlaceSearchViewModel @Inject constructor(
                 val old = mutableState.value
                 mutableState.update { it.copy(myLocation = location) }
                 if (old.myLocation == null && old.autoMoveToMyLocation) {
-                    cameraMovesChannel.send(CameraMove(location, animate = true))
+                    cameraMovesChannel.send(CameraMove(location, animate = false))
                 }
             }
     }

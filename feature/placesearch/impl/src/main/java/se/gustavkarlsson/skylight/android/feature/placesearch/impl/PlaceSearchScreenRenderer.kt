@@ -1,6 +1,9 @@
 package se.gustavkarlsson.skylight.android.feature.placesearch.impl
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -49,7 +52,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -65,9 +67,7 @@ import com.google.maps.android.compose.MapUiSettings
 import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberUpdatedMarkerState
-import java.util.Locale
 import javax.inject.Inject
-import kotlin.math.abs
 import kotlinx.coroutines.flow.Flow
 import se.gustavkarlsson.skylight.android.core.location.Location
 import se.gustavkarlsson.skylight.android.core.navigation.Navigator
@@ -152,16 +152,25 @@ private fun Content(
                 )
             }
 
-            PlaceSheet(
-                state = state,
-                onNameChange = viewModel::onNameChange,
-                onClickSave = viewModel::onClickSave,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .onSizeChanged { sheetHeightPx = it.height },
-            )
+            if (state.selectedLocation != null) {
+                PlaceSheet(
+                    state = state,
+                    onNameChange = viewModel::onNameChange,
+                    onClickSave = viewModel::onClickSave,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .onSizeChanged { sheetHeightPx = it.height },
+                )
+            }
 
-            if (state.showSearchResults) {
+            val showResults = state.showSearchResults &&
+                (state.suggestions.isNotEmpty() || state.searchError != null)
+            AnimatedVisibility(
+                visible = showResults,
+                enter = fadeIn(),
+                exit = fadeOut(),
+                modifier = Modifier.fillMaxSize(),
+            ) {
                 Scrim(
                     onClick = {
                         focusManager.clearFocus()
@@ -178,22 +187,18 @@ private fun Content(
             ) {
                 SearchBar(
                     query = state.query,
+                    showSearchResults = state.showSearchResults,
+                    suggestions = state.suggestions,
+                    error = state.searchError,
                     onSearchFocused = viewModel::onSearchFocused,
                     onQueryChange = viewModel::onQueryChange,
                     onSearch = { focusManager.clearFocus() },
+                    onClickSuggestion = { suggestion ->
+                        focusManager.clearFocus()
+                        viewModel.onClickSuggestion(suggestion)
+                    },
                     modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp),
                 )
-                if (state.showSearchResults && (state.suggestions.isNotEmpty() || state.searchError != null)) {
-                    SearchResults(
-                        suggestions = state.suggestions,
-                        error = state.searchError,
-                        onClickSuggestion = { suggestion ->
-                            focusManager.clearFocus()
-                            viewModel.onClickSuggestion(suggestion)
-                        },
-                        modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp),
-                    )
-                }
             }
         }
     }
@@ -235,39 +240,19 @@ private fun PlaceSheet(
                 WindowInsets.navigationBars.union(WindowInsets.ime),
             ),
         ) {
-            if (state.selectedLocation != null) {
-                PinnedContent(
-                    name = state.name,
-                    location = state.selectedLocation,
-                    saving = state.saving,
-                    onNameChange = onNameChange,
-                    onClickSave = onClickSave,
-                )
-            } else {
-                IdleContent()
-            }
+            PinnedContent(
+                name = state.name,
+                saving = state.saving,
+                onNameChange = onNameChange,
+                onClickSave = onClickSave,
+            )
         }
     }
 }
 
 @Composable
-private fun IdleContent() {
-    Text(
-        text = stringResource(R.string.tap_map_to_drop_pin),
-        style = Typography.bodySmall,
-        color = Colors.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .padding(vertical = 20.dp),
-    )
-}
-
-@Composable
 private fun PinnedContent(
     name: String,
-    location: Location,
     saving: Boolean,
     onNameChange: (String) -> Unit,
     onClickSave: () -> Unit,
@@ -291,12 +276,6 @@ private fun PinnedContent(
             keyboardActions = KeyboardActions(onDone = { if (canSave) onClickSave() }),
             modifier = Modifier.fillMaxWidth(),
         )
-        Text(
-            text = location.toCoordinates(),
-            style = Typography.bodySmall,
-            color = Colors.onSurfaceVariant,
-            modifier = Modifier.padding(top = 8.dp),
-        )
         Button(
             onClick = onClickSave,
             enabled = canSave,
@@ -312,53 +291,101 @@ private fun PinnedContent(
 @Composable
 private fun SearchBar(
     query: String,
+    showSearchResults: Boolean,
+    suggestions: List<PlaceSuggestion>,
+    error: GeocodingError?,
     onSearchFocused: () -> Unit,
     onQueryChange: (String) -> Unit,
     onSearch: () -> Unit,
+    onClickSuggestion: (PlaceSuggestion) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val showResults = showSearchResults && (suggestions.isNotEmpty() || error != null)
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(24.dp),
-        color = Colors.material.surfaceContainerHigh,
+        shape = RoundedCornerShape(12.dp),
+        color = Colors.background,
+        border = if (showSearchResults) {
+            BorderStroke(1.dp, Colors.material.outlineVariant)
+        } else {
+            null
+        },
         shadowElevation = 4.dp,
     ) {
-        TextField(
-            value = query,
-            onValueChange = onQueryChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .onFocusChanged { if (it.isFocused) onSearchFocused() },
-            placeholder = { Text(stringResource(R.string.search_for_a_place)) },
-            leadingIcon = {
-                Icon(painter = painterResource(SkylightIcons.Search), contentDescription = null)
-            },
-            trailingIcon = if (query.isNotEmpty()) {
-                {
-                    IconButton(onClick = { onQueryChange("") }) {
-                        Icon(
-                            painter = painterResource(SkylightIcons.Close),
-                            contentDescription = stringResource(R.string.clear),
-                        )
+        Column {
+            TextField(
+                value = query,
+                onValueChange = onQueryChange,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onFocusChanged { if (it.isFocused) onSearchFocused() },
+                placeholder = {
+                    Text(
+                        stringResource(
+                            if (showSearchResults) R.string.search_places else R.string.search_places_tap_map,
+                        ),
+                    )
+                },
+                leadingIcon = {
+                    Icon(painter = painterResource(SkylightIcons.Search), contentDescription = null)
+                },
+                trailingIcon = if (query.isNotEmpty()) {
+                    {
+                        IconButton(onClick = { onQueryChange("") }) {
+                            Icon(
+                                painter = painterResource(SkylightIcons.Close),
+                                contentDescription = stringResource(R.string.clear),
+                            )
+                        }
+                    }
+                } else {
+                    null
+                },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Words,
+                    imeAction = ImeAction.Search,
+                ),
+                keyboardActions = KeyboardActions(onSearch = { onSearch() }),
+                shape = RoundedCornerShape(12.dp),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = Color.Transparent,
+                    unfocusedContainerColor = Color.Transparent,
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent,
+                ),
+            )
+            if (showResults) {
+                if (error != null) {
+                    Text(
+                        text = stringResource(error.text),
+                        style = Typography.bodyMedium,
+                        color = Colors.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                    )
+                } else {
+                    LazyColumn(modifier = Modifier.heightIn(max = 560.dp)) {
+                        items(
+                            items = suggestions,
+                            key = { "${it.location.latitude}_${it.location.longitude}" },
+                            contentType = { "suggestion" },
+                        ) { suggestion ->
+                            ListItem(
+                                modifier = Modifier.clickable { onClickSuggestion(suggestion) },
+                                leadingContent = {
+                                    Icon(
+                                        painter = painterResource(SkylightIcons.LocationOn),
+                                        contentDescription = null,
+                                    )
+                                },
+                                headlineContent = { Text(suggestion.simpleName) },
+                                supportingContent = suggestion.details?.let { details -> { Text(details) } },
+                            )
+                        }
                     }
                 }
-            } else {
-                null
-            },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(
-                capitalization = KeyboardCapitalization.Words,
-                imeAction = ImeAction.Search,
-            ),
-            keyboardActions = KeyboardActions(onSearch = { onSearch() }),
-            shape = RoundedCornerShape(24.dp),
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = Color.Transparent,
-                unfocusedContainerColor = Color.Transparent,
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-            ),
-        )
+            }
+        }
     }
 }
 
@@ -373,50 +400,6 @@ private fun Scrim(
             .background(Color.Black.copy(alpha = 0.5f))
             .clickable(onClick = onClick),
     )
-}
-
-@Composable
-private fun SearchResults(
-    suggestions: List<PlaceSuggestion>,
-    error: GeocodingError?,
-    onClickSuggestion: (PlaceSuggestion) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
-        color = Colors.background,
-        border = BorderStroke(1.dp, Colors.material.outlineVariant),
-    ) {
-        if (error != null) {
-            Text(
-                text = stringResource(error.text),
-                style = Typography.bodyMedium,
-                color = Colors.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            )
-        } else {
-            LazyColumn(modifier = Modifier.heightIn(max = 560.dp)) {
-                items(
-                    items = suggestions,
-                    key = { "${it.location.latitude}_${it.location.longitude}" },
-                    contentType = { "suggestion" },
-                ) { suggestion ->
-                    ListItem(
-                        modifier = Modifier.clickable { onClickSuggestion(suggestion) },
-                        leadingContent = {
-                            Icon(
-                                painter = painterResource(SkylightIcons.LocationOn),
-                                contentDescription = null,
-                            )
-                        },
-                        headlineContent = { Text(suggestion.simpleName) },
-                        supportingContent = suggestion.details?.let { details -> { Text(details) } },
-                    )
-                }
-            }
-        }
-    }
 }
 
 @Composable
@@ -481,12 +464,6 @@ private suspend fun CameraPositionState.move(move: CameraMove) {
     } else {
         this.move(update)
     }
-}
-
-private fun Location.toCoordinates(): String {
-    val latSuffix = if (latitude >= 0) "N" else "S"
-    val lngSuffix = if (longitude >= 0) "E" else "W"
-    return String.format(Locale.US, "%.2f°%s, %.2f°%s", abs(latitude), latSuffix, abs(longitude), lngSuffix)
 }
 
 private val GeocodingError.text: Int
