@@ -90,11 +90,12 @@ import se.gustavkarlsson.skylight.android.feature.placesearch.PlaceSearchScreen
 import se.gustavkarlsson.skylight.android.service.geocoder.GeocodingError
 import se.gustavkarlsson.skylight.android.service.geocoder.PlaceSuggestion
 
-private const val PLACE_ZOOM = 10f
+private const val PLACE_ZOOM = 12f
 private const val WORLD_ZOOM = 1f
 private const val MIN_GENTLE_ZOOM = 2f
-private const val GENTLE_DURATION_MS = 800
+private const val GENTLE_DURATION_MS = 1200
 private const val PAN_THRESHOLD_PX = 2048.0
+private const val ZOOM_OUT_FACTOR = 1.5
 
 internal class PlaceSearchScreenRenderer @Inject constructor(
     private val navigator: Navigator,
@@ -499,7 +500,7 @@ private suspend fun CameraPositionState.moveGently(location: Location) {
     val middleZoom = if (panDistance <= PAN_THRESHOLD_PX) {
         averageZoom
     } else {
-        (averageZoom - log2(panDistance / PAN_THRESHOLD_PX)).toFloat()
+        (averageZoom - (ZOOM_OUT_FACTOR * log2(panDistance / PAN_THRESHOLD_PX)).toFloat())
             .coerceAtMost(minOf(start.zoom, PLACE_ZOOM))
             .coerceAtLeast(MIN_GENTLE_ZOOM)
     }
@@ -521,7 +522,7 @@ private suspend fun CameraPositionState.animateTo(
     while (true) {
         val finished = withFrameNanos { frameTimeNanos ->
             val t = ((frameTimeNanos - startTimeNanos).toDouble() / durationNanos).coerceIn(0.0, 1.0)
-            val p = easeInOutQuintic(t)
+            val p = easeInOutCubic(t)
             val pf = p.toFloat()
             val lat = start.latitude + (target.latitude - start.latitude) * p
             val lng = start.longitude + (target.longitude - start.longitude) * p
@@ -534,13 +535,9 @@ private suspend fun CameraPositionState.animateTo(
     move(CameraUpdateFactory.newLatLngZoom(target, PLACE_ZOOM))
 }
 
-private fun easeInOutQuintic(t: Double): Double {
+private fun easeInOutCubic(t: Double): Double {
     val x = t.coerceIn(0.0, 1.0)
-    return if (x < 0.5) {
-        16.0 * x * x * x * x * x
-    } else {
-        1.0 - (-2.0 * x + 2.0).pow(5.0) / 2.0
-    }
+    return 3.0 * x * x - 2.0 * x * x * x
 }
 
 private fun pixelDistance(a: LatLng, b: LatLng, zoom: Float): Double {
