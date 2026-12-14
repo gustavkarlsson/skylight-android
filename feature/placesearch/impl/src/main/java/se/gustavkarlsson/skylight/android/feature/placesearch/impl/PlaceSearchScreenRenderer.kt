@@ -71,11 +71,7 @@ import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberUpdatedMarkerState
 import javax.inject.Inject
 import kotlin.math.PI
-import kotlin.math.ln
-import kotlin.math.log2
-import kotlin.math.pow
-import kotlin.math.sin
-import kotlin.math.sqrt
+import kotlin.math.cos
 import kotlinx.coroutines.flow.Flow
 import se.gustavkarlsson.skylight.android.core.location.Location
 import se.gustavkarlsson.skylight.android.core.navigation.Navigator
@@ -92,11 +88,7 @@ import se.gustavkarlsson.skylight.android.service.geocoder.PlaceSuggestion
 
 private const val PLACE_ZOOM = 12f
 private const val WORLD_ZOOM = 1f
-private const val MIN_GENTLE_ZOOM = 2f
 private const val GENTLE_DURATION_MS = 1200
-private const val ZOOM_OUT_FRACTION = 0.35f
-private const val PAN_THRESHOLD_PX = 2048.0
-private const val ZOOM_OUT_FACTOR = 1.5
 
 internal class PlaceSearchScreenRenderer @Inject constructor(
     private val navigator: Navigator,
@@ -494,43 +486,24 @@ private suspend fun CameraPositionState.move(move: CameraMove) {
 }
 
 private suspend fun CameraPositionState.moveGently(location: Location) {
-    val start = position
-    val target = location.toLatLng()
-    val averageZoom = (start.zoom + PLACE_ZOOM) / 2f
-    val panDistance = pixelDistance(start.target, target, averageZoom)
-    val middleZoom = if (panDistance <= PAN_THRESHOLD_PX) {
-        averageZoom
-    } else {
-        (averageZoom - (ZOOM_OUT_FACTOR * log2(panDistance / PAN_THRESHOLD_PX)).toFloat())
-            .coerceAtMost(minOf(start.zoom, PLACE_ZOOM))
-            .coerceAtLeast(MIN_GENTLE_ZOOM)
-    }
-    animateTo(start.target, start.zoom, target, middleZoom)
+    animateTo(position.target, position.zoom, location.toLatLng())
 }
 
 private suspend fun CameraPositionState.animateTo(
     start: LatLng,
     startZoom: Float,
     target: LatLng,
-    middleZoom: Float,
 ) {
     val durationNanos = GENTLE_DURATION_MS * 1_000_000L
     val startTimeNanos = withFrameNanos { it }
     while (true) {
         val finished = withFrameNanos { frameTimeNanos ->
             val t = ((frameTimeNanos - startTimeNanos).toDouble() / durationNanos).coerceIn(0.0, 1.0)
-            val p = easeInOutCubic(t)
+            val p = easeInOutSine(t)
             val pf = p.toFloat()
             val lat = start.latitude + (target.latitude - start.latitude) * p
             val lng = start.longitude + (target.longitude - start.longitude) * p
-            // Zoom out until ZOOM_OUT_FRACTION, then zoom back in.
-            val zoom = if (pf < ZOOM_OUT_FRACTION) {
-                val u = (ZOOM_OUT_FRACTION - pf) / ZOOM_OUT_FRACTION
-                middleZoom + (startZoom - middleZoom) * u * u
-            } else {
-                val u = (pf - ZOOM_OUT_FRACTION) / (1f - ZOOM_OUT_FRACTION)
-                middleZoom + (PLACE_ZOOM - middleZoom) * u * u
-            }
+            val zoom = startZoom + (PLACE_ZOOM - startZoom) * pf
             move(CameraUpdateFactory.newLatLngZoom(LatLng(lat, lng), zoom))
             t >= 1.0
         }
@@ -539,25 +512,8 @@ private suspend fun CameraPositionState.animateTo(
     move(CameraUpdateFactory.newLatLngZoom(target, PLACE_ZOOM))
 }
 
-private fun easeInOutCubic(t: Double): Double {
-    val x = t.coerceIn(0.0, 1.0)
-    return 3.0 * x * x - 2.0 * x * x * x
-}
-
-private fun pixelDistance(a: LatLng, b: LatLng, zoom: Float): Double {
-    val worldSize = 256.0 * 2.0.pow(zoom.toDouble())
-    val (ax, ay) = a.toWorldCoordinate()
-    val (bx, by) = b.toWorldCoordinate()
-    val dx = (bx - ax) * worldSize
-    val dy = (by - ay) * worldSize
-    return sqrt(dx * dx + dy * dy)
-}
-
-private fun LatLng.toWorldCoordinate(): Pair<Double, Double> {
-    val x = (longitude + 180.0) / 360.0
-    val sinLat = sin(latitude * PI / 180.0)
-    val y = 0.5 - ln((1.0 + sinLat) / (1.0 - sinLat)) / (4.0 * PI)
-    return x to y
+private fun easeInOutSine(t: Double): Double {
+    return (1.0 - cos(PI * t.coerceIn(0.0, 1.0))) / 2.0
 }
 
 private val GeocodingError.text: Int
