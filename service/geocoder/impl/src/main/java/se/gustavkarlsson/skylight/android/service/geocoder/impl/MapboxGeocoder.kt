@@ -9,6 +9,7 @@ import arrow.core.Either
 import arrow.core.NonEmptyList
 import arrow.core.left
 import arrow.core.right
+import com.mapbox.api.geocoding.v5.GeocodingCriteria
 import com.mapbox.api.geocoding.v5.MapboxGeocoding
 import com.mapbox.api.geocoding.v5.models.GeocodingResponse
 import com.mapbox.geojson.Point
@@ -109,6 +110,15 @@ private fun createGeocoding(
     .limit(10)
     .autocomplete(true)
     .query(locationName)
+    .geocodingTypes(
+        GeocodingCriteria.TYPE_PLACE,
+        GeocodingCriteria.TYPE_LOCALITY,
+        GeocodingCriteria.TYPE_NEIGHBORHOOD,
+        GeocodingCriteria.TYPE_DISTRICT,
+        GeocodingCriteria.TYPE_ADDRESS,
+        GeocodingCriteria.TYPE_POI,
+        GeocodingCriteria.TYPE_POI_LANDMARK,
+    )
     .apply {
         if (biasAround != null) {
             val point = Point.fromLngLat(biasAround.longitude, biasAround.latitude)
