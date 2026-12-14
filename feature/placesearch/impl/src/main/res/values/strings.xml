@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="add_place">Add place</string>
-    <string name="search_places">Search places</string>
     <string name="search_places_tap_map">Search places (or tap the map)</string>
     <string name="clear">Clear</string>
     <string name="save">Save</string>

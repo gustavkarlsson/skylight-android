@@ -4,6 +4,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -158,14 +160,17 @@ private fun Content(
                 )
             }
 
-            if (state.selectedLocation != null) {
+            AnimatedVisibility(
+                visible = state.selectedLocation != null,
+                enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
+                exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
+                modifier = Modifier.align(Alignment.BottomCenter),
+            ) {
                 PlaceSheet(
                     state = state,
                     onNameChange = viewModel::onNameChange,
                     onClickSave = viewModel::onClickSave,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .onSizeChanged { sheetHeightPx = it.height },
+                    modifier = Modifier.onSizeChanged { sheetHeightPx = it.height },
                 )
             }
 
@@ -332,13 +337,7 @@ private fun SearchBar(
                         .fillMaxWidth()
                         .onFocusChanged { if (it.isFocused) onSearchFocused() }
                         .onSizeChanged { fieldHeightPx = it.height },
-                    placeholder = {
-                        Text(
-                            stringResource(
-                                if (showSearchResults) R.string.search_places else R.string.search_places_tap_map,
-                            ),
-                        )
-                    },
+                    placeholder = { Text(stringResource(R.string.search_places_tap_map)) },
                     leadingIcon = {
                         Icon(painter = painterResource(SkylightIcons.Search), contentDescription = null)
                     },
