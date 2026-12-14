@@ -39,10 +39,19 @@ class StateTest {
     }
 
     @Test
+    fun `selecting a map location retains the previous name until reverse geocoded`() {
+        val state = initial
+            .selectSuggestion(PlaceSuggestion(kiruna, "Kiruna, Norrbotten, Sweden", "Kiruna"))
+            .selectMapLocation(abisko)
+
+        assertThat(state.name).isEqualTo("Kiruna")
+    }
+
+    @Test
     fun `reverse geocoded name does not replace a typed name`() {
         val state = initial
             .selectMapLocation(kiruna)
-            .copy(name = "Home")
+            .copy(name = "Home", nameEdited = true)
             .withReverseGeocodedName(kiruna, "Kiruna")
 
         assertThat(state.name).isEqualTo("Home")

@@ -18,8 +18,10 @@ internal data class State(
     val selectedLocation: Location? = null,
     /** The resolved name of [selectedLocation], from the suggestion or the reverse geocoder. Null until known. */
     val selectedLocationName: String? = null,
-    /** The editable name in the save sheet, prefilled from [selectedLocationName]. */
+    /** The editable name in the save sheet. */
     val name: String = "",
+    /** Whether the user has edited [name] for the current [selectedLocation]. */
+    val nameEdited: Boolean = false,
     val saving: Boolean = false,
 )
 
@@ -28,7 +30,7 @@ internal fun State.selectMapLocation(location: Location): State = copy(
     showSearchResults = false,
     selectedLocation = location,
     selectedLocationName = null,
-    name = "",
+    nameEdited = false,
 )
 
 internal fun State.selectSuggestion(suggestion: PlaceSuggestion): State = copy(
@@ -38,6 +40,7 @@ internal fun State.selectSuggestion(suggestion: PlaceSuggestion): State = copy(
     selectedLocation = suggestion.location,
     selectedLocationName = suggestion.simpleName,
     name = suggestion.simpleName,
+    nameEdited = false,
 )
 
 /** Selects the user's own location, to be named by the reverse geocoder. */
@@ -46,16 +49,16 @@ internal fun State.selectMyLocation(): State = copy(
     showSearchResults = false,
     selectedLocation = myLocation,
     selectedLocationName = null,
-    name = "",
+    nameEdited = false,
 )
 
 /**
- * Names the selected location, unless it has changed. Also fills an empty name field.
+ * Names the selected location, unless it has changed. Also replaces the name field, unless it has been edited.
  */
 internal fun State.withReverseGeocodedName(location: Location, name: String): State {
     if (location != selectedLocation) return this
     return copy(
         selectedLocationName = this.selectedLocationName ?: name,
-        name = this.name.ifBlank { name },
+        name = if (nameEdited) this.name else name,
     )
 }

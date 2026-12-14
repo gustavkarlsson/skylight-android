@@ -8,6 +8,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -84,6 +85,8 @@ import se.gustavkarlsson.skylight.android.service.geocoder.PlaceSuggestion
 
 private const val PLACE_ZOOM = 10f
 private const val WORLD_ZOOM = 1f
+private const val GENTLE_ZOOM = 5f
+private const val GENTLE_DURATION_MS = 400
 
 internal class PlaceSearchScreenRenderer @Inject constructor(
     private val navigator: Navigator,
@@ -124,6 +127,8 @@ private fun Content(
             val density = LocalDensity.current
             val layoutDirection = LocalLayoutDirection.current
             val sheetHeight = with(density) { sheetHeightPx.toDp() }
+            val imeHeight = with(density) { WindowInsets.ime.getBottom(density).toDp() }
+            val obscuredBottom = if (state.selectedLocation != null) sheetHeight else imeHeight
 
             Map(
                 modifier = Modifier.matchParentSize(),
@@ -132,7 +137,7 @@ private fun Content(
                 sheetHeight = sheetHeight,
                 contentPadding = PaddingValues(
                     top = contentPadding.calculateTopPadding(),
-                    bottom = sheetHeight + 8.dp,
+                    bottom = obscuredBottom + 8.dp,
                     start = contentPadding.calculateLeftPadding(layoutDirection),
                     end = contentPadding.calculateRightPadding(layoutDirection),
                 ),
@@ -148,7 +153,7 @@ private fun Content(
                     onClick = viewModel::onClickFindMe,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
-                        .padding(end = 16.dp, bottom = sheetHeight + 16.dp),
+                        .padding(end = 16.dp, bottom = obscuredBottom + 16.dp),
                 )
             }
 
@@ -312,75 +317,83 @@ private fun SearchBar(
         },
         shadowElevation = 4.dp,
     ) {
-        Column {
-            TextField(
-                value = query,
-                onValueChange = onQueryChange,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .onFocusChanged { if (it.isFocused) onSearchFocused() },
-                placeholder = {
-                    Text(
-                        stringResource(
-                            if (showSearchResults) R.string.search_places else R.string.search_places_tap_map,
-                        ),
-                    )
-                },
-                leadingIcon = {
-                    Icon(painter = painterResource(SkylightIcons.Search), contentDescription = null)
-                },
-                trailingIcon = if (query.isNotEmpty()) {
-                    {
-                        IconButton(onClick = { onQueryChange("") }) {
-                            Icon(
-                                painter = painterResource(SkylightIcons.Close),
-                                contentDescription = stringResource(R.string.clear),
-                            )
+        BoxWithConstraints {
+            var fieldHeightPx by remember { mutableStateOf(0) }
+            val density = LocalDensity.current
+            val fieldHeight = with(density) { fieldHeightPx.toDp() }
+            val imeHeight = with(density) { WindowInsets.ime.getBottom(density).toDp() }
+            val resultsMaxHeight = (maxHeight - fieldHeight - imeHeight - 16.dp).coerceAtMost(560.dp)
+            Column {
+                TextField(
+                    value = query,
+                    onValueChange = onQueryChange,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .onFocusChanged { if (it.isFocused) onSearchFocused() }
+                        .onSizeChanged { fieldHeightPx = it.height },
+                    placeholder = {
+                        Text(
+                            stringResource(
+                                if (showSearchResults) R.string.search_places else R.string.search_places_tap_map,
+                            ),
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(painter = painterResource(SkylightIcons.Search), contentDescription = null)
+                    },
+                    trailingIcon = if (query.isNotEmpty()) {
+                        {
+                            IconButton(onClick = { onQueryChange("") }) {
+                                Icon(
+                                    painter = painterResource(SkylightIcons.Close),
+                                    contentDescription = stringResource(R.string.clear),
+                                )
+                            }
                         }
-                    }
-                } else {
-                    null
-                },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.Words,
-                    imeAction = ImeAction.Search,
-                ),
-                keyboardActions = KeyboardActions(onSearch = { onSearch() }),
-                shape = RoundedCornerShape(12.dp),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent,
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent,
-                ),
-            )
-            if (showResults) {
-                if (error != null) {
-                    Text(
-                        text = stringResource(error.text),
-                        style = Typography.bodyMedium,
-                        color = Colors.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                    )
-                } else {
-                    LazyColumn(modifier = Modifier.heightIn(max = 560.dp)) {
-                        items(
-                            items = suggestions,
-                            key = { "${it.location.latitude}_${it.location.longitude}" },
-                            contentType = { "suggestion" },
-                        ) { suggestion ->
-                            ListItem(
-                                modifier = Modifier.clickable { onClickSuggestion(suggestion) },
-                                leadingContent = {
-                                    Icon(
-                                        painter = painterResource(SkylightIcons.LocationOn),
-                                        contentDescription = null,
-                                    )
-                                },
-                                headlineContent = { Text(suggestion.simpleName) },
-                                supportingContent = suggestion.details?.let { details -> { Text(details) } },
-                            )
+                    } else {
+                        null
+                    },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Words,
+                        imeAction = ImeAction.Search,
+                    ),
+                    keyboardActions = KeyboardActions(onSearch = { onSearch() }),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                    ),
+                )
+                if (showResults) {
+                    if (error != null) {
+                        Text(
+                            text = stringResource(error.text),
+                            style = Typography.bodyMedium,
+                            color = Colors.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                        )
+                    } else {
+                        LazyColumn(modifier = Modifier.heightIn(max = resultsMaxHeight)) {
+                            items(
+                                items = suggestions,
+                                key = { "${it.location.latitude}_${it.location.longitude}" },
+                                contentType = { "suggestion" },
+                            ) { suggestion ->
+                                ListItem(
+                                    modifier = Modifier.clickable { onClickSuggestion(suggestion) },
+                                    leadingContent = {
+                                        Icon(
+                                            painter = painterResource(SkylightIcons.LocationOn),
+                                            contentDescription = null,
+                                        )
+                                    },
+                                    headlineContent = { Text(suggestion.simpleName) },
+                                    supportingContent = suggestion.details?.let { details -> { Text(details) } },
+                                )
+                            }
                         }
                     }
                 }
@@ -458,12 +471,23 @@ private fun Map(
 }
 
 private suspend fun CameraPositionState.move(move: CameraMove) {
+    if (move.gentle) {
+        moveGently(move.location)
+        return
+    }
     val update = CameraUpdateFactory.newLatLngZoom(move.location.toLatLng(), PLACE_ZOOM)
     if (move.animate) {
         animate(update)
     } else {
         this.move(update)
     }
+}
+
+private suspend fun CameraPositionState.moveGently(location: Location) {
+    val zoomedOut = CameraUpdateFactory.newLatLngZoom(location.toLatLng(), GENTLE_ZOOM)
+    animate(zoomedOut, GENTLE_DURATION_MS)
+    val zoomedIn = CameraUpdateFactory.newLatLngZoom(location.toLatLng(), PLACE_ZOOM)
+    animate(zoomedIn, GENTLE_DURATION_MS)
 }
 
 private val GeocodingError.text: Int

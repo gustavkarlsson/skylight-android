@@ -157,11 +157,11 @@ internal class PlaceSearchViewModel @Inject constructor(
     fun onClickFindMe() {
         val location = mutableState.value.myLocation ?: return
         mutableState.update { it.selectMyLocation() }
-        cameraMovesChannel.trySend(CameraMove(location, animate = true))
+        cameraMovesChannel.trySend(CameraMove(location, animate = true, gentle = true))
     }
 
     fun onNameChange(name: String) {
-        mutableState.update { it.copy(name = name) }
+        mutableState.update { it.copy(name = name, nameEdited = true) }
     }
 
     fun onClickSave() {
@@ -181,7 +181,7 @@ internal class PlaceSearchViewModel @Inject constructor(
     }
 }
 
-internal data class CameraMove(val location: Location, val animate: Boolean)
+internal data class CameraMove(val location: Location, val animate: Boolean, val gentle: Boolean = false)
 
 private val Permissions.locationGranted: Boolean
     get() = this[Permission.Location] == Access.Granted
