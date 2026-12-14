@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -38,6 +39,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -59,6 +61,10 @@ import se.gustavkarlsson.skylight.android.core.ui.compose.collectAsLifecycleAwar
 import se.gustavkarlsson.skylight.android.core.ui.compose.textRef
 import se.gustavkarlsson.skylight.android.feature.placesearch.PlaceSearchScreen
 import se.gustavkarlsson.skylight.android.feature.placeselect.PlaceSelectScreen
+import se.gustavkarlsson.skylight.android.service.aurora.CombinedScore
+import se.gustavkarlsson.skylight.android.service.aurora.Factor
+import se.gustavkarlsson.skylight.android.service.chance.Chance
+import se.gustavkarlsson.skylight.android.service.chance.Score
 import se.gustavkarlsson.skylight.android.service.places.Place
 import se.gustavkarlsson.skylight.android.service.places.PlaceId
 import kotlin.time.Instant
@@ -88,6 +94,10 @@ internal class PlaceSelectScreenRenderer @Inject constructor(
 @Composable
 private fun PreviewContent() {
     val saved = Place.Saved(PlaceId.Saved(1), "Kiruna", Location(67.8, 20.2), Instant.fromEpochMilliseconds(0))
+    val chances = mapOf<PlaceId, CombinedScore?>(
+        PlaceId.Current to CombinedScore(Score(0.6), Factor.WEATHER),
+        saved.id to CombinedScore(Score(0.92), null),
+    )
     SkylightTheme {
         Content(
             state = ViewState(
@@ -96,6 +106,7 @@ private fun PreviewContent() {
                     selectedPlaceId = saved.id,
                     notificationPlaceIds = setOf(saved.id),
                     currentLocationName = "Umeå",
+                    chances = chances,
                 ),
                 placeToEdit = null,
             ),
@@ -249,8 +260,31 @@ private fun PlaceListItem(
                 }
             }
         },
-        supportingContent = item.subtitle?.let { subtitle ->
-            { Text(textRef(subtitle)) }
+        supportingContent = {
+            Column {
+                item.subtitle?.let { subtitle ->
+                    Text(textRef(subtitle))
+                }
+                item.chance?.let { combined ->
+                    val color = Colors.score(combined.score.value.toFloat())
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(8.dp)
+                                .clip(CircleShape)
+                                .background(color),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(chanceText(combined.chance), color = color)
+                        combined.limitingFactor?.let { factor ->
+                            Text(
+                                text = " · ${limitingFactorText(factor)}",
+                                color = Colors.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
         },
         trailingContent = {
             IconButton(onClick = onClickEdit) {
@@ -262,6 +296,26 @@ private fun PlaceListItem(
         },
     )
 }
+
+@Composable
+private fun chanceText(chance: Chance): String = stringResource(
+    when (chance) {
+        Chance.NONE -> CoreR.string.aurora_chance_none
+        Chance.LOW -> CoreR.string.aurora_chance_low
+        Chance.MEDIUM -> CoreR.string.aurora_chance_medium
+        Chance.HIGH -> CoreR.string.aurora_chance_high
+    },
+)
+
+@Composable
+private fun limitingFactorText(factor: Factor): String = stringResource(
+    when (factor) {
+        Factor.WEATHER -> R.string.limiting_weather
+        Factor.DARKNESS -> R.string.limiting_darkness
+        Factor.GEOMAG_LOCATION -> R.string.limiting_geomag_location
+        Factor.KP_INDEX -> R.string.limiting_kp_index
+    },
+)
 
 @Composable
 private fun NewPlaceItem(onClick: () -> Unit) {

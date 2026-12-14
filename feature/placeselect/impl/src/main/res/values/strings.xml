@@ -8,4 +8,8 @@
     <string name="notifications_on">Notifications on</string>
     <string name="save">Save</string>
     <string name="really_delete">Really delete?</string>
+    <string name="limiting_weather">Clouds</string>
+    <string name="limiting_darkness">Still light</string>
+    <string name="limiting_geomag_location">Too far south</string>
+    <string name="limiting_kp_index">Low activity</string>
 </resources>

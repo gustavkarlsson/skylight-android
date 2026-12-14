@@ -10,6 +10,8 @@ dependencies {
     implementation(project(":core:ui-compose"))
     implementation(project(":feature:placesearch:api"))
     implementation(project(":feature:placeselect:api"))
+    implementation(project(":service:aurora:api"))
+    implementation(project(":service:chance"))
     implementation(project(":service:places:api"))
     implementation(project(":service:reversegeocoder:api"))
     implementation(project(":service:settings:api"))

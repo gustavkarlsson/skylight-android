@@ -8,4 +8,8 @@
     <string name="notifications_on">Aviseringar på</string>
     <string name="save">Spara</string>
     <string name="really_delete">Ta bort verkligen?</string>
+    <string name="limiting_weather">Moln</string>
+    <string name="limiting_darkness">Fortfarande ljust</string>
+    <string name="limiting_geomag_location">För långt söderut</string>
+    <string name="limiting_kp_index">Låg aktivitet</string>
 </resources>

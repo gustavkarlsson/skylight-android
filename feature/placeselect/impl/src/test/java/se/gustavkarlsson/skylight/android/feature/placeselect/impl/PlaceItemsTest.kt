@@ -10,6 +10,9 @@ import com.ioki.textref.TextRef
 import org.junit.Test
 import se.gustavkarlsson.skylight.android.core.common.R as CoreR
 import se.gustavkarlsson.skylight.android.core.location.Location
+import se.gustavkarlsson.skylight.android.service.aurora.CombinedScore
+import se.gustavkarlsson.skylight.android.service.aurora.Factor
+import se.gustavkarlsson.skylight.android.service.chance.Score
 import se.gustavkarlsson.skylight.android.service.places.Place
 import se.gustavkarlsson.skylight.android.service.places.PlaceId
 import kotlin.time.Instant
@@ -42,6 +45,21 @@ class PlaceItemsTest {
 
         assertThat(items.map { it.selected }).containsExactly(false, false, true)
         assertThat(items.map { it.notifications }).containsExactly(true, true, false)
+    }
+
+    @Test
+    fun `attaches the chance to each place`() {
+        val chance = CombinedScore(Score(0.5), Factor.WEATHER)
+        val items = createPlaceItems(
+            places = listOf(Place.Current, older),
+            selectedPlaceId = PlaceId.Current,
+            notificationPlaceIds = emptySet(),
+            currentLocationName = null,
+            chances = mapOf(older.id to chance),
+        )
+
+        assertThat(items[0].chance).isNull()
+        assertThat(items[1].chance).isEqualTo(chance)
     }
 
     @Test

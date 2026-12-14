@@ -17,10 +17,15 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import se.gustavkarlsson.skylight.android.core.location.Location
 import se.gustavkarlsson.skylight.android.core.location.LocationProvider
 import se.gustavkarlsson.skylight.android.core.navigation.Navigator
 import se.gustavkarlsson.skylight.android.feature.placeselect.PlaceSelectScreen
+import se.gustavkarlsson.skylight.android.service.aurora.AuroraEvaluator
+import se.gustavkarlsson.skylight.android.service.aurora.AuroraReportProvider
+import se.gustavkarlsson.skylight.android.service.aurora.CombinedScore
 import se.gustavkarlsson.skylight.android.service.places.Place
+import se.gustavkarlsson.skylight.android.service.places.PlaceId
 import se.gustavkarlsson.skylight.android.service.places.PlacesRepository
 import se.gustavkarlsson.skylight.android.service.places.SelectedPlaceRepository
 import se.gustavkarlsson.skylight.android.service.reversegeocoder.ReverseGeocoder
@@ -31,7 +36,9 @@ internal class PlaceSelectViewModel @Inject constructor(
     private val placesRepository: PlacesRepository,
     private val selectedPlaceRepository: SelectedPlaceRepository,
     private val settingsRepository: SettingsRepository,
-    locationProvider: LocationProvider,
+    private val auroraReportProvider: AuroraReportProvider,
+    private val auroraEvaluator: AuroraEvaluator,
+    private val locationProvider: LocationProvider,
     reverseGeocoder: ReverseGeocoder,
     private val navigator: Navigator,
 ) : ViewModel() {
@@ -52,23 +59,53 @@ internal class PlaceSelectViewModel @Inject constructor(
         .onStart { emit(null) }
         .distinctUntilChanged()
 
-    val state: StateFlow<ViewState> = combine(
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val chances: Flow<Map<PlaceId, CombinedScore?>> = placesRepository.stream()
+        .flatMapLatest { places ->
+            combine(places.map { place -> placeChance(place) }) { pairs -> pairs.toMap() }
+        }
+        .distinctUntilChanged()
+
+    private val placesWithChances = combine(
         placesRepository.stream(),
+        chances,
+    ) { places, chances -> places to chances }
+
+    val state: StateFlow<ViewState> = combine(
+        placesWithChances,
         selectedPlaceRepository.stream(),
         settingsRepository.stream(),
         currentLocationName,
         placeToEdit,
-    ) { places, selectedPlace, settings, currentLocationName, placeToEdit ->
+    ) { (places, chances), selectedPlace, settings, currentLocationName, placeToEdit ->
         ViewState(
             items = createPlaceItems(
                 places = places,
                 selectedPlaceId = selectedPlace.id,
                 notificationPlaceIds = settings.placeIdsWithNotification,
                 currentLocationName = currentLocationName,
+                chances = chances,
             ),
             placeToEdit = placeToEdit,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), ViewState.INITIAL)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun placeChance(place: Place): Flow<Pair<PlaceId, CombinedScore?>> =
+        placeLocation(place).flatMapLatest { location ->
+            if (location == null) {
+                flowOf(place.id to null)
+            } else {
+                auroraReportProvider.stream(location).map { report ->
+                    place.id to report.toCompleteAuroraReport()?.let(auroraEvaluator::combine)
+                }
+            }
+        }
+
+    private fun placeLocation(place: Place): Flow<Location?> = when (place) {
+        Place.Current -> locationProvider.stream().map { loadable -> loadable.getOrNull()?.getOrNull() }
+        is Place.Saved -> flowOf(place.location)
+    }
 
     fun onClickPlace(place: Place) {
         viewModelScope.launch {
