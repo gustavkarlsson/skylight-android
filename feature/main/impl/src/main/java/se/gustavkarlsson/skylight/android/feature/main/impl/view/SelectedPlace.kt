@@ -3,7 +3,6 @@ package se.gustavkarlsson.skylight.android.feature.main.impl.view
 import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
@@ -43,7 +42,6 @@ import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.FactorShee
 import se.gustavkarlsson.skylight.android.service.aurora.Factor
 import se.gustavkarlsson.skylight.android.core.ui.compose.Banner
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
-import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
 import se.gustavkarlsson.skylight.android.core.ui.compose.ToggleButtonState
 import se.gustavkarlsson.skylight.android.core.ui.compose.Typography
 import se.gustavkarlsson.skylight.android.core.ui.compose.textRef
@@ -114,7 +112,7 @@ internal fun SelectedPlace(
                             modifier = Modifier.fillMaxSize().padding(padding),
                             verticalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            Header(state, onEvent)
+                            Header(state)
                             TimeBar(state, onEvent)
                         }
                     }
@@ -122,7 +120,7 @@ internal fun SelectedPlace(
             } else {
                 FactorSheet(Modifier, state, onEvent) { padding ->
                     Column(Modifier.fillMaxSize().padding(padding)) {
-                        Header(state, onEvent)
+                        Header(state)
                         Star(Modifier.weight(1f).fillMaxWidth(), state, onEvent)
                         TimeBar(state, onEvent)
                     }
@@ -149,28 +147,17 @@ private fun FactorSheet(
 }
 
 @Composable
-private fun Header(
-    state: ContentState.PlaceSelected,
-    onEvent: (Event) -> Unit,
-) {
+private fun Header(state: ContentState.PlaceSelected) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Text(
-            modifier = Modifier
-                .align(Alignment.Center)
-                // Room for the button, on both sides to keep the text centred
-                .padding(horizontal = 48.dp),
+            modifier = Modifier.align(Alignment.Center),
             text = textRef(state.chanceText),
             style = Typography.headlineMedium,
             textAlign = TextAlign.Center,
-        )
-        NotificationsButton(
-            modifier = Modifier.align(Alignment.CenterEnd),
-            state = state.notificationsButtonState,
-            onClick = { onEvent(state.onNotificationClickedEvent) },
         )
     }
 }
@@ -256,26 +243,3 @@ private fun ErrorBanner(
     }
 }
 
-@Composable
-private fun NotificationsButton(
-    modifier: Modifier,
-    state: ToggleButtonState,
-    onClick: () -> Unit,
-) {
-    AnimatedVisibility(
-        modifier = modifier,
-        visible = state.visible,
-    ) {
-        IconToggleButton(
-            checked = state.checked,
-            onCheckedChange = { onClick() },
-        ) {
-            val icon = if (state.checked) {
-                SkylightIcons.NotificationsFilled
-            } else {
-                SkylightIcons.Notifications
-            }
-            Icon(painterResource(icon), tint = Colors.primary, contentDescription = null)
-        }
-    }
-}

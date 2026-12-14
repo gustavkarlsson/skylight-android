@@ -37,8 +37,11 @@ internal fun Ready(
         // Insets are handled by the top app bar and the content
         contentWindowInsets = WindowInsets(0),
         topBar = {
+            val placeSelected = state.content as? ContentState.PlaceSelected
             MainTopAppBar(
                 state = state.appBar,
+                notificationsButtonState = placeSelected?.notificationsButtonState,
+                onNotificationClicked = { placeSelected?.let { onEvent(it.onNotificationClickedEvent) } },
                 onPlacesClicked = onPlacesClicked,
                 onSettingsClicked = onSettingsClicked,
             )
