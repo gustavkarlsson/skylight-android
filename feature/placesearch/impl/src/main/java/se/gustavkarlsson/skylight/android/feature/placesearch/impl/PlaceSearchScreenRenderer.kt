@@ -69,6 +69,12 @@ import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberUpdatedMarkerState
 import javax.inject.Inject
+import kotlin.math.PI
+import kotlin.math.ln
+import kotlin.math.log2
+import kotlin.math.pow
+import kotlin.math.sin
+import kotlin.math.sqrt
 import kotlinx.coroutines.flow.Flow
 import se.gustavkarlsson.skylight.android.core.location.Location
 import se.gustavkarlsson.skylight.android.core.navigation.Navigator
@@ -85,8 +91,9 @@ import se.gustavkarlsson.skylight.android.service.geocoder.PlaceSuggestion
 
 private const val PLACE_ZOOM = 10f
 private const val WORLD_ZOOM = 1f
-private const val GENTLE_ZOOM = 5f
+private const val MIN_GENTLE_ZOOM = 2f
 private const val GENTLE_DURATION_MS = 400
+private const val PAN_THRESHOLD_PX = 2048.0
 
 internal class PlaceSearchScreenRenderer @Inject constructor(
     private val navigator: Navigator,
@@ -484,10 +491,37 @@ private suspend fun CameraPositionState.move(move: CameraMove) {
 }
 
 private suspend fun CameraPositionState.moveGently(location: Location) {
-    val zoomedOut = CameraUpdateFactory.newLatLngZoom(location.toLatLng(), GENTLE_ZOOM)
-    animate(zoomedOut, GENTLE_DURATION_MS)
-    val zoomedIn = CameraUpdateFactory.newLatLngZoom(location.toLatLng(), PLACE_ZOOM)
-    animate(zoomedIn, GENTLE_DURATION_MS)
+    val current = position
+    val target = location.toLatLng()
+    val averageZoom = (current.zoom + PLACE_ZOOM) / 2f
+    val panDistance = pixelDistance(current.target, target, averageZoom)
+
+    if (panDistance <= PAN_THRESHOLD_PX) {
+        animate(CameraUpdateFactory.newLatLngZoom(target, PLACE_ZOOM), GENTLE_DURATION_MS)
+        return
+    }
+
+    val zoomOut = (averageZoom - log2(panDistance / PAN_THRESHOLD_PX)).toFloat()
+        .coerceAtMost(minOf(current.zoom, PLACE_ZOOM))
+        .coerceAtLeast(MIN_GENTLE_ZOOM)
+    animate(CameraUpdateFactory.newLatLngZoom(target, zoomOut), GENTLE_DURATION_MS)
+    animate(CameraUpdateFactory.newLatLngZoom(target, PLACE_ZOOM), GENTLE_DURATION_MS)
+}
+
+private fun pixelDistance(a: LatLng, b: LatLng, zoom: Float): Double {
+    val worldSize = 256.0 * 2.0.pow(zoom.toDouble())
+    val (ax, ay) = a.toWorldCoordinate()
+    val (bx, by) = b.toWorldCoordinate()
+    val dx = (bx - ax) * worldSize
+    val dy = (by - ay) * worldSize
+    return sqrt(dx * dx + dy * dy)
+}
+
+private fun LatLng.toWorldCoordinate(): Pair<Double, Double> {
+    val x = (longitude + 180.0) / 360.0
+    val sinLat = sin(latitude * PI / 180.0)
+    val y = 0.5 - ln((1.0 + sinLat) / (1.0 - sinLat)) / (4.0 * PI)
+    return x to y
 }
 
 private val GeocodingError.text: Int

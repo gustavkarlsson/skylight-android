@@ -151,7 +151,7 @@ internal class PlaceSearchViewModel @Inject constructor(
 
     fun onClickSuggestion(suggestion: PlaceSuggestion) {
         mutableState.update { it.selectSuggestion(suggestion) }
-        cameraMovesChannel.trySend(CameraMove(suggestion.location, animate = true))
+        cameraMovesChannel.trySend(CameraMove(suggestion.location, animate = true, gentle = true))
     }
 
     fun onClickFindMe() {
