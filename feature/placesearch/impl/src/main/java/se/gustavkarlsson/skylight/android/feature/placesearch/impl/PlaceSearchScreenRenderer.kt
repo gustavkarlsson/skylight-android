@@ -94,7 +94,7 @@ private const val PLACE_ZOOM = 12f
 private const val WORLD_ZOOM = 1f
 private const val MIN_GENTLE_ZOOM = 2f
 private const val GENTLE_DURATION_MS = 1200
-private const val ZOOM_DURATION_FACTOR = 0.8
+private const val ZOOM_OUT_FRACTION = 0.35f
 private const val PAN_THRESHOLD_PX = 2048.0
 private const val ZOOM_OUT_FACTOR = 1.5
 
@@ -514,21 +514,23 @@ private suspend fun CameraPositionState.animateTo(
     target: LatLng,
     middleZoom: Float,
 ) {
-    // Zoom bottoms out (most zoomed out) halfway through, giving a smooth zoom-out-then-in.
-    val a = 2f * (PLACE_ZOOM + startZoom - 2f * middleZoom)
-    val b = PLACE_ZOOM - startZoom - a
-
     val durationNanos = GENTLE_DURATION_MS * 1_000_000L
     val startTimeNanos = withFrameNanos { it }
     while (true) {
         val finished = withFrameNanos { frameTimeNanos ->
             val t = ((frameTimeNanos - startTimeNanos).toDouble() / durationNanos).coerceIn(0.0, 1.0)
-            val pPan = easeInOutCubic(t)
-            val pZoom = easeInOutCubic((t / ZOOM_DURATION_FACTOR).coerceIn(0.0, 1.0))
-            val pf = pZoom.toFloat()
-            val lat = start.latitude + (target.latitude - start.latitude) * pPan
-            val lng = start.longitude + (target.longitude - start.longitude) * pPan
-            val zoom = a * pf * pf + b * pf + startZoom
+            val p = easeInOutCubic(t)
+            val pf = p.toFloat()
+            val lat = start.latitude + (target.latitude - start.latitude) * p
+            val lng = start.longitude + (target.longitude - start.longitude) * p
+            // Zoom out until ZOOM_OUT_FRACTION, then zoom back in.
+            val zoom = if (pf < ZOOM_OUT_FRACTION) {
+                val u = (ZOOM_OUT_FRACTION - pf) / ZOOM_OUT_FRACTION
+                middleZoom + (startZoom - middleZoom) * u * u
+            } else {
+                val u = (pf - ZOOM_OUT_FRACTION) / (1f - ZOOM_OUT_FRACTION)
+                middleZoom + (PLACE_ZOOM - middleZoom) * u * u
+            }
             move(CameraUpdateFactory.newLatLngZoom(LatLng(lat, lng), zoom))
             t >= 1.0
         }
