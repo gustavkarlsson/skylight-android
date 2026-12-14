@@ -125,16 +125,16 @@ internal class PlaceSearchViewModel @Inject constructor(
             }
     }
 
-    fun onQueryChange(query: String) {
-        mutableState.update { it.copy(query = query, showSearchResults = true) }
-    }
-
-    fun onSearchFocused() {
+    fun onClickSearch() {
         mutableState.update { it.copy(showSearchResults = true) }
     }
 
     fun onCloseSearch() {
         mutableState.update { it.copy(showSearchResults = false) }
+    }
+
+    fun onQueryChange(query: String) {
+        mutableState.update { it.copy(query = query, showSearchResults = true) }
     }
 
     fun onCameraMovedByUser() {
@@ -150,21 +150,19 @@ internal class PlaceSearchViewModel @Inject constructor(
         cameraMovesChannel.trySend(CameraMove(suggestion.location, animate = true))
     }
 
+    fun onClickFindMe() {
+        val location = mutableState.value.myLocation ?: return
+        mutableState.update { it.selectMyLocation() }
+        cameraMovesChannel.trySend(CameraMove(location, animate = true))
+    }
+
+    fun onNameChange(name: String) {
+        mutableState.update { it.copy(name = name) }
+    }
+
     fun onClickSave() {
-        mutableState.update { it.openSaveDialog() }
-    }
-
-    fun onSaveDialogNameChange(name: String) {
-        mutableState.update { it.copy(saveDialogName = name) }
-    }
-
-    fun onDismissSaveDialog() {
-        mutableState.update { it.copy(saveDialogName = null) }
-    }
-
-    fun onConfirmSave() {
         val state = mutableState.value
-        val name = state.saveDialogName?.trim()?.takeIf { it.isNotEmpty() } ?: return
+        val name = state.name.trim().takeIf { it.isNotEmpty() } ?: return
         val location = state.selectedLocation ?: return
         if (state.saving) return
         mutableState.update { it.copy(saving = true) }

@@ -14,43 +14,29 @@ class StateTest {
     private val abisko = Location(68.35, 18.83)
 
     @Test
-    fun `save dialog is prefilled with the suggestion name`() {
-        val state = initial
-            .selectSuggestion(PlaceSuggestion(kiruna, "Kiruna, Norrbotten, Sweden", "Kiruna"))
-            .openSaveDialog()
+    fun `name is prefilled with the suggestion name`() {
+        val state = initial.selectSuggestion(PlaceSuggestion(kiruna, "Kiruna, Norrbotten, Sweden", "Kiruna"))
 
-        assertThat(state.saveDialogName).isEqualTo("Kiruna")
+        assertThat(state.name).isEqualTo("Kiruna")
     }
 
     @Test
-    fun `save dialog is prefilled with the reverse geocoded name`() {
+    fun `name is prefilled with the reverse geocoded name`() {
         val state = initial
             .selectMapLocation(kiruna)
             .withReverseGeocodedName(kiruna, "Kiruna")
-            .openSaveDialog()
 
-        assertThat(state.saveDialogName).isEqualTo("Kiruna")
-    }
-
-    @Test
-    fun `reverse geocoded name fills in an empty save dialog`() {
-        val state = initial
-            .selectMapLocation(kiruna)
-            .openSaveDialog()
-            .withReverseGeocodedName(kiruna, "Kiruna")
-
-        assertThat(state.saveDialogName).isEqualTo("Kiruna")
+        assertThat(state.name).isEqualTo("Kiruna")
     }
 
     @Test
     fun `reverse geocoded name does not replace a typed name`() {
         val state = initial
             .selectMapLocation(kiruna)
-            .openSaveDialog()
-            .copy(saveDialogName = "Home")
+            .copy(name = "Home")
             .withReverseGeocodedName(kiruna, "Kiruna")
 
-        assertThat(state.saveDialogName).isEqualTo("Home")
+        assertThat(state.name).isEqualTo("Home")
     }
 
     @Test
@@ -70,5 +56,14 @@ class StateTest {
             .withReverseGeocodedName(kiruna, "Kiruna C")
 
         assertThat(state.selectedLocationName).isEqualTo("Kiruna")
+    }
+
+    @Test
+    fun `select my location selects the known location`() {
+        val state = initial
+            .copy(myLocation = kiruna)
+            .selectMyLocation()
+
+        assertThat(state.selectedLocation).isEqualTo(kiruna)
     }
 }

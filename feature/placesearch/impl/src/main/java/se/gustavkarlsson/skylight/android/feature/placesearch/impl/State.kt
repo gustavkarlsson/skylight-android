@@ -16,10 +16,10 @@ internal data class State(
     val searchError: GeocodingError? = null,
     /** Where the marker is. */
     val selectedLocation: Location? = null,
-    /** The name of [selectedLocation], from the suggestion or the reverse geocoder. Null until known. */
+    /** The resolved name of [selectedLocation], from the suggestion or the reverse geocoder. Null until known. */
     val selectedLocationName: String? = null,
-    /** The contents of the save dialog's name field, or null when the dialog is closed. */
-    val saveDialogName: String? = null,
+    /** The editable name in the save sheet, prefilled from [selectedLocationName]. */
+    val name: String = "",
     val saving: Boolean = false,
 )
 
@@ -28,7 +28,7 @@ internal fun State.selectMapLocation(location: Location): State = copy(
     showSearchResults = false,
     selectedLocation = location,
     selectedLocationName = null,
-    saveDialogName = null,
+    name = "",
 )
 
 internal fun State.selectSuggestion(suggestion: PlaceSuggestion): State = copy(
@@ -37,21 +37,25 @@ internal fun State.selectSuggestion(suggestion: PlaceSuggestion): State = copy(
     showSearchResults = false,
     selectedLocation = suggestion.location,
     selectedLocationName = suggestion.simpleName,
-    saveDialogName = null,
+    name = suggestion.simpleName,
+)
+
+/** Selects the user's own location, to be named by the reverse geocoder. */
+internal fun State.selectMyLocation(): State = copy(
+    autoMoveToMyLocation = false,
+    showSearchResults = false,
+    selectedLocation = myLocation,
+    selectedLocationName = null,
+    name = "",
 )
 
 /**
- * Names the selected location, unless it has changed or already has a name. Also fills in an empty save dialog.
+ * Names the selected location, unless it has changed. Also fills an empty name field.
  */
 internal fun State.withReverseGeocodedName(location: Location, name: String): State {
-    if (location != selectedLocation || selectedLocationName != null) return this
+    if (location != selectedLocation) return this
     return copy(
-        selectedLocationName = name,
-        saveDialogName = saveDialogName?.ifEmpty { name },
+        selectedLocationName = this.selectedLocationName ?: name,
+        name = this.name.ifBlank { name },
     )
-}
-
-internal fun State.openSaveDialog(): State {
-    if (selectedLocation == null) return this
-    return copy(saveDialogName = saveDialogName ?: selectedLocationName.orEmpty())
 }

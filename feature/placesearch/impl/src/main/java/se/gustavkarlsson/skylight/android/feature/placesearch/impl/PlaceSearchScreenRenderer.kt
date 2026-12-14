@@ -1,41 +1,59 @@
 package se.gustavkarlsson.skylight.android.feature.placesearch.impl
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Button
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -50,15 +68,18 @@ import com.google.maps.android.compose.MapUiSettings
 import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberUpdatedMarkerState
-import kotlinx.coroutines.flow.Flow
+import java.util.Locale
 import javax.inject.Inject
-import se.gustavkarlsson.skylight.android.core.common.R as CoreR
+import kotlin.math.abs
+import kotlinx.coroutines.flow.Flow
 import se.gustavkarlsson.skylight.android.core.location.Location
 import se.gustavkarlsson.skylight.android.core.navigation.Navigator
 import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
 import se.gustavkarlsson.skylight.android.core.navigation.closeScreen
+import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
 import se.gustavkarlsson.skylight.android.core.ui.compose.FullScreenScaffold
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
+import se.gustavkarlsson.skylight.android.core.ui.compose.Typography
 import se.gustavkarlsson.skylight.android.core.ui.compose.collectAsLifecycleAwareState
 import se.gustavkarlsson.skylight.android.feature.placesearch.PlaceSearchScreen
 import se.gustavkarlsson.skylight.android.service.geocoder.GeocodingError
@@ -99,98 +120,313 @@ private fun Content(
     BackHandler(enabled = state.showSearchResults, onBack = closeSearch)
     FullScreenScaffold(
         onBackClick = onBackClick,
-        title = {
-            SearchField(
-                query = state.query,
-                onQueryChange = viewModel::onQueryChange,
-                onFocused = viewModel::onSearchFocused,
-                onSearch = { focusManager.clearFocus() },
-            )
-        },
-        floatingActionButton = {
-            if (state.selectedLocation != null && !state.showSearchResults) {
-                ExtendedFloatingActionButton(
-                    onClick = viewModel::onClickSave,
-                    icon = { Icon(painterResource(SkylightIcons.Save), contentDescription = null) },
-                    text = { Text(stringResource(R.string.save)) },
-                )
-            }
-        },
+        title = { Text(stringResource(R.string.add_place)) },
     ) { contentPadding ->
         Box(modifier = Modifier.fillMaxSize()) {
+            var sheetHeightPx by remember { mutableStateOf(0) }
+            val density = LocalDensity.current
+            val layoutDirection = LocalLayoutDirection.current
+            val sheetHeight = with(density) { sheetHeightPx.toDp() }
+
             Map(
                 modifier = Modifier.matchParentSize(),
                 state = state,
                 cameraMoves = cameraMoves,
-                contentPadding = contentPadding,
+                contentPadding = PaddingValues(
+                    top = contentPadding.calculateTopPadding(),
+                    bottom = sheetHeight + 8.dp,
+                    start = contentPadding.calculateLeftPadding(layoutDirection),
+                    end = contentPadding.calculateRightPadding(layoutDirection),
+                ),
                 onCameraMovedByUser = viewModel::onCameraMovedByUser,
                 onClick = { location ->
                     focusManager.clearFocus()
                     viewModel.onClickMap(location)
                 },
             )
-            if (state.showSearchResults) {
-                SearchResults(
-                    modifier = Modifier.matchParentSize(),
-                    suggestions = state.suggestions,
-                    error = state.searchError,
-                    contentPadding = contentPadding,
-                    onClick = { suggestion ->
-                        focusManager.clearFocus()
-                        viewModel.onClickSuggestion(suggestion)
-                    },
+
+            if (state.myLocation != null) {
+                FindMeButton(
+                    onClick = viewModel::onClickFindMe,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 16.dp, bottom = sheetHeight + 16.dp),
                 )
             }
+
+            PlaceSheet(
+                state = state,
+                onNameChange = viewModel::onNameChange,
+                onClickSearch = viewModel::onClickSearch,
+                onClickSave = viewModel::onClickSave,
+                onQueryChange = viewModel::onQueryChange,
+                onSearch = { focusManager.clearFocus() },
+                onClickSuggestion = { suggestion ->
+                    focusManager.clearFocus()
+                    viewModel.onClickSuggestion(suggestion)
+                },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .onSizeChanged { sheetHeightPx = it.height },
+            )
         }
     }
-    state.saveDialogName?.let { name ->
-        SaveDialog(
-            name = name,
-            saving = state.saving,
-            onNameChange = viewModel::onSaveDialogNameChange,
-            onConfirm = viewModel::onConfirmSave,
-            onDismiss = viewModel::onDismissSaveDialog,
+}
+
+@Composable
+private fun FindMeButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    FloatingActionButton(
+        onClick = onClick,
+        modifier = modifier,
+        containerColor = Colors.material.surfaceContainerHigh,
+        contentColor = Colors.primary,
+    ) {
+        Icon(
+            painter = painterResource(SkylightIcons.MyLocation),
+            contentDescription = stringResource(R.string.use_my_location),
         )
     }
 }
 
 @Composable
-private fun SearchField(
-    query: String,
+private fun PlaceSheet(
+    state: State,
+    onNameChange: (String) -> Unit,
+    onClickSearch: () -> Unit,
+    onClickSave: () -> Unit,
     onQueryChange: (String) -> Unit,
-    onFocused: () -> Unit,
     onSearch: () -> Unit,
+    onClickSuggestion: (PlaceSuggestion) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    TextField(
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = Colors.material.surfaceContainerHigh,
+        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+        shadowElevation = 8.dp,
+    ) {
+        Column(
+            modifier = Modifier.windowInsetsPadding(
+                WindowInsets.navigationBars.union(WindowInsets.ime),
+            ),
+        ) {
+            when {
+                state.showSearchResults -> SearchingContent(
+                    query = state.query,
+                    suggestions = state.suggestions,
+                    error = state.searchError,
+                    onQueryChange = onQueryChange,
+                    onSearch = onSearch,
+                    onClickSuggestion = onClickSuggestion,
+                )
+                state.selectedLocation != null -> PinnedContent(
+                    name = state.name,
+                    location = state.selectedLocation,
+                    saving = state.saving,
+                    onNameChange = onNameChange,
+                    onClickSearch = onClickSearch,
+                    onClickSave = onClickSave,
+                )
+                else -> IdleContent(onClickSearch = onClickSearch)
+            }
+        }
+    }
+}
+
+@Composable
+private fun IdleContent(onClickSearch: () -> Unit) {
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .onFocusChanged { if (it.isFocused) onFocused() },
-        value = query,
-        onValueChange = onQueryChange,
-        placeholder = { Text(stringResource(R.string.search_for_a_place)) },
-        leadingIcon = { Icon(painterResource(SkylightIcons.Search), contentDescription = null) },
-        trailingIcon = if (query.isNotEmpty()) {
-            {
-                IconButton(onClick = { onQueryChange("") }) {
-                    Icon(painterResource(SkylightIcons.Close), contentDescription = stringResource(R.string.clear))
+            .padding(horizontal = 16.dp)
+            .padding(top = 16.dp, bottom = 16.dp),
+    ) {
+        SearchFieldButton(onClick = onClickSearch)
+        Text(
+            text = stringResource(R.string.tap_map_to_drop_pin),
+            style = Typography.bodySmall,
+            color = Colors.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 12.dp),
+        )
+    }
+}
+
+@Composable
+private fun PinnedContent(
+    name: String,
+    location: Location,
+    saving: Boolean,
+    onNameChange: (String) -> Unit,
+    onClickSearch: () -> Unit,
+    onClickSave: () -> Unit,
+) {
+    val canSave = name.isNotBlank() && !saving
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .padding(top = 16.dp, bottom = 16.dp),
+    ) {
+        OutlinedTextField(
+            value = name,
+            onValueChange = onNameChange,
+            label = { Text(stringResource(R.string.name_optional)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Words,
+                imeAction = ImeAction.Done,
+            ),
+            keyboardActions = KeyboardActions(onDone = { if (canSave) onClickSave() }),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(
+            text = location.toCoordinates(),
+            style = Typography.bodySmall,
+            color = Colors.onSurfaceVariant,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        Spacer(modifier = Modifier.height(14.dp))
+        SearchFieldButton(onClick = onClickSearch)
+        Button(
+            onClick = onClickSave,
+            enabled = canSave,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 14.dp),
+        ) {
+            Text(stringResource(R.string.save))
+        }
+    }
+}
+
+@Composable
+private fun SearchingContent(
+    query: String,
+    suggestions: List<PlaceSuggestion>,
+    error: GeocodingError?,
+    onQueryChange: (String) -> Unit,
+    onSearch: () -> Unit,
+    onClickSuggestion: (PlaceSuggestion) -> Unit,
+) {
+    val focusRequester = remember { FocusRequester() }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .padding(top = 16.dp, bottom = 16.dp),
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            color = Colors.background,
+            border = BorderStroke(1.dp, Colors.material.outlineVariant),
+        ) {
+            Column {
+                TextField(
+                    value = query,
+                    onValueChange = onQueryChange,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(focusRequester),
+                    placeholder = { Text(stringResource(R.string.search_for_a_place)) },
+                    leadingIcon = {
+                        Icon(painter = painterResource(SkylightIcons.Search), contentDescription = null)
+                    },
+                    trailingIcon = if (query.isNotEmpty()) {
+                        {
+                            IconButton(onClick = { onQueryChange("") }) {
+                                Icon(
+                                    painter = painterResource(SkylightIcons.Close),
+                                    contentDescription = stringResource(R.string.clear),
+                                )
+                            }
+                        }
+                    } else {
+                        null
+                    },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Words,
+                        imeAction = ImeAction.Search,
+                    ),
+                    keyboardActions = KeyboardActions(onSearch = { onSearch() }),
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                    ),
+                )
+                LaunchedEffect(Unit) { focusRequester.requestFocus() }
+                if (error != null) {
+                    Text(
+                        text = stringResource(error.text),
+                        style = Typography.bodyMedium,
+                        color = Colors.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                    )
+                } else {
+                    LazyColumn(modifier = Modifier.heightIn(max = 300.dp)) {
+                        items(
+                            items = suggestions,
+                            key = { "${it.location.latitude}_${it.location.longitude}" },
+                            contentType = { "suggestion" },
+                        ) { suggestion ->
+                            ListItem(
+                                modifier = Modifier.clickable { onClickSuggestion(suggestion) },
+                                leadingContent = {
+                                    Icon(
+                                        painter = painterResource(SkylightIcons.LocationOn),
+                                        contentDescription = null,
+                                    )
+                                },
+                                headlineContent = { Text(suggestion.simpleName) },
+                                supportingContent = suggestion.details?.let { details -> { Text(details) } },
+                            )
+                        }
+                    }
                 }
             }
-        } else {
-            null
-        },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(
-            capitalization = KeyboardCapitalization.Words,
-            imeAction = ImeAction.Search,
-        ),
-        keyboardActions = KeyboardActions(onSearch = { onSearch() }),
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = Color.Transparent,
-            unfocusedContainerColor = Color.Transparent,
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-        ),
-    )
+        }
+    }
+}
+
+@Composable
+private fun SearchFieldButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(12.dp),
+        color = Colors.background,
+        border = BorderStroke(1.dp, Colors.material.outlineVariant),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 13.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                painter = painterResource(SkylightIcons.Search),
+                contentDescription = null,
+                tint = Colors.onSurfaceVariant,
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = stringResource(R.string.search_for_a_place),
+                style = Typography.bodyLarge,
+                color = Colors.onSurfaceVariant,
+            )
+        }
+    }
 }
 
 @Composable
@@ -226,7 +462,7 @@ private fun Map(
         uiSettings = MapUiSettings(
             rotationGesturesEnabled = false,
             tiltGesturesEnabled = false,
-            myLocationButtonEnabled = state.locationPermissionGranted,
+            myLocationButtonEnabled = false,
             zoomControlsEnabled = false,
         ),
         onMapClick = { latLng -> onClick(latLng.toLocation()) },
@@ -250,82 +486,10 @@ private suspend fun CameraPositionState.move(move: CameraMove) {
     }
 }
 
-@Composable
-private fun SearchResults(
-    suggestions: List<PlaceSuggestion>,
-    error: GeocodingError?,
-    contentPadding: PaddingValues,
-    onClick: (PlaceSuggestion) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Surface(modifier = modifier) {
-        if (error != null) {
-            Box(modifier = Modifier.fillMaxSize().padding(contentPadding).padding(16.dp)) {
-                Text(
-                    modifier = Modifier.align(Alignment.TopCenter),
-                    text = stringResource(error.text),
-                )
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier.consumeWindowInsets(contentPadding).imePadding(),
-                contentPadding = contentPadding,
-            ) {
-                items(
-                    items = suggestions,
-                    key = { "${it.location.latitude}_${it.location.longitude}" },
-                    contentType = { "suggestion" },
-                ) { suggestion ->
-                    ListItem(
-                        modifier = Modifier.clickable { onClick(suggestion) },
-                        leadingContent = {
-                            Icon(painterResource(SkylightIcons.LocationOn), contentDescription = null)
-                        },
-                        headlineContent = { Text(suggestion.simpleName) },
-                        supportingContent = suggestion.details?.let { details -> { Text(details) } },
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SaveDialog(
-    name: String,
-    saving: Boolean,
-    onNameChange: (String) -> Unit,
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val canSave = name.isNotBlank() && !saving
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.save_place)) },
-        text = {
-            OutlinedTextField(
-                value = name,
-                onValueChange = onNameChange,
-                label = { Text(stringResource(R.string.name)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.Words,
-                    imeAction = ImeAction.Done,
-                ),
-                keyboardActions = KeyboardActions(onDone = { if (canSave) onConfirm() }),
-            )
-        },
-        confirmButton = {
-            TextButton(onClick = onConfirm, enabled = canSave) {
-                Text(stringResource(R.string.save))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(CoreR.string.cancel))
-            }
-        },
-    )
+private fun Location.toCoordinates(): String {
+    val latSuffix = if (latitude >= 0) "N" else "S"
+    val lngSuffix = if (longitude >= 0) "E" else "W"
+    return String.format(Locale.US, "%.2f°%s, %.2f°%s", abs(latitude), latSuffix, abs(longitude), lngSuffix)
 }
 
 private val GeocodingError.text: Int
