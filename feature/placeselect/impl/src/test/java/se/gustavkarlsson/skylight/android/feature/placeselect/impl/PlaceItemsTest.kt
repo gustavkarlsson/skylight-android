@@ -3,58 +3,60 @@ package se.gustavkarlsson.skylight.android.feature.placeselect.impl
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
-import assertk.assertions.isFalse
 import assertk.assertions.isNull
-import assertk.assertions.isTrue
 import com.ioki.textref.TextRef
 import org.junit.Test
 import se.gustavkarlsson.skylight.android.core.common.R as CoreR
 import se.gustavkarlsson.skylight.android.core.location.Location
+import se.gustavkarlsson.skylight.android.service.aurora.CombinedScore
+import se.gustavkarlsson.skylight.android.service.aurora.Factor
+import se.gustavkarlsson.skylight.android.service.chance.Score
 import se.gustavkarlsson.skylight.android.service.places.Place
 import se.gustavkarlsson.skylight.android.service.places.PlaceId
-import kotlin.time.Instant
 
 class PlaceItemsTest {
 
-    private val older = savedPlace(1, "Older", lastChangedMillis = 1)
-    private val newer = savedPlace(2, "Newer", lastChangedMillis = 2)
+    private val first = savedPlace(1, "First", sortOrder = 0)
+    private val second = savedPlace(2, "Second", sortOrder = 1)
 
     @Test
-    fun `your location comes first, then saved places by most recently used`() {
+    fun `your location comes first, then saved places by sort order`() {
         val items = createPlaceItems(
-            places = listOf(older, Place.Current, newer),
+            places = listOf(second, Place.Current, first),
             selectedPlaceId = PlaceId.Current,
             notificationPlaceIds = emptySet(),
             currentLocationName = null,
         )
 
-        assertThat(items.map { it.place }).containsExactly(Place.Current, newer, older)
+        assertThat(items.map { it.place }).containsExactly(Place.Current, first, second)
     }
 
     @Test
     fun `marks the selected place and places with notifications`() {
         val items = createPlaceItems(
-            places = listOf(Place.Current, older, newer),
-            selectedPlaceId = older.id,
-            notificationPlaceIds = setOf(PlaceId.Current, newer.id),
+            places = listOf(Place.Current, first, second),
+            selectedPlaceId = first.id,
+            notificationPlaceIds = setOf(PlaceId.Current, second.id),
             currentLocationName = null,
         )
 
-        assertThat(items.map { it.selected }).containsExactly(false, false, true)
-        assertThat(items.map { it.notifications }).containsExactly(true, true, false)
+        assertThat(items.map { it.selected }).containsExactly(false, true, false)
+        assertThat(items.map { it.notifications }).containsExactly(true, false, true)
     }
 
     @Test
-    fun `only saved places are deletable`() {
+    fun `attaches the chance to each place`() {
+        val chance = CombinedScore(Score(0.5), Factor.WEATHER)
         val items = createPlaceItems(
-            places = listOf(Place.Current, older),
+            places = listOf(Place.Current, first),
             selectedPlaceId = PlaceId.Current,
             notificationPlaceIds = emptySet(),
             currentLocationName = null,
+            chances = mapOf(first.id to chance),
         )
 
-        assertThat(items[0].deletable).isFalse()
-        assertThat(items[1].deletable).isTrue()
+        assertThat(items[0].chance).isNull()
+        assertThat(items[1].chance).isEqualTo(chance)
     }
 
     @Test
@@ -84,9 +86,9 @@ class PlaceItemsTest {
     }
 }
 
-private fun savedPlace(id: Long, name: String, lastChangedMillis: Long) = Place.Saved(
+private fun savedPlace(id: Long, name: String, sortOrder: Int) = Place.Saved(
     id = PlaceId.Saved(id),
     name = name,
     location = Location(0.0, 0.0),
-    lastChanged = Instant.fromEpochMilliseconds(lastChangedMillis),
+    sortOrder = sortOrder,
 )

@@ -13,7 +13,6 @@ import dagger.Provides
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import se.gustavkarlsson.skylight.android.core.common.Io
-import se.gustavkarlsson.skylight.android.core.time.Time
 import javax.inject.Singleton
 
 @Module
@@ -28,11 +27,10 @@ internal abstract class PlacesModule {
         fun placesRepository(
             @ApplicationContext context: Context,
             @Io dispatcher: CoroutineDispatcher,
-            time: Time,
         ): PlacesRepository {
             val driver = AndroidSqliteDriver(Database.Schema, context, "places.db")
             val database = Database(driver)
-            return SqlDelightPlacesRepository(database.dbPlaceQueries, dispatcher, time)
+            return SqlDelightPlacesRepository(database.dbPlaceQueries, dispatcher)
         }
     }
 }

@@ -4,7 +4,7 @@ CREATE TABLE DbPlace (
   latitude REAL NOT NULL,
   longitude REAL NOT NULL,
   type TEXT NOT NULL DEFAULT "favorite",
-  lastChangedMillis INTEGER NOT NULL DEFAULT 0
+  sortOrder INTEGER NOT NULL
 );
 
 selectLastInserted:
@@ -16,13 +16,21 @@ SELECT * FROM DbPlace WHERE id = ? LIMIT 1;
 selectAll:
 SELECT * FROM DbPlace;
 
+selectMaxSortOrder:
+SELECT COALESCE(MAX(sortOrder), -1) FROM DbPlace;
+
 insert:
-INSERT INTO DbPlace (name, latitude, longitude, type, lastChangedMillis)
+INSERT INTO DbPlace (name, latitude, longitude, type, sortOrder)
   VALUES (?, ?, ?, "unused", ?);
 
-updateLastChanged:
+updateName:
 UPDATE DbPlace
-  SET lastChangedMillis = ?
+  SET name = ?
+  WHERE id = ?;
+
+updateSortOrder:
+UPDATE DbPlace
+  SET sortOrder = ?
   WHERE id = ?;
 
 deleteById:

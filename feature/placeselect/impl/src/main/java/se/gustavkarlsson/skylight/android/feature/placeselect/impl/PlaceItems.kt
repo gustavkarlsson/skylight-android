@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import com.ioki.textref.TextRef
 import se.gustavkarlsson.skylight.android.core.common.R as CoreR
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
+import se.gustavkarlsson.skylight.android.service.aurora.CombinedScore
 import se.gustavkarlsson.skylight.android.service.places.Place
 import se.gustavkarlsson.skylight.android.service.places.PlaceId
 
@@ -14,20 +15,21 @@ internal data class PlaceItem(
     @get:DrawableRes val icon: Int,
     val selected: Boolean,
     val notifications: Boolean,
-) {
-    val deletable: Boolean get() = place is Place.Saved
-}
+    val chance: CombinedScore?,
+)
 
 /**
  * Your location first, then saved places with the most recently used first.
  *
  * @param currentLocationName the reverse geocoded name of your location, or null if unknown
+ * @param chances the current aurora chance per place, or null entries where it isn't known yet
  */
 internal fun createPlaceItems(
     places: List<Place>,
     selectedPlaceId: PlaceId?,
     notificationPlaceIds: Set<PlaceId>,
     currentLocationName: String?,
+    chances: Map<PlaceId, CombinedScore?> = emptyMap(),
 ): List<PlaceItem> {
     val current = PlaceItem(
         place = Place.Current,
@@ -36,10 +38,11 @@ internal fun createPlaceItems(
         icon = SkylightIcons.MyLocation,
         selected = selectedPlaceId == PlaceId.Current,
         notifications = PlaceId.Current in notificationPlaceIds,
+        chance = chances[PlaceId.Current],
     )
     val saved = places
         .filterIsInstance<Place.Saved>()
-        .sortedByDescending { it.lastChanged }
+        .sortedBy { it.sortOrder }
         .map { place ->
             PlaceItem(
                 place = place,
@@ -48,6 +51,7 @@ internal fun createPlaceItems(
                 icon = SkylightIcons.LocationOn,
                 selected = selectedPlaceId == place.id,
                 notifications = place.id in notificationPlaceIds,
+                chance = chances[place.id],
             )
         }
     return listOf(current) + saved

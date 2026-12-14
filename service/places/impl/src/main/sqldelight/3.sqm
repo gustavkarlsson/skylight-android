@@ -1,0 +1,23 @@
+ALTER TABLE DbPlace ADD COLUMN sortOrder INTEGER NOT NULL DEFAULT 0;
+
+UPDATE DbPlace SET sortOrder = (
+    SELECT COUNT(*) FROM DbPlace AS b
+    WHERE b.lastChangedMillis > DbPlace.lastChangedMillis
+       OR (b.lastChangedMillis = DbPlace.lastChangedMillis AND b.id < DbPlace.id)
+);
+
+CREATE TABLE DbPlace_new (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    latitude REAL NOT NULL,
+    longitude REAL NOT NULL,
+    type TEXT NOT NULL DEFAULT "favorite",
+    sortOrder INTEGER NOT NULL
+);
+
+INSERT INTO DbPlace_new (id, name, latitude, longitude, type, sortOrder)
+    SELECT id, name, latitude, longitude, type, sortOrder FROM DbPlace;
+
+DROP TABLE DbPlace;
+
+ALTER TABLE DbPlace_new RENAME TO DbPlace;

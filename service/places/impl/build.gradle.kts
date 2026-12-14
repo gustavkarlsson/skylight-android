@@ -6,7 +6,6 @@ plugins {
 dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:location:api"))
-    implementation(project(":core:time:api"))
     implementation(project(":service:places:api"))
 
     implementation(libs.androidx.datastore.preferences)

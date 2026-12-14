@@ -144,7 +144,7 @@ private val LOADED = LoadableAuroraReport(
 private fun ContentState.PlaceSelected.item(factor: Factor): FactorItem = factorItems.single { it.factor == factor }
 
 private fun map(report: LoadableAuroraReport, selectedFactor: Factor? = null): ContentState.PlaceSelected {
-    val place = Place.Saved(PlaceId.Saved(1), "Kiruna", LOCATION, NOW)
+    val place = Place.Saved(PlaceId.Saved(1), "Kiruna", LOCATION, 0)
     val state = State.Ready(
         permissions = Permissions(Permission.entries.associateWith { Access.Granted }),
         locationServiceStatus = LocationServiceStatus.Enabled,

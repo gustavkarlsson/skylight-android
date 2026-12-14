@@ -79,6 +79,11 @@ dependencyAnalysis {
             primary("com.mapbox.mapboxsdk:mapbox-sdk-services")
             includeGroup("com.mapbox.mapboxsdk")
         }
+        bundle("reorderable") {
+            // Multiplatform artifact: the Android variant resolves from the same coordinates
+            primary("sh.calvin.reorderable:reorderable")
+            includeGroup("sh.calvin.reorderable")
+        }
         bundle("textref") {
             // JitPack serves the same library under two coordinates
             include("com\\.github\\.ioki-mobility.*")
