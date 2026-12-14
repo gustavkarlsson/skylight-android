@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -138,9 +139,9 @@ private fun Content(
                 label = "sheetProgress",
             )
             val sheetHeight = with(density) { sheetHeightPx.toDp() }
-            val imePx = WindowInsets.ime.getBottom(density)
+            val bottomInsetPx = WindowInsets.safeDrawing.getBottom(density)
             val sheetVisiblePx = (sheetHeightPx * sheetProgress).roundToInt()
-            val obscuredBottom = with(density) { maxOf(sheetVisiblePx, imePx).toDp() }
+            val obscuredBottom = with(density) { maxOf(sheetVisiblePx, bottomInsetPx).toDp() }
 
             Map(
                 modifier = Modifier.matchParentSize(),
