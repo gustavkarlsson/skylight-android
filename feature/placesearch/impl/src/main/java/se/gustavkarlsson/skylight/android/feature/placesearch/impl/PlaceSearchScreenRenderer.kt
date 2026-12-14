@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -49,8 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -60,7 +58,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -131,14 +128,8 @@ private fun Content(
         onBackClick = onBackClick,
         title = { Text(stringResource(R.string.add_place)) },
     ) { contentPadding ->
-        var boxBottomPx by remember { mutableStateOf(0) }
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .onGloballyPositioned { boxBottomPx = it.boundsInRoot().bottom.roundToInt() },
-        ) {
+        Box(modifier = Modifier.fillMaxSize()) {
             var sheetHeightPx by remember { mutableStateOf(0) }
-            var sheetTopPx by remember { mutableStateOf(0) }
             val density = LocalDensity.current
             val layoutDirection = LocalLayoutDirection.current
             val sheetProgress by animateFloatAsState(
@@ -146,10 +137,9 @@ private fun Content(
                 animationSpec = tween(SHEET_ANIMATION_MS),
                 label = "sheetProgress",
             )
-            val sheetOffsetY = ((1f - sheetProgress) * sheetHeightPx).roundToInt()
             val sheetHeight = with(density) { sheetHeightPx.toDp() }
             val imePx = WindowInsets.ime.getBottom(density)
-            val sheetVisiblePx = (boxBottomPx - sheetTopPx).coerceAtLeast(0)
+            val sheetVisiblePx = (sheetHeightPx * sheetProgress).roundToInt()
             val obscuredBottom = with(density) { maxOf(sheetVisiblePx, imePx).toDp() }
 
             Map(
@@ -185,8 +175,7 @@ private fun Content(
                 onClickSave = viewModel::onClickSave,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .onGloballyPositioned { sheetTopPx = it.boundsInRoot().top.roundToInt() }
-                    .offset { IntOffset(0, sheetOffsetY) }
+                    .graphicsLayer { translationY = sheetHeightPx * (1f - sheetProgress) }
                     .onSizeChanged { sheetHeightPx = it.height },
             )
 
