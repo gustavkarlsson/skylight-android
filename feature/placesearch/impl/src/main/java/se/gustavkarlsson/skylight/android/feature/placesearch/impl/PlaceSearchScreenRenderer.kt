@@ -94,6 +94,7 @@ private const val PLACE_ZOOM = 12f
 private const val WORLD_ZOOM = 1f
 private const val MIN_GENTLE_ZOOM = 2f
 private const val GENTLE_DURATION_MS = 1200
+private const val ZOOM_DURATION_FACTOR = 0.8
 private const val PAN_THRESHOLD_PX = 2048.0
 private const val ZOOM_OUT_FACTOR = 1.5
 
@@ -522,10 +523,11 @@ private suspend fun CameraPositionState.animateTo(
     while (true) {
         val finished = withFrameNanos { frameTimeNanos ->
             val t = ((frameTimeNanos - startTimeNanos).toDouble() / durationNanos).coerceIn(0.0, 1.0)
-            val p = easeInOutCubic(t)
-            val pf = p.toFloat()
-            val lat = start.latitude + (target.latitude - start.latitude) * p
-            val lng = start.longitude + (target.longitude - start.longitude) * p
+            val pPan = easeInOutCubic(t)
+            val pZoom = easeInOutCubic((t / ZOOM_DURATION_FACTOR).coerceIn(0.0, 1.0))
+            val pf = pZoom.toFloat()
+            val lat = start.latitude + (target.latitude - start.latitude) * pPan
+            val lng = start.longitude + (target.longitude - start.longitude) * pPan
             val zoom = a * pf * pf + b * pf + startZoom
             move(CameraUpdateFactory.newLatLngZoom(LatLng(lat, lng), zoom))
             t >= 1.0
