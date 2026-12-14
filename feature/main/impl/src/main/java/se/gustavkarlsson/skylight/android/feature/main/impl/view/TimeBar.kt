@@ -240,8 +240,12 @@ private fun Track(
                     val strength = (score ?: 0.0).toFloat()
                     color.copy(alpha = GLOW_ALPHA * strength * strength * strength)
                 }
-                val trackBrush = Brush.horizontalGradient(trackColors)
-                val glowBrush = Brush.horizontalGradient(glowColors)
+                val trackBrush = Brush.horizontalGradient(
+                    if (trackColors.size >= 2) trackColors else listOf(unknown, unknown),
+                )
+                val glowBrush = Brush.horizontalGradient(
+                    if (glowColors.size >= 2) glowColors else listOf(unknown, unknown),
+                )
                 onDrawBehind {
                     val mirrored = layoutDirection == LayoutDirection.Rtl
                     scale(scaleX = if (mirrored) -1f else 1f, scaleY = 1f) {

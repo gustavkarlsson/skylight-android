@@ -88,7 +88,7 @@ internal class PlaceSearchViewModel @Inject constructor(
                 val old = mutableState.value
                 mutableState.update { it.copy(myLocation = location) }
                 if (old.myLocation == null && old.autoMoveToMyLocation) {
-                    cameraMovesChannel.send(CameraMove(location, animate = true))
+                    cameraMovesChannel.send(CameraMove(location, animate = false))
                 }
             }
     }
@@ -125,16 +125,20 @@ internal class PlaceSearchViewModel @Inject constructor(
             }
     }
 
-    fun onQueryChange(query: String) {
-        mutableState.update { it.copy(query = query, showSearchResults = true) }
-    }
-
     fun onSearchFocused() {
         mutableState.update { it.copy(showSearchResults = true) }
     }
 
     fun onCloseSearch() {
         mutableState.update { it.copy(showSearchResults = false) }
+    }
+
+    fun onDismissSearch() {
+        mutableState.update { it.copy(showSearchResults = false, query = "") }
+    }
+
+    fun onQueryChange(query: String) {
+        mutableState.update { it.copy(query = query, showSearchResults = true) }
     }
 
     fun onCameraMovedByUser() {
@@ -147,24 +151,22 @@ internal class PlaceSearchViewModel @Inject constructor(
 
     fun onClickSuggestion(suggestion: PlaceSuggestion) {
         mutableState.update { it.selectSuggestion(suggestion) }
-        cameraMovesChannel.trySend(CameraMove(suggestion.location, animate = true))
+        cameraMovesChannel.trySend(CameraMove(suggestion.location, animate = true, gentle = true))
+    }
+
+    fun onClickFindMe() {
+        val location = mutableState.value.myLocation ?: return
+        mutableState.update { it.selectMyLocation() }
+        cameraMovesChannel.trySend(CameraMove(location, animate = true, gentle = true))
+    }
+
+    fun onNameChange(name: String) {
+        mutableState.update { it.copy(name = name, nameEdited = true) }
     }
 
     fun onClickSave() {
-        mutableState.update { it.openSaveDialog() }
-    }
-
-    fun onSaveDialogNameChange(name: String) {
-        mutableState.update { it.copy(saveDialogName = name) }
-    }
-
-    fun onDismissSaveDialog() {
-        mutableState.update { it.copy(saveDialogName = null) }
-    }
-
-    fun onConfirmSave() {
         val state = mutableState.value
-        val name = state.saveDialogName?.trim()?.takeIf { it.isNotEmpty() } ?: return
+        val name = state.name.trim().takeIf { it.isNotEmpty() } ?: return
         val location = state.selectedLocation ?: return
         if (state.saving) return
         mutableState.update { it.copy(saving = true) }
@@ -179,7 +181,7 @@ internal class PlaceSearchViewModel @Inject constructor(
     }
 }
 
-internal data class CameraMove(val location: Location, val animate: Boolean)
+internal data class CameraMove(val location: Location, val animate: Boolean, val gentle: Boolean = false)
 
 private val Permissions.locationGranted: Boolean
     get() = this[Permission.Location] == Access.Granted
