@@ -45,19 +45,6 @@ class PlaceItemsTest {
     }
 
     @Test
-    fun `only saved places are deletable`() {
-        val items = createPlaceItems(
-            places = listOf(Place.Current, older),
-            selectedPlaceId = PlaceId.Current,
-            notificationPlaceIds = emptySet(),
-            currentLocationName = null,
-        )
-
-        assertThat(items[0].deletable).isFalse()
-        assertThat(items[1].deletable).isTrue()
-    }
-
-    @Test
     fun `your location without a name has no subtitle`() {
         val current = createPlaceItems(
             places = listOf(Place.Current),

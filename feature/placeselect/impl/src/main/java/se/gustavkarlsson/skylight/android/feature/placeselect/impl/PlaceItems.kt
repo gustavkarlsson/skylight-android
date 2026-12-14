@@ -14,9 +14,7 @@ internal data class PlaceItem(
     @get:DrawableRes val icon: Int,
     val selected: Boolean,
     val notifications: Boolean,
-) {
-    val deletable: Boolean get() = place is Place.Saved
-}
+)
 
 /**
  * Your location first, then saved places with the most recently used first.

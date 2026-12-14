@@ -40,6 +40,12 @@ internal class SqlDelightPlacesRepository(
         }.toPlace()
     }
 
+    override suspend fun rename(id: PlaceId.Saved, name: String) {
+        withContext(dispatcher) {
+            queries.updateName(name, id.value)
+        }
+    }
+
     override suspend fun delete(id: PlaceId.Saved): Boolean {
         val changedRows = queries.transactionWithResult {
             queries.deleteById(id.value)

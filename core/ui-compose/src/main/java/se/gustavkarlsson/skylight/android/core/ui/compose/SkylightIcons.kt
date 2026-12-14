@@ -23,6 +23,10 @@ public object SkylightIcons {
 
     @DrawableRes public val DarkModeFilled: Int = R.drawable.ic_dark_mode_filled
 
+    @DrawableRes public val Delete: Int = R.drawable.ic_delete
+
+    @DrawableRes public val Edit: Int = R.drawable.ic_edit
+
     @DrawableRes public val GlobeFilled: Int = R.drawable.ic_globe_filled
 
     @DrawableRes public val Info: Int = R.drawable.ic_info

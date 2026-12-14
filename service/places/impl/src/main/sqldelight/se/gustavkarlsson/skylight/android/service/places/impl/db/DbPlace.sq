@@ -25,6 +25,11 @@ UPDATE DbPlace
   SET lastChangedMillis = ?
   WHERE id = ?;
 
+updateName:
+UPDATE DbPlace
+  SET name = ?
+  WHERE id = ?;
+
 deleteById:
 DELETE FROM DbPlace
   WHERE id = ?;

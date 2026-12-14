@@ -30,13 +30,13 @@ import se.gustavkarlsson.skylight.android.service.settings.SettingsRepository
 internal class PlaceSelectViewModel @Inject constructor(
     private val placesRepository: PlacesRepository,
     private val selectedPlaceRepository: SelectedPlaceRepository,
-    settingsRepository: SettingsRepository,
+    private val settingsRepository: SettingsRepository,
     locationProvider: LocationProvider,
     reverseGeocoder: ReverseGeocoder,
     private val navigator: Navigator,
 ) : ViewModel() {
 
-    private val placeToDelete = MutableStateFlow<Place.Saved?>(null)
+    private val placeToEdit = MutableStateFlow<Place?>(null)
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val currentLocationName: Flow<String?> = locationProvider.stream()
@@ -57,8 +57,8 @@ internal class PlaceSelectViewModel @Inject constructor(
         selectedPlaceRepository.stream(),
         settingsRepository.stream(),
         currentLocationName,
-        placeToDelete,
-    ) { places, selectedPlace, settings, currentLocationName, placeToDelete ->
+        placeToEdit,
+    ) { places, selectedPlace, settings, currentLocationName, placeToEdit ->
         ViewState(
             items = createPlaceItems(
                 places = places,
@@ -66,7 +66,7 @@ internal class PlaceSelectViewModel @Inject constructor(
                 notificationPlaceIds = settings.placeIdsWithNotification,
                 currentLocationName = currentLocationName,
             ),
-            placeToDelete = placeToDelete,
+            placeToEdit = placeToEdit,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), ViewState.INITIAL)
 
@@ -81,27 +81,35 @@ internal class PlaceSelectViewModel @Inject constructor(
         }
     }
 
-    fun onLongClickPlace(place: Place) {
-        if (place is Place.Saved) {
-            placeToDelete.value = place
+    fun onClickEdit(place: Place) {
+        placeToEdit.value = place
+    }
+
+    fun onSave(place: Place, name: String, notifications: Boolean) {
+        placeToEdit.value = null
+        viewModelScope.launch {
+            if (place is Place.Saved) {
+                placesRepository.rename(place.id, name)
+            }
+            settingsRepository.setPlaceNotification(place.id, notifications)
         }
     }
 
-    fun onConfirmDelete(place: Place.Saved) {
-        placeToDelete.value = null
+    fun onDelete(place: Place.Saved) {
+        placeToEdit.value = null
         viewModelScope.launch {
             placesRepository.delete(place.id)
         }
     }
 
-    fun onDismissDelete() {
-        placeToDelete.value = null
+    fun onDismissDialog() {
+        placeToEdit.value = null
     }
 }
 
 internal data class ViewState(
     val items: List<PlaceItem>,
-    val placeToDelete: Place.Saved?,
+    val placeToEdit: Place?,
 ) {
     companion object {
         val INITIAL = ViewState(emptyList(), null)

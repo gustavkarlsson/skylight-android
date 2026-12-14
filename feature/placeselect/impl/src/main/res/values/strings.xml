@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="places">Places</string>
-    <string name="add_place">Add place</string>
+    <string name="new_place">New place</string>
+    <string name="edit">Edit</string>
+    <string name="name">Name</string>
+    <string name="notifications">Notifications</string>
     <string name="notifications_on">Notifications on</string>
-    <string name="delete_place_question">Delete %s?</string>
+    <string name="save">Save</string>
+    <string name="really_delete">Really delete?</string>
 </resources>
