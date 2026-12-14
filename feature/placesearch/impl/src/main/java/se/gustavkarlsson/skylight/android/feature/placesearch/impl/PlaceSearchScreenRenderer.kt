@@ -54,6 +54,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -132,6 +133,7 @@ private fun Content(
                 modifier = Modifier.matchParentSize(),
                 state = state,
                 cameraMoves = cameraMoves,
+                sheetHeight = sheetHeight,
                 contentPadding = PaddingValues(
                     top = contentPadding.calculateTopPadding(),
                     bottom = sheetHeight + 8.dp,
@@ -433,6 +435,7 @@ private fun SearchFieldButton(
 private fun Map(
     state: State,
     cameraMoves: Flow<CameraMove>,
+    sheetHeight: Dp,
     contentPadding: PaddingValues,
     onCameraMovedByUser: () -> Unit,
     onClick: (Location) -> Unit,
@@ -441,6 +444,7 @@ private fun Map(
     val cameraPositionState = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(LatLng(0.0, 0.0), WORLD_ZOOM)
     }
+    var pendingMove by remember { mutableStateOf<CameraMove?>(null) }
     LaunchedEffect(cameraPositionState.isMoving) {
         if (cameraPositionState.isMoving &&
             cameraPositionState.cameraMoveStartedReason == CameraMoveStartedReason.GESTURE
@@ -448,8 +452,13 @@ private fun Map(
             onCameraMovedByUser()
         }
     }
-    LaunchedEffect(cameraMoves, cameraPositionState) {
-        cameraMoves.collect { move -> cameraPositionState.move(move) }
+    LaunchedEffect(cameraMoves) {
+        cameraMoves.collect { move -> pendingMove = move }
+    }
+    LaunchedEffect(pendingMove, sheetHeight) {
+        val move = pendingMove ?: return@LaunchedEffect
+        cameraPositionState.move(move)
+        pendingMove = null
     }
     GoogleMap(
         modifier = modifier,
