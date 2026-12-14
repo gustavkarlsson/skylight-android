@@ -5,7 +5,7 @@
     <string name="tap_map_to_drop_pin">…eller tryck på kartan för att släppa en nål</string>
     <string name="clear">Rensa</string>
     <string name="save">Spara</string>
-    <string name="name_optional">Namn (valfritt)</string>
+    <string name="name">Namn</string>
     <string name="use_my_location">Använd min plats</string>
     <string name="place_search_failed_generic">Platssökningen misslyckades</string>
     <string name="place_search_failed_server_response">Platssökningen misslyckades. Serverfel.</string>

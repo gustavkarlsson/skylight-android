@@ -36,6 +36,6 @@ internal object ReverseGeocoderModule {
         val fetcher = createAndroidReverseGeocoderFetcher(getGeocoder, dispatcher)
         val store = StoreBuilder.from(fetcher)
             .build()
-        return StoreReverseGeocoder(store, retryDelay = 10.seconds, approximationMeters = 1000.0)
+        return StoreReverseGeocoder(store, retryDelay = 10.seconds, approximationMeters = 100.0)
     }
 }

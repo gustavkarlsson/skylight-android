@@ -125,12 +125,16 @@ internal class PlaceSearchViewModel @Inject constructor(
             }
     }
 
-    fun onClickSearch() {
+    fun onSearchFocused() {
         mutableState.update { it.copy(showSearchResults = true) }
     }
 
     fun onCloseSearch() {
         mutableState.update { it.copy(showSearchResults = false) }
+    }
+
+    fun onDismissSearch() {
+        mutableState.update { it.copy(showSearchResults = false, query = "") }
     }
 
     fun onQueryChange(query: String) {
