@@ -2,6 +2,8 @@ package se.gustavkarlsson.skylight.android.feature.placesearch.impl
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -90,6 +92,7 @@ private const val PLACE_ZOOM = 12f
 private const val WORLD_ZOOM = 1f
 private const val GENTLE_DURATION_MS = 1200
 private const val EASE_SKEW = 0.5
+private const val SHEET_ANIMATION_MS = 250
 
 internal class PlaceSearchScreenRenderer @Inject constructor(
     private val navigator: Navigator,
@@ -131,7 +134,11 @@ private fun Content(
             val layoutDirection = LocalLayoutDirection.current
             val sheetHeight = with(density) { sheetHeightPx.toDp() }
             val imeHeight = with(density) { WindowInsets.ime.getBottom(density).toDp() }
-            val obscuredBottom = if (state.selectedLocation != null) sheetHeight else imeHeight
+            val obscuredBottom by animateDpAsState(
+                targetValue = if (state.selectedLocation != null) sheetHeight else imeHeight,
+                animationSpec = tween(SHEET_ANIMATION_MS),
+                label = "obscuredBottom",
+            )
 
             Map(
                 modifier = Modifier.matchParentSize(),
@@ -162,8 +169,8 @@ private fun Content(
 
             AnimatedVisibility(
                 visible = state.selectedLocation != null,
-                enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
-                exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
+                enter = slideInVertically(initialOffsetY = { it }, animationSpec = tween(SHEET_ANIMATION_MS)),
+                exit = slideOutVertically(targetOffsetY = { it }, animationSpec = tween(SHEET_ANIMATION_MS)),
                 modifier = Modifier.align(Alignment.BottomCenter),
             ) {
                 PlaceSheet(
