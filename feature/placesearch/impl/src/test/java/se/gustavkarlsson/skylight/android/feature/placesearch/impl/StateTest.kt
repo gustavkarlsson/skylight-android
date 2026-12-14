@@ -21,6 +21,15 @@ class StateTest {
     }
 
     @Test
+    fun `selecting a suggestion clears the query`() {
+        val state = initial
+            .copy(query = "Kiruna")
+            .selectSuggestion(PlaceSuggestion(kiruna, "Kiruna, Norrbotten, Sweden", "Kiruna"))
+
+        assertThat(state.query).isEqualTo("")
+    }
+
+    @Test
     fun `name is prefilled with the reverse geocoded name`() {
         val state = initial
             .selectMapLocation(kiruna)

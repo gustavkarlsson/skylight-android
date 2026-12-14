@@ -33,7 +33,7 @@ internal fun State.selectMapLocation(location: Location): State = copy(
 
 internal fun State.selectSuggestion(suggestion: PlaceSuggestion): State = copy(
     autoMoveToMyLocation = false,
-    query = suggestion.simpleName,
+    query = "",
     showSearchResults = false,
     selectedLocation = suggestion.location,
     selectedLocationName = suggestion.simpleName,
