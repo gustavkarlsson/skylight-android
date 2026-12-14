@@ -41,6 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
@@ -92,7 +93,7 @@ import se.gustavkarlsson.skylight.android.service.geocoder.PlaceSuggestion
 private const val PLACE_ZOOM = 10f
 private const val WORLD_ZOOM = 1f
 private const val MIN_GENTLE_ZOOM = 2f
-private const val GENTLE_DURATION_MS = 400
+private const val GENTLE_DURATION_MS = 800
 private const val PAN_THRESHOLD_PX = 2048.0
 
 internal class PlaceSearchScreenRenderer @Inject constructor(
@@ -491,21 +492,55 @@ private suspend fun CameraPositionState.move(move: CameraMove) {
 }
 
 private suspend fun CameraPositionState.moveGently(location: Location) {
-    val current = position
+    val start = position
     val target = location.toLatLng()
-    val averageZoom = (current.zoom + PLACE_ZOOM) / 2f
-    val panDistance = pixelDistance(current.target, target, averageZoom)
-
-    if (panDistance <= PAN_THRESHOLD_PX) {
-        animate(CameraUpdateFactory.newLatLngZoom(target, PLACE_ZOOM), GENTLE_DURATION_MS)
-        return
+    val averageZoom = (start.zoom + PLACE_ZOOM) / 2f
+    val panDistance = pixelDistance(start.target, target, averageZoom)
+    val middleZoom = if (panDistance <= PAN_THRESHOLD_PX) {
+        averageZoom
+    } else {
+        (averageZoom - log2(panDistance / PAN_THRESHOLD_PX)).toFloat()
+            .coerceAtMost(minOf(start.zoom, PLACE_ZOOM))
+            .coerceAtLeast(MIN_GENTLE_ZOOM)
     }
+    animateTo(start.target, start.zoom, target, middleZoom)
+}
 
-    val zoomOut = (averageZoom - log2(panDistance / PAN_THRESHOLD_PX)).toFloat()
-        .coerceAtMost(minOf(current.zoom, PLACE_ZOOM))
-        .coerceAtLeast(MIN_GENTLE_ZOOM)
-    animate(CameraUpdateFactory.newLatLngZoom(target, zoomOut), GENTLE_DURATION_MS)
-    animate(CameraUpdateFactory.newLatLngZoom(target, PLACE_ZOOM), GENTLE_DURATION_MS)
+private suspend fun CameraPositionState.animateTo(
+    start: LatLng,
+    startZoom: Float,
+    target: LatLng,
+    middleZoom: Float,
+) {
+    // Zoom bottoms out (most zoomed out) halfway through, giving a smooth zoom-out-then-in.
+    val a = 2f * (PLACE_ZOOM + startZoom - 2f * middleZoom)
+    val b = PLACE_ZOOM - startZoom - a
+
+    val durationNanos = GENTLE_DURATION_MS * 1_000_000L
+    val startTimeNanos = withFrameNanos { it }
+    while (true) {
+        val finished = withFrameNanos { frameTimeNanos ->
+            val t = ((frameTimeNanos - startTimeNanos).toDouble() / durationNanos).coerceIn(0.0, 1.0)
+            val p = easeInOutQuintic(t)
+            val pf = p.toFloat()
+            val lat = start.latitude + (target.latitude - start.latitude) * p
+            val lng = start.longitude + (target.longitude - start.longitude) * p
+            val zoom = a * pf * pf + b * pf + startZoom
+            move(CameraUpdateFactory.newLatLngZoom(LatLng(lat, lng), zoom))
+            t >= 1.0
+        }
+        if (finished) break
+    }
+    move(CameraUpdateFactory.newLatLngZoom(target, PLACE_ZOOM))
+}
+
+private fun easeInOutQuintic(t: Double): Double {
+    val x = t.coerceIn(0.0, 1.0)
+    return if (x < 0.5) {
+        16.0 * x * x * x * x * x
+    } else {
+        1.0 - (-2.0 * x + 2.0).pow(5.0) / 2.0
+    }
 }
 
 private fun pixelDistance(a: LatLng, b: LatLng, zoom: Float): Double {
