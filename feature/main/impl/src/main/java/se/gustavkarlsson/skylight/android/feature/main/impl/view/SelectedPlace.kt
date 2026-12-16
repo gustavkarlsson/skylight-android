@@ -1,88 +1,54 @@
 package se.gustavkarlsson.skylight.android.feature.main.impl.view
 
-import androidx.compose.ui.res.painterResource
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.SharedTransitionScope
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ioki.textref.TextRef
+import se.gustavkarlsson.skylight.android.core.ui.compose.Banner
+import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
+import se.gustavkarlsson.skylight.android.core.ui.compose.ToggleButtonState
+import se.gustavkarlsson.skylight.android.core.ui.compose.textRef
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.BannerData
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.ContentState
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.Event
-import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.FactorSheetState
+import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.FactorDetailsState
 import se.gustavkarlsson.skylight.android.service.aurora.Factor
-import se.gustavkarlsson.skylight.android.core.ui.compose.Banner
-import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
-import se.gustavkarlsson.skylight.android.core.ui.compose.ToggleButtonState
-import se.gustavkarlsson.skylight.android.core.ui.compose.Typography
-import se.gustavkarlsson.skylight.android.core.ui.compose.textRef
 import java.util.Locale
-
-@Preview(widthDp = 412, heightDp = 780)
-@Composable
-private fun PreviewSelectedPlacePortrait() = PreviewSelectedPlace()
-
-@Preview(widthDp = 412, heightDp = 780)
-@Composable
-private fun PreviewSelectedPlaceOpen() = PreviewSelectedPlace(FactorSheetState(Factor.WEATHER, Factor.WEATHER))
-
-@Preview(widthDp = 412, heightDp = 780)
-@Composable
-private fun PreviewSelectedPlaceNothingLimiting() = PreviewSelectedPlace(FactorSheetState(null, null))
-
-@Preview(widthDp = 892, heightDp = 300)
-@Composable
-private fun PreviewSelectedPlaceLandscape() = PreviewSelectedPlace()
-
-@Composable
-private fun PreviewSelectedPlace(
-    factorSheet: FactorSheetState = FactorSheetState(limitingFactor = Factor.WEATHER, openFactor = null),
-) = SkylightTheme {
-    SelectedPlace(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Colors.background),
-        state = ContentState.PlaceSelected(
-            chanceText = TextRef.string("Medium chance"),
-            errorBannerData = null,
-            notificationsButtonState = ToggleButtonState.Enabled(checked = false),
-            factorItems = PreviewFactorItems.typical,
-            factorSheet = factorSheet,
-            timeSlider = PreviewTimeSliderState,
-            onNotificationClickedEvent = Event.Noop,
-        ),
-        onEvent = {},
-    )
-}
 
 @Composable
 internal fun SelectedPlace(
@@ -90,40 +56,97 @@ internal fun SelectedPlace(
     state: ContentState.PlaceSelected,
     onEvent: (Event) -> Unit,
 ) {
+    BackHandler(enabled = state.factorDetails.isOpen) { onEvent(state.factorDetails.collapse) }
     Column(modifier = modifier) {
         ErrorBanner(
             modifier = Modifier.fillMaxWidth(),
             errorBannerData = state.errorBannerData,
             onEvent = onEvent,
         )
-        BoxWithConstraints(Modifier.weight(1f)) {
-            if (maxWidth > maxHeight) {
-                Row(Modifier.fillMaxSize()) {
-                    Star(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .padding(WindowInsets.navigationBars.asPaddingValues()),
+        SharedTransitionLayout(Modifier.weight(1f).fillMaxWidth()) {
+            AnimatedContent(
+                targetState = state.factorDetails.openFactor,
+                modifier = Modifier.fillMaxSize(),
+                transitionSpec = {
+                    if (targetState != null) {
+                        // Opening: main view scales up slightly as it leaves, details scale up into place.
+                        (fadeIn() + scaleIn(initialScale = 0.8f)) togetherWith
+                            (fadeOut() + scaleOut(targetScale = 1.05f))
+                    } else {
+                        // Closing: details scale down as they leave, main view scales down into place.
+                        (fadeIn() + scaleIn(initialScale = 1.05f)) togetherWith
+                            (fadeOut() + scaleOut(targetScale = 0.8f))
+                    }
+                },
+                label = "forecast-details",
+            ) { openFactor ->
+                if (openFactor == null) {
+                    ForecastContent(
                         state = state,
                         onEvent = onEvent,
+                        sharedTransitionScope = this@SharedTransitionLayout,
+                        animatedVisibilityScope = this@AnimatedContent,
                     )
-                    FactorSheet(Modifier.weight(1f), state, onEvent) { padding ->
-                        Column(
-                            modifier = Modifier.fillMaxSize().padding(padding),
-                            verticalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Header(state)
-                            TimeBar(state, onEvent)
-                        }
+                } else {
+                    val item = state.factorItems.first { it.factor == openFactor }
+                    with(this@SharedTransitionLayout) {
+                        FactorDetailsContent(
+                            item = item,
+                            onClose = { onEvent(state.factorDetails.collapse) },
+                            badgeModifier = Modifier.sharedElement(
+                                rememberSharedContentState(key = "factor-${openFactor.name}"),
+                                animatedVisibilityScope = this@AnimatedContent,
+                            ),
+                        )
                     }
                 }
-            } else {
-                FactorSheet(Modifier, state, onEvent) { padding ->
-                    Column(Modifier.fillMaxSize().padding(padding)) {
-                        Header(state)
-                        Star(Modifier.weight(1f).fillMaxWidth(), state, onEvent)
-                        TimeBar(state, onEvent)
+            }
+        }
+        ForecastTimeBar(state, onEvent)
+    }
+}
+
+@Composable
+private fun ForecastContent(
+    state: ContentState.PlaceSelected,
+    onEvent: (Event) -> Unit,
+    sharedTransitionScope: SharedTransitionScope,
+    animatedVisibilityScope: AnimatedVisibilityScope,
+) {
+    val limitingItem = state.factorItems.firstOrNull { it.factor == state.factorDetails.limitingFactor }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val starHeight = maxOf(280.dp, maxHeight * 0.6f)
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+            ChanceHeadline(
+                title = textRef(state.chanceText),
+                subtitle = textRef(state.timeText),
+                score = state.score?.toFloat(),
+            )
+            FactorStar(
+                items = state.factorItems,
+                onFactorClick = { factor -> onEvent(state.factorDetails.toggle(factor)) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(starHeight)
+                    .padding(horizontal = 16.dp),
+                badgeModifier = { factor ->
+                    with(sharedTransitionScope) {
+                        Modifier.sharedElement(
+                            rememberSharedContentState(key = "factor-${factor.name}"),
+                            animatedVisibilityScope = animatedVisibilityScope,
+                        )
                     }
+                },
+            )
+            Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+                if (limitingItem != null) {
+                    LimitingSummary(
+                        item = limitingItem,
+                        why = textRef(limitingItem.takeaway.text),
+                        onClick = { onEvent(Event.SelectFactor(limitingItem.factor)) },
+                    )
+                } else if (state.score != null) {
+                    GoodConditionsSummary()
                 }
             }
         }
@@ -131,67 +154,13 @@ internal fun SelectedPlace(
 }
 
 @Composable
-private fun FactorSheet(
-    modifier: Modifier,
-    state: ContentState.PlaceSelected,
-    onEvent: (Event) -> Unit,
-    content: @Composable (PaddingValues) -> Unit,
-) {
-    FactorSheetScaffold(
-        modifier = modifier,
-        state = state.factorSheet,
-        items = state.factorItems,
+private fun ForecastTimeBar(state: ContentState.PlaceSelected, onEvent: (Event) -> Unit) {
+    TimeBar(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+        state = state.timeSlider,
+        chanceText = state.chanceText,
         onEvent = onEvent,
-        content = content,
     )
-}
-
-@Composable
-private fun Header(state: ContentState.PlaceSelected) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-    ) {
-        Text(
-            modifier = Modifier.align(Alignment.Center),
-            text = textRef(state.chanceText),
-            style = Typography.headlineMedium,
-            textAlign = TextAlign.Center,
-        )
-    }
-}
-
-@Composable
-private fun Star(
-    modifier: Modifier,
-    state: ContentState.PlaceSelected,
-    onEvent: (Event) -> Unit,
-) {
-    FactorStar(
-        modifier = modifier.padding(16.dp),
-        items = state.factorItems,
-        shownFactor = state.factorSheet.shownFactor,
-        expanded = state.factorSheet.isOpen,
-        onFactorClick = { factor -> onEvent(state.factorSheet.toggle(factor)) },
-    )
-}
-
-@Composable
-private fun TimeBar(
-    state: ContentState.PlaceSelected,
-    onEvent: (Event) -> Unit,
-) {
-    if (state.timeSlider != null) {
-        TimeBar(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 8.dp),
-            state = state.timeSlider,
-            chanceText = state.chanceText,
-            onEvent = onEvent,
-        )
-    }
 }
 
 @Composable
@@ -243,3 +212,51 @@ private fun ErrorBanner(
     }
 }
 
+@Preview(widthDp = 412, heightDp = 780)
+@Composable
+private fun PreviewSelectedPlaceForecast() = PreviewSelectedPlace(
+    score = 0.55,
+    chanceText = "Medium chance",
+    factorDetails = FactorDetailsState(Factor.WEATHER, null),
+)
+
+@Preview(widthDp = 412, heightDp = 780)
+@Composable
+private fun PreviewSelectedPlaceDetails() = PreviewSelectedPlace(
+    score = 0.55,
+    chanceText = "Medium chance",
+    factorDetails = FactorDetailsState(Factor.WEATHER, Factor.WEATHER),
+)
+
+@Preview(widthDp = 412, heightDp = 780)
+@Composable
+private fun PreviewSelectedPlaceGood() = PreviewSelectedPlace(
+    score = 0.9,
+    chanceText = "High chance",
+    factorDetails = FactorDetailsState(null, null),
+)
+
+@Composable
+private fun PreviewSelectedPlace(
+    score: Double,
+    chanceText: String,
+    factorDetails: FactorDetailsState,
+) = SkylightTheme {
+    SelectedPlace(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Colors.background),
+        state = ContentState.PlaceSelected(
+            chanceText = TextRef.string(chanceText),
+            score = score,
+            timeText = TextRef.string("Today 23:00"),
+            errorBannerData = null,
+            notificationsButtonState = ToggleButtonState.Enabled(checked = false),
+            factorItems = PreviewFactorItems.typical,
+            factorDetails = factorDetails,
+            timeSlider = PreviewTimeSliderState,
+            onNotificationClickedEvent = Event.Noop,
+        ),
+        onEvent = {},
+    )
+}

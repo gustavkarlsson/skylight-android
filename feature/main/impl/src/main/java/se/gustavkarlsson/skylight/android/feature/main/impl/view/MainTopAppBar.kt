@@ -5,17 +5,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,7 +31,6 @@ import se.gustavkarlsson.skylight.android.core.ui.compose.ToggleButtonState
 import se.gustavkarlsson.skylight.android.core.ui.compose.textRef
 import se.gustavkarlsson.skylight.android.feature.main.impl.R
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.AppBarState
-import se.gustavkarlsson.skylight.android.core.common.R as CoreR
 
 @Preview
 @Composable
@@ -44,7 +41,6 @@ private fun PreviewMainTopAppBar() {
             notificationsButtonState = ToggleButtonState.Enabled(checked = false),
             onNotificationClicked = {},
             onPlacesClicked = {},
-            onSettingsClicked = {},
         )
     }
 }
@@ -56,53 +52,41 @@ internal fun MainTopAppBar(
     notificationsButtonState: ToggleButtonState?,
     onNotificationClicked: () -> Unit,
     onPlacesClicked: () -> Unit,
-    onSettingsClicked: () -> Unit,
 ) {
-    TopAppBar(
+    CenterAlignedTopAppBar(
         title = {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(Colors.material.surfaceContainerHigh)
+                    .clickable(onClick = onPlacesClicked),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(
                     modifier = Modifier
                         .weight(1f, fill = false)
-                        .heightIn(min = 48.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(Colors.material.surfaceContainerHigh)
-                        .clickable(onClick = onPlacesClicked),
+                        .padding(start = 16.dp, end = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .weight(1f, fill = false)
-                            .padding(start = 16.dp, end = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            painter = painterResource(SkylightIcons.List),
-                            contentDescription = stringResource(R.string.places),
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = textRef(state.title),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    if (notificationsButtonState != null) {
-                        NotificationsButton(
-                            state = notificationsButtonState,
-                            onClick = onNotificationClicked,
-                        )
-                    }
-                    Spacer(Modifier.width(12.dp))
+                    Icon(
+                        painter = painterResource(SkylightIcons.List),
+                        contentDescription = stringResource(R.string.places),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = textRef(state.title),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
-            }
-        },
-        actions = {
-            IconButton(onClick = onSettingsClicked) {
-                Icon(painterResource(SkylightIcons.Settings), contentDescription = stringResource(CoreR.string.settings))
+                if (notificationsButtonState != null) {
+                    NotificationsButton(
+                        state = notificationsButtonState,
+                        onClick = onNotificationClicked,
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
             }
         },
     )

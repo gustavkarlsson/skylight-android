@@ -10,9 +10,11 @@ import se.gustavkarlsson.skylight.android.core.ui.compose.FullScreenDialogIcon
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -28,7 +30,6 @@ import se.gustavkarlsson.skylight.android.core.common.R as CoreR
 internal fun Ready(
     state: ViewState.Ready,
     onPlacesClicked: () -> Unit,
-    onSettingsClicked: () -> Unit,
     onEvent: (Event) -> Unit,
     onClickGrantLocationPermission: () -> Unit,
     onClickOpenSettings: () -> Unit,
@@ -43,7 +44,6 @@ internal fun Ready(
                 notificationsButtonState = placeSelected?.notificationsButtonState,
                 onNotificationClicked = { placeSelected?.let { onEvent(it.onNotificationClickedEvent) } },
                 onPlacesClicked = onPlacesClicked,
-                onSettingsClicked = onSettingsClicked,
             )
         },
     ) { paddingValues ->
@@ -53,8 +53,11 @@ internal fun Ready(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(paddingValues)
-                        // The bottom sheet goes behind the navigation bar
-                        .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal)),
+                        .windowInsetsPadding(
+                            // The top app bar handles the top
+                            WindowInsets.systemBars.union(WindowInsets.displayCutout)
+                                .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                        ),
                     state = content,
                     onEvent = onEvent,
                 )

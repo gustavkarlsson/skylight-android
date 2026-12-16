@@ -131,6 +131,8 @@ internal class StateToViewStateMapper @Inject constructor(
         val timeText = timeLabelFormatter.format(selectedTime)
         return ContentState.PlaceSelected(
             chanceText = createChanceText(outlook?.combined),
+            score = outlook?.combined?.score?.value,
+            timeText = timeText,
             errorBannerData = createErrorBannerData(state),
             notificationsButtonState = createNotificationButtonState(state),
             factorItems = createFactorItems(
@@ -140,11 +142,11 @@ internal class StateToViewStateMapper @Inject constructor(
                 isCurrentLocation = state.selectedPlace == Place.Current,
                 timeText = timeText,
             ),
-            factorSheet = FactorSheetState(
+            factorDetails = FactorDetailsState(
                 limitingFactor = outlook?.combined?.limitingFactor,
                 openFactor = state.selectedFactor,
             ),
-            timeSlider = outlook?.let { createTimeSliderState(it.timeline, now, timeText) },
+            timeSlider = createTimeSliderState(outlook?.timeline ?: UNKNOWN_TIMELINE, now, timeText),
             onNotificationClickedEvent = createOnNotificationClickedEvent(state),
         )
     }
@@ -291,9 +293,6 @@ internal class StateToViewStateMapper @Inject constructor(
             label = timeText,
             scores = timeline.entries.map { it.score?.value },
             bestIndex = timeline.bestIndex,
-            bestLabel = timeline.bestIndex?.let { index ->
-                TextRef.stringRes(R.string.time_best, timeLabelFormatter.formatShort(timeline.entries[index].time))
-            },
             dayLabels = findDayStarts(now, timeline.entries.map { it.time }, time.timeZone()).map { index ->
                 DayLabel(index, timeLabelFormatter.formatDay(timeline.entries[index].time ?: now))
             },
@@ -366,6 +365,13 @@ internal class StateToViewStateMapper @Inject constructor(
         )
     }
 }
+
+/** Shown until there is an outlook, so that the time bar doesn't come and go. */
+private val UNKNOWN_TIMELINE = ScoreTimeline(
+    entries = listOf(ScoreTimeline.Entry(time = null, score = null)),
+    selectedIndex = 0,
+    bestIndex = null,
+)
 
 @get:StringRes
 private val Factor.title: Int

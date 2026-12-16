@@ -3,9 +3,9 @@
     <string name="right_now">Right now</string>
     <string name="time_today">Today %s</string>
     <string name="time_tomorrow">Tomorrow %s</string>
-    <string name="time_best">Best: %s</string>
     <string name="time_earlier">Earlier</string>
     <string name="time_later">Later</string>
+    <string name="time_reset">Back to now</string>
     <string name="time_slider">Time</string>
     <string name="open_settings">Open App info</string>
     <string name="grant_permission">Grant permission</string>
@@ -31,8 +31,9 @@
     <string name="factor_kp_index_takeaway_high">Activity is high, so the aurora can be strong.</string>
     <string name="factor_kp_index_value">Kp %s</string>
     <string name="factor_loading">Loading</string>
-    <string name="factor_limiting">Limiting factor</string>
-    <string name="factor_collapse">Collapse</string>
+    <string name="factor_limiting_summary">%1$s is limiting</string>
+    <string name="conditions_good">Conditions look good</string>
+    <string name="factor_close">Close</string>
     <string name="factor_description_heading">What it means</string>
     <string name="factor_weather_title">Weather</string>
     <string name="factor_weather_desc">Bad weather can block your view of the aurora.

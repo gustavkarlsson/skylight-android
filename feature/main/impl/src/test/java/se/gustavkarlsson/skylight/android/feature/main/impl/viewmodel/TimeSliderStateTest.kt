@@ -34,25 +34,24 @@ class TimeSliderStateTest {
     }
 
     @Test
-    fun selectsTheBestTime() {
-        assertThat(state(bestIndex = 3).selectBest).isEqualTo(Event.SelectTime(TIMES[3]))
+    fun goesBackToNow() {
+        assertThat(state(selectedIndex = 3).selectNow).isEqualTo(Event.SelectTime(null))
     }
 
     @Test
-    fun canNotSelectTheBestTimeWhenThereIsNone() {
-        assertThat(state(bestIndex = null).selectBest).isNull()
+    fun canNotGoBackToNowWhenItIsSelected() {
+        assertThat(state(selectedIndex = 0).selectNow).isNull()
     }
 }
 
 private val START = Instant.parse("2026-12-12T22:00:00Z")
 private val TIMES = listOf(null, START, START + 30.minutes, START + 60.minutes)
 
-private fun state(selectedIndex: Int = 0, bestIndex: Int? = null) = TimeSliderState(
+private fun state(selectedIndex: Int) = TimeSliderState(
     times = TIMES,
     selectedIndex = selectedIndex,
     label = TextRef.EMPTY,
     scores = TIMES.map { 0.5 },
-    bestIndex = bestIndex,
-    bestLabel = null,
+    bestIndex = null,
     dayLabels = emptyList(),
 )

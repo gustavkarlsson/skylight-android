@@ -100,6 +100,7 @@ internal fun FactorStar(
     expanded: Boolean = false,
     starAnimationSpec: AnimationSpec<Float> = DefaultAnimationSpec,
     colorAnimationSpec: AnimationSpec<Float> = DefaultAnimationSpec,
+    badgeModifier: @Composable (Factor) -> Modifier = { Modifier },
 ) {
     val starScores = items.associate { item ->
         item.factor to key(item.factor) {
@@ -126,6 +127,7 @@ internal fun FactorStar(
                             else -> BadgeStyle.Normal
                         },
                         onClick = { onFactorClick(item.factor) },
+                        badgeModifier = badgeModifier(item.factor),
                     )
                 }
             }
@@ -225,6 +227,7 @@ private fun FactorButton(
     style: BadgeStyle,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    badgeModifier: Modifier = Modifier,
 ) {
     val title = textRef(item.title)
     val value = when {
@@ -258,6 +261,7 @@ private fun FactorButton(
             colorAnimationSpec = colorAnimationSpec,
             style = style,
             interactionSource = interactionSource,
+            badgeModifier = badgeModifier,
         )
         if (!item.factor.valueAboveBadge) ValuePill(item.valueText)
     }
@@ -270,6 +274,7 @@ private fun Badge(
     colorAnimationSpec: AnimationSpec<Float>,
     style: BadgeStyle,
     interactionSource: MutableInteractionSource,
+    badgeModifier: Modifier = Modifier,
 ) {
     val colors = Colors
     val neutral = colors.onSurfaceVariant
@@ -284,6 +289,7 @@ private fun Badge(
     Box(
         modifier = Modifier
             .size(BadgeSize)
+            .then(badgeModifier)
             .drawBehind {
                 val glow = color().copy(alpha = (GLOW_ALPHA * animatedScore * coloured * alpha).coerceIn(0f, 1f))
                 val radius = GlowRadius.toPx()
@@ -357,7 +363,7 @@ private val Factor.valueAboveBadge: Boolean
 @get:DrawableRes
 internal val Factor.icon: Int
     get() = when (this) {
-        Factor.KP_INDEX -> SkylightIcons.BoltFilled
+        Factor.KP_INDEX -> SkylightIcons.Waves
         Factor.DARKNESS -> SkylightIcons.DarkModeFilled
         Factor.WEATHER -> SkylightIcons.CloudFilled
         Factor.GEOMAG_LOCATION -> SkylightIcons.GlobeFilled

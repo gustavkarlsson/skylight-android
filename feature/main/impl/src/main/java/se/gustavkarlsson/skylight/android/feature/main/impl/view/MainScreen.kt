@@ -14,7 +14,6 @@ import se.gustavkarlsson.skylight.android.core.navigation.Navigator
 import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
 import se.gustavkarlsson.skylight.android.feature.main.MainScreen
 import se.gustavkarlsson.skylight.android.feature.placeselect.PlaceSelectScreen
-import se.gustavkarlsson.skylight.android.feature.settings.SettingsScreen
 
 import android.app.Activity
 import android.content.Intent
@@ -33,7 +32,7 @@ import kotlinx.coroutines.launch
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.AppBarState
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.ContentState
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.Event
-import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.FactorSheetState
+import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.FactorDetailsState
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.MainViewModel
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.ViewState
 import se.gustavkarlsson.skylight.android.core.permissions.Permission
@@ -80,7 +79,6 @@ internal class MainScreenRenderer @Inject constructor(
             onClickOpenSettings = { openAppDetails(activity) },
             onClickTurnOffNotifications = { viewModel.onEvent(Event.TurnOffCurrentLocationNotifications) },
             onPlacesClicked = { navigator.goTo(PlaceSelectScreen()) },
-            onSettingsClicked = { navigator.goTo(SettingsScreen()) },
             onEvent = { event -> viewModel.onEvent(event) },
         )
     }
@@ -115,11 +113,13 @@ private fun PreviewContent() = SkylightTheme {
             appBar = AppBarState(TextRef.string("Some Place")),
             content = ContentState.PlaceSelected(
                 chanceText = TextRef.EMPTY,
+                score = null,
+                timeText = TextRef.string("Right now"),
                 errorBannerData = null,
                 notificationsButtonState = ToggleButtonState.Enabled(checked = false),
                 factorItems = PreviewFactorItems.typical,
-                factorSheet = FactorSheetState(limitingFactor = null, openFactor = null),
-                timeSlider = null,
+                factorDetails = FactorDetailsState(limitingFactor = null, openFactor = null),
+                timeSlider = PreviewTimeSliderState,
                 onNotificationClickedEvent = Event.Noop,
             ),
         ),
@@ -128,7 +128,6 @@ private fun PreviewContent() = SkylightTheme {
         onClickOpenSettings = {},
         onClickTurnOffNotifications = {},
         onPlacesClicked = {},
-        onSettingsClicked = {},
         onEvent = {},
     )
 }
@@ -141,7 +140,6 @@ private fun Content(
     onClickOpenSettings: () -> Unit,
     onClickTurnOffNotifications: () -> Unit,
     onPlacesClicked: () -> Unit,
-    onSettingsClicked: () -> Unit,
     onEvent: (Event) -> Unit,
 ) {
     Box(modifier = Modifier.fillMaxSize().background(Colors.background)) {
@@ -151,7 +149,6 @@ private fun Content(
                 Ready(
                     state = state,
                     onPlacesClicked = onPlacesClicked,
-                    onSettingsClicked = onSettingsClicked,
                     onEvent = onEvent,
                     onClickGrantLocationPermission = onClickGrantLocationPermission,
                     onClickOpenSettings = onClickOpenSettings,

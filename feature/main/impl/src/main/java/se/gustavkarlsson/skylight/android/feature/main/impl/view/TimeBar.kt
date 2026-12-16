@@ -9,12 +9,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.systemGestureExclusion
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Slider
@@ -72,6 +71,9 @@ private val ThumbHeight = 30.dp
 private val StarSize = 14.dp
 private val StarGlowRadius = 12.dp
 private val StarDistance = 20.dp
+private val ResetButtonSize = 40.dp
+private val DayTickWidth = 3.dp
+private val DayTickHeight = 8.dp
 
 /**
  * A slider over the times in [state], with its track coloured by the aurora score at each of them.
@@ -87,8 +89,7 @@ internal fun TimeBar(
         TimeHeader(
             modifier = Modifier
                 .fillMaxWidth()
-                // The arrow buttons have some space of their own
-                .padding(start = 8.dp, end = 16.dp),
+                .padding(horizontal = 4.dp),
             state = state,
             onEvent = onEvent,
         )
@@ -101,6 +102,8 @@ internal fun TimeBar(
         DayLabels(
             modifier = Modifier
                 .fillMaxWidth()
+                // The slider's touch target leaves a bit too much space
+                .offset(y = (-2).dp)
                 // The track is inset by half the thumb
                 .padding(horizontal = 24.dp + ThumbWidth / 2),
             labels = state.dayLabels,
@@ -115,53 +118,53 @@ private fun TimeHeader(
     onEvent: (Event) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        ArrowButton(
+            icon = SkylightIcons.ChevronLeft,
+            description = stringResource(R.string.time_earlier),
+            event = state.selectEarlier,
+            onEvent = onEvent,
+        )
         Row(
-            // The weights only matter when space is tight. Then the texts wrap.
-            modifier = Modifier.weight(3f, fill = false),
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ArrowButton(
-                icon = SkylightIcons.ChevronLeft,
-                description = stringResource(R.string.time_earlier),
-                event = state.selectEarlier,
-                onEvent = onEvent,
-            )
+            ResetButton(event = state.selectNow, onEvent = onEvent)
             Text(
-                modifier = Modifier
-                    .weight(1f, fill = false)
-                    // Keeps the right arrow still for most labels, to make it easy to tap repeatedly
-                    .widthIn(min = 112.dp),
+                modifier = Modifier.weight(1f, fill = false),
                 text = textRef(state.label),
                 style = Typography.titleMedium,
                 textAlign = TextAlign.Center,
             )
-            ArrowButton(
-                icon = SkylightIcons.ChevronRight,
-                description = stringResource(R.string.time_later),
-                event = state.selectLater,
-                onEvent = onEvent,
-            )
+            // Keeps the text centred
+            Spacer(Modifier.size(ResetButtonSize))
         }
-        val selectBest = state.selectBest
-        if (selectBest != null && state.bestLabel != null) {
-            AssistChip(
-                modifier = Modifier.weight(2f, fill = false),
-                onClick = { onEvent(selectBest) },
-                label = { Text(textRef(state.bestLabel)) },
-                leadingIcon = {
-                    Icon(
-                        modifier = Modifier.size(18.dp),
-                        painter = painterResource(SkylightIcons.StarFilled),
-                        tint = Colors.tertiary,
-                        contentDescription = null,
-                    )
-                },
-            )
+        ArrowButton(
+            icon = SkylightIcons.ChevronRight,
+            description = stringResource(R.string.time_later),
+            event = state.selectLater,
+            onEvent = onEvent,
+        )
+    }
+}
+
+/** Takes up the same space when there is no [event], so that the text next to it stays still. */
+@Composable
+private fun ResetButton(event: Event?, onEvent: (Event) -> Unit) {
+    Box(Modifier.size(ResetButtonSize)) {
+        if (event != null) {
+            IconButton(
+                modifier = Modifier.size(ResetButtonSize),
+                onClick = { onEvent(event) },
+            ) {
+                Icon(
+                    modifier = Modifier.size(20.dp),
+                    painter = painterResource(SkylightIcons.RestartAlt),
+                    tint = Colors.onSurfaceVariant,
+                    contentDescription = stringResource(R.string.time_reset),
+                )
+            }
         }
     }
 }
@@ -244,14 +247,14 @@ private fun Track(
                     if (trackColors.size >= 2) trackColors else listOf(unknown, unknown),
                 )
                 val glowBrush = Brush.horizontalGradient(
-                    if (glowColors.size >= 2) glowColors else listOf(unknown, unknown),
+                    if (glowColors.size >= 2) glowColors else listOf(Color.Transparent, Color.Transparent),
                 )
                 onDrawBehind {
                     val mirrored = layoutDirection == LayoutDirection.Rtl
                     scale(scaleX = if (mirrored) -1f else 1f, scaleY = 1f) {
                         drawGlow(glowBrush)
                         drawTrack(trackBrush)
-                        if (bestIndex != null) {
+                        if (bestIndex != null && scores.size >= 2) {
                             val x = size.width * bestIndex / scores.lastIndex
                             val center = Offset(x, this.center.y - StarDistance.toPx())
                             drawCircle(
@@ -336,22 +339,30 @@ private fun DayLabels(
                         .drawWithCache {
                             onDrawBehind {
                                 val x = if (layoutDirection == LayoutDirection.Rtl) size.width else 0f
-                                drawLine(tickColor, Offset(x, 0f), Offset(x, 4.dp.toPx()), strokeWidth = 1.dp.toPx())
+                                drawLine(
+                                    color = tickColor,
+                                    start = Offset(x, 0f),
+                                    end = Offset(x, DayTickHeight.toPx()),
+                                    strokeWidth = DayTickWidth.toPx(),
+                                )
                             }
                         }
-                        .padding(start = 4.dp),
+                        .padding(start = 6.dp),
                     text = textRef(label.text),
                     style = Typography.labelMedium,
                     color = Colors.onSurfaceVariant,
                     maxLines = 1,
                 )
             }
+            // Holds the height while there are no labels, such as while loading
+            Text(text = "", style = Typography.labelMedium)
         },
     ) { measurables, constraints ->
         val placeables = measurables.map { it.measure(Constraints()) }
-        layout(constraints.maxWidth, placeables.maxOfOrNull { it.height } ?: 0) {
-            placeables.forEachIndexed { i, placeable ->
-                val x = (constraints.maxWidth * labels[i].index.toFloat() / lastIndex).roundToInt()
+        layout(constraints.maxWidth, placeables.maxOf { it.height }) {
+            labels.forEachIndexed { i, label ->
+                val placeable = placeables[i]
+                val x = (constraints.maxWidth * label.index.toFloat() / lastIndex).roundToInt()
                 if (x + placeable.width <= constraints.maxWidth) placeable.placeRelative(x, 0)
             }
         }
@@ -366,7 +377,6 @@ internal val PreviewTimeSliderState = run {
         label = TextRef.string("Today 23:00"),
         scores = scores,
         bestIndex = 94,
-        bestLabel = TextRef.string("Best: Sun 18:00"),
         dayLabels = listOf(
             DayLabel(4, TextRef.string("Sat")),
             DayLabel(52, TextRef.string("Sun")),
@@ -384,7 +394,6 @@ private fun PreviewTimeBar() = PreviewTimeBar(PreviewTimeSliderState)
 private fun PreviewTimeBarNarrow() = PreviewTimeBar(
     PreviewTimeSliderState.copy(
         label = TextRef.string("Tomorrow 10:30 PM"),
-        bestLabel = TextRef.string("Best: Sun 10:30 PM"),
     ),
 )
 
@@ -396,7 +405,19 @@ private fun PreviewTimeBarNoBestTime() = PreviewTimeBar(
         label = TextRef.string("Right now"),
         scores = PreviewTimeSliderState.scores.map { 0.0 },
         bestIndex = null,
-        bestLabel = null,
+    ),
+)
+
+@Preview
+@Composable
+private fun PreviewTimeBarLoading() = PreviewTimeBar(
+    TimeSliderState(
+        times = listOf(null),
+        selectedIndex = 0,
+        label = TextRef.string("Right now"),
+        scores = listOf(null),
+        bestIndex = null,
+        dayLabels = emptyList(),
     ),
 )
 
