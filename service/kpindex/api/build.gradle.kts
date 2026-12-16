@@ -8,7 +8,7 @@ dependencies {
     api(libs.arrow.core)
     api(libs.kotlinx.coroutines.core)
 
-    implementation(project(":core:common"))
+    api(project(":core:common"))
 
     testImplementation(libs.junit)
     testImplementation(libs.assertk) {
