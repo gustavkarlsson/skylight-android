@@ -9,8 +9,6 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.Provides
-import se.gustavkarlsson.skylight.android.service.chance.Chance
-import se.gustavkarlsson.skylight.android.service.chance.Formatter
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -26,8 +24,5 @@ internal abstract class AuroraModule {
     companion object {
         @Provides
         fun auroraEvaluator(): AuroraEvaluator = CombiningAuroraEvaluator
-
-        @Provides
-        fun chanceFormatter(): Formatter<Chance> = ChanceFormatter
     }
 }

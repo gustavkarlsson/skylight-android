@@ -10,6 +10,7 @@
     <string name="open_settings">Öppna Appinformation</string>
     <string name="grant_permission">Ge behörighet</string>
     <string name="fix">Fixa</string>
+    <string name="chance_unknown">Okänd chans</string>
 
     <string name="factor_geomag_location_title">Plats</string>
     <string name="factor_geomag_location_desc">Norrsken är bara synligt nära

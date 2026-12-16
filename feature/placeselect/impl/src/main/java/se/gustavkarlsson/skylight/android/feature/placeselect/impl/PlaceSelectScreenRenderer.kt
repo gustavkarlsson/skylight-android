@@ -51,6 +51,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.ioki.textref.TextRef
 import javax.inject.Inject
 import kotlinx.coroutines.delay
 import se.gustavkarlsson.skylight.android.core.common.R as CoreR
@@ -71,6 +72,7 @@ import se.gustavkarlsson.skylight.android.feature.settings.SettingsScreen
 import se.gustavkarlsson.skylight.android.service.aurora.CombinedScore
 import se.gustavkarlsson.skylight.android.service.aurora.Factor
 import se.gustavkarlsson.skylight.android.service.chance.Chance
+import se.gustavkarlsson.skylight.android.service.chance.Formatter
 import se.gustavkarlsson.skylight.android.service.chance.Score
 import se.gustavkarlsson.skylight.android.service.places.Place
 import se.gustavkarlsson.skylight.android.service.places.PlaceId
@@ -79,6 +81,7 @@ import sh.calvin.reorderable.rememberReorderableLazyListState
 
 internal class PlaceSelectScreenRenderer @Inject constructor(
     private val navigator: Navigator,
+    private val chanceFormatter: Formatter<Chance>,
 ) : ScreenRenderer<PlaceSelectScreen> {
 
     @Composable
@@ -87,6 +90,7 @@ internal class PlaceSelectScreenRenderer @Inject constructor(
         val state by viewModel.state.collectAsLifecycleAwareState()
         Content(
             state = state,
+            chanceFormatter = chanceFormatter,
             onBackClick = { navigator.closeScreen() },
             onAddPlaceClick = { navigator.goTo(PlaceSearchScreen()) },
             onClickPlace = viewModel::onClickPlace,
@@ -120,6 +124,7 @@ private fun PreviewContent() {
                 ),
                 placeToEdit = null,
             ),
+            chanceFormatter = Formatter<Chance> { TextRef.string("") },
             onBackClick = {},
             onAddPlaceClick = {},
             onClickPlace = {},
@@ -196,6 +201,7 @@ private fun PreviewEditCurrentLocationDialog() {
 @Composable
 private fun Content(
     state: ViewState,
+    chanceFormatter: Formatter<Chance>,
     onBackClick: () -> Unit,
     onAddPlaceClick: () -> Unit,
     onClickPlace: (Place) -> Unit,
@@ -241,6 +247,7 @@ private fun Content(
                 item(key = "current", contentType = "place") {
                     PlaceListItem(
                         item = item,
+                        chanceFormatter = chanceFormatter,
                         onClick = { onClickPlace(item.place) },
                         onClickEdit = { onClickEdit(item.place) },
                     )
@@ -250,6 +257,7 @@ private fun Content(
                 ReorderableItem(reorderableState, key = item.place.id.value) { isDragging ->
                     PlaceListItem(
                         item = item,
+                        chanceFormatter = chanceFormatter,
                         onClick = { onClickPlace(item.place) },
                         onClickEdit = { onClickEdit(item.place) },
                         isDragging = isDragging,
@@ -290,6 +298,7 @@ private fun Content(
 @Composable
 private fun PlaceListItem(
     item: PlaceItem,
+    chanceFormatter: Formatter<Chance>,
     onClick: () -> Unit,
     onClickEdit: () -> Unit,
     isDragging: Boolean = false,
@@ -341,7 +350,7 @@ private fun PlaceListItem(
                                 .background(color),
                         )
                         Spacer(Modifier.width(8.dp))
-                        Text(chanceText(combined.chance), color = color)
+                        Text(textRef(chanceFormatter.format(combined.chance)), color = color)
                         combined.limitingFactor?.let { factor ->
                             Text(
                                 text = " · ${limitingFactorText(factor)}",
@@ -365,16 +374,6 @@ private fun PlaceListItem(
         },
     )
 }
-
-@Composable
-private fun chanceText(chance: Chance): String = stringResource(
-    when (chance) {
-        Chance.NONE -> CoreR.string.aurora_chance_none
-        Chance.LOW -> CoreR.string.aurora_chance_low
-        Chance.MEDIUM -> CoreR.string.aurora_chance_medium
-        Chance.HIGH -> CoreR.string.aurora_chance_high
-    },
-)
 
 @Composable
 private fun limitingFactorText(factor: Factor): String = stringResource(

@@ -10,6 +10,7 @@
     <string name="open_settings">Open App info</string>
     <string name="grant_permission">Grant permission</string>
     <string name="fix">Fix</string>
+    <string name="chance_unknown">Unknown chance</string>
 
     <string name="factor_geomag_location_title">Location</string>
     <string name="factor_geomag_location_desc">The aurora is only visible close to
