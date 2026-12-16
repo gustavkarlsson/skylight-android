@@ -23,7 +23,9 @@ class KpIndexOutlookTest {
     fun hasOneScoreForEachWholeKpIndex() {
         val outlook = forecast.outlook(KpIndex(2.0, t0), now = t0, selectedTime = t0)
 
-        assertThat(outlook.scaleScores).hasSize(10)
+        assertThat(outlook.scale).hasSize(10)
+        assertThat(outlook.scale.first().first).isEqualTo(0.0)
+        assertThat(outlook.scale.last().first).isEqualTo(9.0)
     }
 
     @Test

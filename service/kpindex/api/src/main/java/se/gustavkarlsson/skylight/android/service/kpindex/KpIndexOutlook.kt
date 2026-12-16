@@ -13,9 +13,9 @@ public data class KpIndexOutlook(
      */
     public val value: Double,
     /**
-     * The score at each whole Kp index from 0 to 9.
+     * The score at each whole Kp index from 0 to 9, as (index, score) pairs.
      */
-    public val scaleScores: List<Score>,
+    public val scale: List<Pair<Double, Score>>,
     /**
      * The forecast in blocks of three hours, or empty if there is none.
      */
@@ -53,7 +53,7 @@ public fun KpIndexForecast.outlook(
         ?.let { (start, value) -> KpIndexOutlook.RisingPeak(start, value.value) }
     return KpIndexOutlook(
         value = kpIndex.value,
-        scaleScores = KP_INDEX_SCALE.map { KpIndex(it.toDouble(), Instant.DISTANT_PAST).score() },
+        scale = KP_INDEX_SCALE.map { it.toDouble() to KpIndex(it.toDouble(), Instant.DISTANT_PAST).score() },
         blocks = blocks.map { (start, value) ->
             KpIndexOutlook.Block(
                 time = start,

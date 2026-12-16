@@ -54,7 +54,7 @@ internal class FactorOutlookFormatter @Inject constructor(
         return FactorOutlook(
             chart = FactorChart.KpIndex(
                 value = kpIndex.value,
-                scaleScores = kpIndex.scaleScores.map { it.value },
+                scale = kpIndex.scale.map { (value, score) -> value to score.value },
                 sufficientValue = outlook.sufficientKp,
                 sufficientText = outlook.sufficientKp
                     ?.let { TextRef.stringRes(R.string.factor_kp_index_sufficient, formatKpIndex(KpIndex(it, now))) }
@@ -81,7 +81,7 @@ internal class FactorOutlookFormatter @Inject constructor(
         return FactorOutlook(
             chart = FactorChart.Latitude(
                 latitude = location.latitude,
-                scaleScores = location.scaleScores.map { it.value },
+                scale = location.scale.map { (value, score) -> value to score.value },
                 bestLatitude = location.bestLatitude,
                 isCurrentLocation = isCurrentLocation,
             ),
@@ -90,13 +90,13 @@ internal class FactorOutlookFormatter @Inject constructor(
 
     private fun createDarknessOutlook(outlook: DarknessOutlook): FactorOutlook {
         val start = outlook.elevations.first().time
-        val end = start + SUN_PATH_LENGTH
+        val end = outlook.elevations.last().time
         val hourLabels = generateSequence(start.startOfHour()) { it + 1.hours }
             .takeWhile { it <= end }
             .filter { it >= start && it.toLocalDateTime(time.timeZone()).hour % SUN_PATH_LABEL_HOURS == 0 }
             .map { hour ->
                 FactorChart.SunPath.HourLabel(
-                    position = ((hour - start) / SUN_PATH_LENGTH).toFloat(),
+                    position = ((hour - start) / (end - start)).toFloat(),
                     text = timeLabelFormatter.formatHour(hour),
                 )
             }
@@ -166,7 +166,6 @@ internal class FactorOutlookFormatter @Inject constructor(
     }
 
     private companion object {
-        val SUN_PATH_LENGTH = 24.hours
         const val SUN_PATH_LABEL_HOURS = 4
     }
 }

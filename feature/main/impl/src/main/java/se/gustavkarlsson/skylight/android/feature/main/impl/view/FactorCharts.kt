@@ -47,8 +47,6 @@ import se.gustavkarlsson.skylight.android.core.ui.compose.textRef
 import se.gustavkarlsson.skylight.android.feature.main.impl.R
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.DayLabel
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.FactorChart
-import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.KP_INDEX_SCALE
-import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.LATITUDE_SCALE
 import java.util.Locale
 import kotlin.math.cos
 import kotlin.math.max
@@ -141,11 +139,12 @@ private fun ClearSkyBars(chart: FactorChart.ClearSky) {
 
 @Composable
 private fun KpIndexCharts(chart: FactorChart.KpIndex) {
+    val scaleRange = chart.scale.first().first.toInt()..chart.scale.last().first.toInt()
     Scale(
-        range = KP_INDEX_SCALE,
-        scores = chart.scaleScores,
+        range = scaleRange,
+        scores = chart.scale.map { it.second },
         value = chart.value,
-        ticks = KP_INDEX_SCALE.toList(),
+        ticks = chart.scale.map { it.first.toInt() },
         formatTick = { it.toString() },
         mark = chart.sufficientValue,
         markText = stringResource(R.string.factor_kp_index_sufficient_mark),
@@ -259,9 +258,10 @@ private fun LatitudeCharts(chart: FactorChart.Latitude) {
             }
         }
     }
+    val scaleRange = chart.scale.first().first.toInt()..chart.scale.last().first.toInt()
     Scale(
-        range = LATITUDE_SCALE,
-        scores = chart.scaleScores,
+        range = scaleRange,
+        scores = chart.scale.map { it.second },
         value = chart.latitude,
         ticks = listOf(55, 60, chart.bestLatitude, 75),
         formatTick = { "$it°" },
@@ -287,7 +287,7 @@ private fun PolarMap(
     )
     Canvas(modifier) {
         val radius = size.minDimension / 2
-        val outerLatitude = LATITUDE_SCALE.first
+        val outerLatitude = chart.scale.first().first
         fun radiusOf(latitude: Double) = radius * ((90 - latitude) / (90 - outerLatitude)).toFloat()
         drawCircle(colors.material.surfaceContainerHighest, radius)
         val ovalCenter = radiusOf(chart.bestLatitude.toDouble()) / radius
@@ -480,7 +480,7 @@ internal object PreviewFactorCharts {
     )
     val kpIndex = FactorChart.KpIndex(
         value = 4.33,
-        scaleScores = KP_INDEX_SCALE.map { ((it - 1) / 7.0).coerceIn(0.0, 1.0) },
+        scale = (0..9).map { it.toDouble() to ((it - 1) / 7.0).coerceIn(0.0, 1.0) },
         sufficientValue = 3.67,
         sufficientText = text("At this latitude, Kp 4- or more is usually enough."),
         blocks = listOf(4, 4, 4, 3, 3, 2, 2, 3, 3, 3, 3, 3, 4, 5, 6, 6, 5, 4, 3, 3, 2, 1, 0, 1).mapIndexed { index, value ->
@@ -504,7 +504,7 @@ internal object PreviewFactorCharts {
     val sunPathMidnightSun = sunPath(middle = 23.0, swing = 22.0, note = "It's midnight sun: the sun doesn't set.")
     val latitude = FactorChart.Latitude(
         latitude = 65.2,
-        scaleScores = LATITUDE_SCALE.map { 1 - kotlin.math.abs(it - 67) / 13.0 },
+        scale = (50..80).map { it.toDouble() to (1 - kotlin.math.abs(it - 67) / 13.0) },
         bestLatitude = 67,
         isCurrentLocation = true,
     )
