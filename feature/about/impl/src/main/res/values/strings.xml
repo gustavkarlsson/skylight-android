@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="author" translatable="false">Gustav Karlsson</string>
-    <string name="about_app_by">App by: %s</string>
-    <string name="about_version_name">Version: %s</string>
-    <string name="about_version_code">Version code: %s</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_version_code">Version code: %1$s</string>
+    <string name="about_free_and_made_with_love">Free and made with ♥</string>
+    <string name="tell_a_friend">Tell a friend</string>
+    <string name="tell_a_friend_message">Check out Skylight — it tells you when you can see the northern lights! https://play.google.com/store/apps/details?id=se.gustavkarlsson.skylight.android</string>
 </resources>

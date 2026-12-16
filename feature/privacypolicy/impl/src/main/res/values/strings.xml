@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_hero_title">We don\'t collect your data</string>
+    <string name="privacy_hero_subtitle">Skylight uses your location only to check aurora conditions, and we never store it.</string>
+</resources>

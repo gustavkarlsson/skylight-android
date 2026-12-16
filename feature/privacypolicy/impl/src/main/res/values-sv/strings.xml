@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_hero_title">Vi samlar inte in din data</string>
+    <string name="privacy_hero_subtitle">Skylight använder bara din plats för att kontrollera norrskensförhållandena, och vi sparar den aldrig.</string>
+</resources>

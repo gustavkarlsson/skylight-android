@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_app_by">App av: %s</string>
-    <string name="about_version_name">Version: %s</string>
-    <string name="about_version_code">Versionskod: %s</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_version_code">Versionskod: %1$s</string>
+    <string name="about_free_and_made_with_love">Gratis och gjord med ♥</string>
+    <string name="tell_a_friend">Tipsa en vän</string>
+    <string name="tell_a_friend_message">Kolla in Skylight — den talar om när du kan se norrsken! https://play.google.com/store/apps/details?id=se.gustavkarlsson.skylight.android</string>
 </resources>

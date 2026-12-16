@@ -2,15 +2,21 @@ package se.gustavkarlsson.skylight.android.feature.googleplayservices.impl
 
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
@@ -88,20 +94,35 @@ private fun Content(
     }
     FullScreenDialog(
         image = {
-            Image(
-                modifier = Modifier
-                    .widthIn(max = 240.dp)
-                    .fillMaxWidth(),
-                painter = painterResource(R.drawable.ic_google_play_store),
-                contentScale = ContentScale.FillWidth,
-                contentDescription = null,
-                colorFilter = ColorFilter.tint(Colors.onBackground),
-            )
+            Surface(
+                shape = CircleShape,
+                color = Colors.material.surfaceContainerLow,
+            ) {
+                Box(
+                    modifier = Modifier.size(148.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Image(
+                        modifier = Modifier
+                            .size(72.dp)
+                            .offset(x = 5.dp),
+                        painter = painterResource(R.drawable.ic_google_play_store),
+                        contentScale = ContentScale.Fit,
+                        contentDescription = null,
+                        colorFilter = ColorFilter.tint(Colors.onBackground),
+                    )
+                }
+            }
         },
         title = { Text(stringResource(R.string.google_play_services_title)) },
         body = { Text(stringResource(R.string.google_play_services_desc)) },
         actions = {
-            ExtendedFloatingActionButton(onClick = onInstallClicked) {
+            Button(
+                onClick = onInstallClicked,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
+            ) {
                 Text(stringResource(R.string.google_play_services_install))
             }
         },
