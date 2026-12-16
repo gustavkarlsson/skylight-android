@@ -2,12 +2,15 @@ package se.gustavkarlsson.skylight.android
 
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -56,24 +59,61 @@ internal class NavigationHost @Inject constructor(
     }
 }
 
+private const val SPRING_STIFFNESS = Spring.StiffnessMediumLow
+private const val PREDICTIVE_SLIDE_IN_OFFSET_RATIO = 0.03 // Ratio of full width/height
+private const val PREDICTIVE_SLIDE_OUT_OFFSET_RATIO = 0.06 // Ratio of full width/height
+private const val SCALE_SMALLER = 0.95f
+private const val SCALE_BIGGER = 1.05f
+
+private val pushEnterTransition =
+    fadeIn(spring(stiffness = SPRING_STIFFNESS)) +
+        scaleIn(spring(stiffness = SPRING_STIFFNESS), initialScale = SCALE_SMALLER)
+
+private val pushExitTransition =
+    fadeOut(spring(stiffness = SPRING_STIFFNESS)) +
+        scaleOut(spring(stiffness = SPRING_STIFFNESS), targetScale = SCALE_BIGGER)
+
+private val popEnterTransition =
+    fadeIn(spring(stiffness = SPRING_STIFFNESS)) +
+        scaleIn(spring(stiffness = SPRING_STIFFNESS), initialScale = SCALE_BIGGER)
+
+private val popExitTransition =
+    fadeOut(spring(stiffness = SPRING_STIFFNESS)) +
+        scaleOut(spring(stiffness = SPRING_STIFFNESS), targetScale = SCALE_SMALLER)
+
 private fun pushTransition(): ContentTransform =
-    slideInHorizontally { it } togetherWith slideOutHorizontally { -it / 4 }
+    ContentTransform(pushEnterTransition, pushExitTransition)
 
 private fun popTransition(): ContentTransform =
-    slideInHorizontally { -it / 4 } togetherWith slideOutHorizontally { it }
+    ContentTransform(popEnterTransition, popExitTransition)
 
-/**
- * Follows the Material predictive back pattern: while the gesture is in progress, the outgoing screen shrinks
- * and nudges away from the edge the swipe started at, with the previous screen in place underneath. Once the
- * gesture is committed, the outgoing screen fades out. The transition is seeked by gesture progress, so the
- * fade, delayed to the end of the transition, only shows after release.
- */
-private fun predictivePopTransition(@NavigationEvent.SwipeEdge swipeEdge: Int): ContentTransform {
-    val direction = if (swipeEdge == NavigationEvent.EDGE_RIGHT) -1 else 1
-    val exit = scaleOut(tween(PREDICTIVE_BACK_DURATION_MS), targetScale = 0.85f) +
-        slideOutHorizontally(tween(PREDICTIVE_BACK_DURATION_MS)) { direction * it / 8 } +
-        fadeOut(tween(durationMillis = PREDICTIVE_BACK_DURATION_MS / 3, delayMillis = PREDICTIVE_BACK_DURATION_MS * 2 / 3))
-    return EnterTransition.None togetherWith exit
+private fun getPredictivePopEnterTransition(swipeEdge: @NavigationEvent.SwipeEdge Int): EnterTransition {
+    val directionMultiplier =
+        when (swipeEdge) {
+            NavigationEvent.EDGE_RIGHT -> -1
+            NavigationEvent.EDGE_LEFT -> 1
+            NavigationEvent.EDGE_NONE -> 1
+            else -> 1
+        }
+    return fadeIn(spring(stiffness = SPRING_STIFFNESS)) +
+        slideInHorizontally(spring(stiffness = SPRING_STIFFNESS)) {
+            (-it * PREDICTIVE_SLIDE_IN_OFFSET_RATIO * directionMultiplier).toInt()
+        } + scaleIn(spring(stiffness = SPRING_STIFFNESS), initialScale = SCALE_BIGGER)
 }
 
-private const val PREDICTIVE_BACK_DURATION_MS = 300
+private fun getPredictivePopExitTransition(swipeEdge: @NavigationEvent.SwipeEdge Int): ExitTransition {
+    val directionMultiplier =
+        when (swipeEdge) {
+            NavigationEvent.EDGE_RIGHT -> -1
+            NavigationEvent.EDGE_LEFT -> 1
+            NavigationEvent.EDGE_NONE -> 1
+            else -> 1
+        }
+    return fadeOut(spring(stiffness = SPRING_STIFFNESS)) +
+        slideOutHorizontally(spring(stiffness = SPRING_STIFFNESS)) {
+            (it * PREDICTIVE_SLIDE_OUT_OFFSET_RATIO * directionMultiplier).toInt()
+        } + scaleOut(spring(stiffness = SPRING_STIFFNESS), targetScale = SCALE_SMALLER)
+}
+
+private fun predictivePopTransition(@NavigationEvent.SwipeEdge swipeEdge: Int): ContentTransform =
+    ContentTransform(getPredictivePopEnterTransition(swipeEdge), getPredictivePopExitTransition(swipeEdge))
