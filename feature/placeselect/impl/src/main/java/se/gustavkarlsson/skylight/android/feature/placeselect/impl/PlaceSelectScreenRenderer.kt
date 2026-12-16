@@ -56,33 +56,20 @@ import javax.inject.Inject
 import kotlinx.coroutines.delay
 import se.gustavkarlsson.skylight.android.core.common.R as CoreR
 import se.gustavkarlsson.skylight.android.core.location.Location
-import se.gustavkarlsson.skylight.android.core.navigation.Navigator
 import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
-import se.gustavkarlsson.skylight.android.core.navigation.closeScreen
-import se.gustavkarlsson.skylight.android.core.navigation.goTo
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
 import se.gustavkarlsson.skylight.android.core.ui.compose.FullScreenScaffold
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
 import se.gustavkarlsson.skylight.android.core.ui.compose.collectAsLifecycleAwareState
 import se.gustavkarlsson.skylight.android.core.ui.compose.textRef
-import se.gustavkarlsson.skylight.android.feature.placesearch.PlaceSearchScreen
 import se.gustavkarlsson.skylight.android.feature.placeselect.PlaceSelectScreen
-import se.gustavkarlsson.skylight.android.feature.settings.SettingsScreen
-import se.gustavkarlsson.skylight.android.service.aurora.CombinedScore
-import se.gustavkarlsson.skylight.android.service.aurora.Factor
-import se.gustavkarlsson.skylight.android.service.chance.Chance
-import se.gustavkarlsson.skylight.android.service.chance.Formatter
-import se.gustavkarlsson.skylight.android.service.chance.Score
 import se.gustavkarlsson.skylight.android.service.places.Place
 import se.gustavkarlsson.skylight.android.service.places.PlaceId
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
-internal class PlaceSelectScreenRenderer @Inject constructor(
-    private val navigator: Navigator,
-    private val chanceFormatter: Formatter<Chance>,
-) : ScreenRenderer<PlaceSelectScreen> {
+internal class PlaceSelectScreenRenderer @Inject constructor() : ScreenRenderer<PlaceSelectScreen> {
 
     @Composable
     override fun Content(screen: PlaceSelectScreen) {
@@ -90,16 +77,15 @@ internal class PlaceSelectScreenRenderer @Inject constructor(
         val state by viewModel.state.collectAsLifecycleAwareState()
         Content(
             state = state,
-            chanceFormatter = chanceFormatter,
-            onBackClick = { navigator.closeScreen() },
-            onAddPlaceClick = { navigator.goTo(PlaceSearchScreen()) },
+            onBackClick = viewModel::onBackClick,
+            onAddPlaceClick = viewModel::onAddPlaceClick,
             onClickPlace = viewModel::onClickPlace,
             onClickEdit = viewModel::onClickEdit,
             onSave = viewModel::onSave,
             onDelete = viewModel::onDelete,
             onReorder = viewModel::onReorder,
             onDismissDialog = viewModel::onDismissDialog,
-            onSettingsClick = { navigator.goTo(SettingsScreen()) },
+            onSettingsClick = viewModel::onSettingsClick,
         )
     }
 }
@@ -108,9 +94,9 @@ internal class PlaceSelectScreenRenderer @Inject constructor(
 @Composable
 private fun PreviewContent() {
     val saved = Place.Saved(PlaceId.Saved(1), "Kiruna", Location(67.8, 20.2), 0)
-    val chances = mapOf<PlaceId, CombinedScore?>(
-        PlaceId.Current to CombinedScore(Score(0.6), Factor.WEATHER),
-        saved.id to CombinedScore(Score(0.92), null),
+    val chances = mapOf<PlaceId, ChanceSummary?>(
+        PlaceId.Current to ChanceSummary(TextRef.string("Medium chance"), 0.6, TextRef.string("Weather")),
+        saved.id to ChanceSummary(TextRef.string("High chance"), 0.92, null),
     )
     SkylightTheme {
         Content(
@@ -124,7 +110,6 @@ private fun PreviewContent() {
                 ),
                 placeToEdit = null,
             ),
-            chanceFormatter = Formatter<Chance> { TextRef.string("") },
             onBackClick = {},
             onAddPlaceClick = {},
             onClickPlace = {},
@@ -201,7 +186,6 @@ private fun PreviewEditCurrentLocationDialog() {
 @Composable
 private fun Content(
     state: ViewState,
-    chanceFormatter: Formatter<Chance>,
     onBackClick: () -> Unit,
     onAddPlaceClick: () -> Unit,
     onClickPlace: (Place) -> Unit,
@@ -247,7 +231,6 @@ private fun Content(
                 item(key = "current", contentType = "place") {
                     PlaceListItem(
                         item = item,
-                        chanceFormatter = chanceFormatter,
                         onClick = { onClickPlace(item.place) },
                         onClickEdit = { onClickEdit(item.place) },
                     )
@@ -257,7 +240,6 @@ private fun Content(
                 ReorderableItem(reorderableState, key = item.place.id.value) { isDragging ->
                     PlaceListItem(
                         item = item,
-                        chanceFormatter = chanceFormatter,
                         onClick = { onClickPlace(item.place) },
                         onClickEdit = { onClickEdit(item.place) },
                         isDragging = isDragging,
@@ -298,7 +280,6 @@ private fun Content(
 @Composable
 private fun PlaceListItem(
     item: PlaceItem,
-    chanceFormatter: Formatter<Chance>,
     onClick: () -> Unit,
     onClickEdit: () -> Unit,
     isDragging: Boolean = false,
@@ -339,9 +320,9 @@ private fun PlaceListItem(
                 item.subtitle?.let { subtitle ->
                     Text(textRef(subtitle))
                 }
-                val combined = item.chance
-                if (combined != null) {
-                    val color = Colors.score(combined.score.value.toFloat())
+                val chance = item.chance
+                if (chance != null) {
+                    val color = Colors.score(chance.score.toFloat())
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             modifier = Modifier
@@ -350,10 +331,10 @@ private fun PlaceListItem(
                                 .background(color),
                         )
                         Spacer(Modifier.width(8.dp))
-                        Text(textRef(chanceFormatter.format(combined.chance)), color = color)
-                        combined.limitingFactor?.let { factor ->
+                        Text(textRef(chance.text), color = color)
+                        chance.limitingFactorText?.let { factorText ->
                             Text(
-                                text = " · ${limitingFactorText(factor)}",
+                                text = " · ${textRef(factorText)}",
                                 color = Colors.onSurfaceVariant,
                             )
                         }
@@ -374,16 +355,6 @@ private fun PlaceListItem(
         },
     )
 }
-
-@Composable
-private fun limitingFactorText(factor: Factor): String = stringResource(
-    when (factor) {
-        Factor.WEATHER -> R.string.limiting_weather
-        Factor.DARKNESS -> R.string.limiting_darkness
-        Factor.GEOMAG_LOCATION -> R.string.limiting_geomag_location
-        Factor.KP_INDEX -> R.string.limiting_kp_index
-    },
-)
 
 @Composable
 private fun NewPlaceItem(onClick: () -> Unit) {

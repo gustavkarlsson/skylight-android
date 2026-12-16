@@ -2,6 +2,7 @@ package se.gustavkarlsson.skylight.android.feature.placeselect.impl
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ioki.textref.TextRef
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -20,10 +21,17 @@ import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.location.Location
 import se.gustavkarlsson.skylight.android.core.location.LocationProvider
 import se.gustavkarlsson.skylight.android.core.navigation.Navigator
+import se.gustavkarlsson.skylight.android.core.navigation.closeScreen
+import se.gustavkarlsson.skylight.android.core.navigation.goTo
+import se.gustavkarlsson.skylight.android.feature.placesearch.PlaceSearchScreen
 import se.gustavkarlsson.skylight.android.feature.placeselect.PlaceSelectScreen
+import se.gustavkarlsson.skylight.android.feature.settings.SettingsScreen
 import se.gustavkarlsson.skylight.android.service.aurora.AuroraEvaluator
 import se.gustavkarlsson.skylight.android.service.aurora.AuroraReportProvider
 import se.gustavkarlsson.skylight.android.service.aurora.CombinedScore
+import se.gustavkarlsson.skylight.android.service.aurora.Factor
+import se.gustavkarlsson.skylight.android.service.chance.Chance
+import se.gustavkarlsson.skylight.android.service.chance.Formatter
 import se.gustavkarlsson.skylight.android.service.places.Place
 import se.gustavkarlsson.skylight.android.service.places.PlaceId
 import se.gustavkarlsson.skylight.android.service.places.PlacesRepository
@@ -41,6 +49,7 @@ internal class PlaceSelectViewModel @Inject constructor(
     private val locationProvider: LocationProvider,
     reverseGeocoder: ReverseGeocoder,
     private val navigator: Navigator,
+    private val chanceFormatter: Formatter<Chance>,
 ) : ViewModel() {
 
     private val placeToEdit = MutableStateFlow<Place?>(null)
@@ -84,7 +93,7 @@ internal class PlaceSelectViewModel @Inject constructor(
                 selectedPlaceId = selectedPlace.id,
                 notificationPlaceIds = settings.placeIdsWithNotification,
                 currentLocationName = currentLocationName,
-                chances = chances,
+                chances = chances.mapValues { (_, chance) -> chance.toChanceSummary() },
             ),
             placeToEdit = placeToEdit,
         )
@@ -115,6 +124,12 @@ internal class PlaceSelectViewModel @Inject constructor(
         }
     }
 
+    fun onBackClick() = navigator.closeScreen()
+
+    fun onAddPlaceClick() = navigator.goTo(PlaceSearchScreen())
+
+    fun onSettingsClick() = navigator.goTo(SettingsScreen())
+
     fun onReorder(ids: List<PlaceId.Saved>) {
         viewModelScope.launch {
             placesRepository.reorder(ids)
@@ -142,10 +157,28 @@ internal class PlaceSelectViewModel @Inject constructor(
         }
     }
 
+    private fun CombinedScore?.toChanceSummary(): ChanceSummary? =
+        this?.let {
+            ChanceSummary(
+                text = chanceFormatter.format(it.chance),
+                score = it.score.value,
+                limitingFactorText = it.limitingFactor?.toLimitingText(),
+            )
+        }
+
     fun onDismissDialog() {
         placeToEdit.value = null
     }
 }
+
+private fun Factor.toLimitingText(): TextRef = TextRef.stringRes(
+    when (this) {
+        Factor.WEATHER -> R.string.limiting_weather
+        Factor.DARKNESS -> R.string.limiting_darkness
+        Factor.GEOMAG_LOCATION -> R.string.limiting_geomag_location
+        Factor.KP_INDEX -> R.string.limiting_kp_index
+    },
+)
 
 internal data class ViewState(
     val items: List<PlaceItem>,

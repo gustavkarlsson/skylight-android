@@ -4,7 +4,6 @@ import androidx.annotation.DrawableRes
 import com.ioki.textref.TextRef
 import se.gustavkarlsson.skylight.android.core.common.R as CoreR
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
-import se.gustavkarlsson.skylight.android.service.aurora.CombinedScore
 import se.gustavkarlsson.skylight.android.service.places.Place
 import se.gustavkarlsson.skylight.android.service.places.PlaceId
 
@@ -15,7 +14,16 @@ internal data class PlaceItem(
     @get:DrawableRes val icon: Int,
     val selected: Boolean,
     val notifications: Boolean,
-    val chance: CombinedScore?,
+    val chance: ChanceSummary?,
+)
+
+/**
+ * The chance label and the score that colours it, ready to render.
+ */
+internal data class ChanceSummary(
+    val text: TextRef,
+    val score: Double,
+    val limitingFactorText: TextRef?,
 )
 
 /**
@@ -29,7 +37,7 @@ internal fun createPlaceItems(
     selectedPlaceId: PlaceId?,
     notificationPlaceIds: Set<PlaceId>,
     currentLocationName: String?,
-    chances: Map<PlaceId, CombinedScore?> = emptyMap(),
+    chances: Map<PlaceId, ChanceSummary?> = emptyMap(),
 ): List<PlaceItem> {
     val current = PlaceItem(
         place = Place.Current,
