@@ -11,7 +11,9 @@ class GeomagLocationOutlookTest {
     fun hasOneScoreForEachLatitudeInTheScale() {
         val outlook = GeomagLocation(60.0).outlook()
 
-        assertThat(outlook.scaleScores).hasSize(31)
+        assertThat(outlook.scale).hasSize(31)
+        assertThat(outlook.scale.first().first).isEqualTo(50.0)
+        assertThat(outlook.scale.last().first).isEqualTo(80.0)
     }
 
     @Test

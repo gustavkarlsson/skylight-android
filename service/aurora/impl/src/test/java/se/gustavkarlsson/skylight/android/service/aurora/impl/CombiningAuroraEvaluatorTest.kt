@@ -24,6 +24,7 @@ import se.gustavkarlsson.skylight.android.service.weather.Weather
 import se.gustavkarlsson.skylight.android.service.weather.WeatherForecast
 import se.gustavkarlsson.skylight.android.service.weather.score
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 class CombiningAuroraEvaluatorTest {
@@ -142,6 +143,20 @@ class CombiningAuroraEvaluatorTest {
         val outlook = CombiningAuroraEvaluator.outlook(report(), forecast(), selectedTime = null, now = NOW)
 
         assertThat(outlook?.sufficientKp).isNotNull()
+    }
+
+    @Test
+    fun outlookHasNoSelectedTimeForNow() {
+        val outlook = CombiningAuroraEvaluator.outlook(report(), forecast(), selectedTime = null, now = NOW)
+
+        assertThat(outlook?.selectedTime).isNull()
+    }
+
+    @Test
+    fun outlookSnapsTheSelectedTimeToTheGrid() {
+        val outlook = CombiningAuroraEvaluator.outlook(report(), forecast(), selectedTime = NOW + 40.minutes, now = NOW)
+
+        assertThat(outlook?.selectedTime).isEqualTo(NOW + 1.hours)
     }
 
     private fun evaluate(kpIndex: Double, geomagLocation: Double, darkness: Double, weather: Double) =

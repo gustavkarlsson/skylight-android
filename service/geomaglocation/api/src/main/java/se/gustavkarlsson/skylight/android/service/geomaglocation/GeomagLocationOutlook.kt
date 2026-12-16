@@ -12,20 +12,20 @@ public data class GeomagLocationOutlook(
      */
     public val latitude: Double,
     /**
-     * The score at each whole degree of the latitude scale (50..80).
+     * The score at each whole degree of the latitude scale (50..80), as (degree, score) pairs.
      */
-    public val scaleScores: List<Score>,
+    public val scale: List<Pair<Double, Score>>,
     public val bestLatitude: Int,
 )
 
 public fun GeomagLocation.outlook(): GeomagLocationOutlook {
-    val scores = LATITUDE_SCALE.associateWith { latitude ->
-        GeomagLocation(latitude.toDouble()).score()
+    val scale = LATITUDE_SCALE.map { degree ->
+        degree.toDouble() to GeomagLocation(degree.toDouble()).score()
     }
     return GeomagLocationOutlook(
         latitude = abs(latitude),
-        scaleScores = scores.values.toList(),
-        bestLatitude = scores.maxBy { it.value }.key,
+        scale = scale,
+        bestLatitude = scale.maxBy { it.second }.first.toInt(),
     )
 }
 

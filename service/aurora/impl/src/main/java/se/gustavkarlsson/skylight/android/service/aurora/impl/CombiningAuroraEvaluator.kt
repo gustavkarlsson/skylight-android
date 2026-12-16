@@ -64,6 +64,7 @@ internal object CombiningAuroraEvaluator : AuroraEvaluator {
         return AuroraOutlook(
             combined = combineScores(factorScores),
             factorScores = factorScores,
+            selectedTime = if (selectedIndex == 0) null else selectedInstant,
             kpIndex = (forecast?.kpIndex ?: KpIndexForecast(emptyList()))
                 .outlook(current.kpIndex, now, selectedInstant),
             geomagLocation = current.geomagLocation.outlook(),

@@ -28,9 +28,9 @@ internal sealed interface FactorChart {
     data class KpIndex(
         val value: Double,
         /**
-         * The score at each whole Kp index from 0 to 9.
+         * The score at each whole Kp index from 0 to 9, as (index, score) pairs.
          */
-        val scaleScores: List<Double>,
+        val scale: List<Pair<Double, Double>>,
         /**
          * The lowest Kp index that gives a fair score at the place, or null if none does.
          */
@@ -78,13 +78,10 @@ internal sealed interface FactorChart {
          */
         val latitude: Double,
         /**
-         * The score at each whole degree of [LATITUDE_SCALE].
+         * The score at each whole degree of the latitude scale, as (degree, score) pairs.
          */
-        val scaleScores: List<Double>,
+        val scale: List<Pair<Double, Double>>,
         val bestLatitude: Int,
         val isCurrentLocation: Boolean,
     ) : FactorChart
 }
-
-internal val KP_INDEX_SCALE = 0..9
-internal val LATITUDE_SCALE = 50..80

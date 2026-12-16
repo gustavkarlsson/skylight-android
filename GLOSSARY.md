@@ -22,6 +22,10 @@ The chance the user has asked to be notified at: low, medium, or high.
 
 The four factors' values at a single instant.
 
+## forecast
+
+One factor's values over a time range, from which the factor's value at any instant can be interpolated.
+
 ## forecast report
 
 The factors' values over a time range, from which a report can be interpolated at any instant.

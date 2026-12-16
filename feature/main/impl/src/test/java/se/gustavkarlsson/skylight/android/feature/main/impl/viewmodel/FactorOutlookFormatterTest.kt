@@ -40,7 +40,7 @@ class FactorOutlookFormatterTest {
         val chart = formatter.format(OUTLOOK, NOW, isCurrentLocation = false).kpIndex!!.chart as FactorChart.KpIndex
 
         assertThat(chart.value).isEqualTo(3.3)
-        assertThat(chart.scaleScores).containsExactly(0.1, 0.2)
+        assertThat(chart.scale).containsExactly(0.0 to 0.1, 1.0 to 0.2)
         assertThat(chart.sufficientValue).isEqualTo(4.0)
         assertThat(chart.blocks).containsExactly(FactorChart.KpIndex.Block(value = 3.0, score = 0.5, isPast = false))
     }
@@ -90,13 +90,14 @@ class FactorOutlookFormatterTest {
         val OUTLOOK = AuroraOutlook(
             combined = CombinedScore(Score(0.5), limitingFactor = null),
             factorScores = FactorScores(Score(0.1), Score(0.2), Score(0.3), Score(0.4)),
+            selectedTime = null,
             kpIndex = KpIndexOutlook(
                 value = 3.3,
-                scaleScores = listOf(Score(0.1), Score(0.2)),
+                scale = listOf(0.0 to Score(0.1), 1.0 to Score(0.2)),
                 blocks = listOf(KpIndexOutlook.Block(NOW, 3.0, Score(0.5), isPast = false)),
                 risingPeak = KpIndexOutlook.RisingPeak(NOW + 1.hours, 5.0),
             ),
-            geomagLocation = GeomagLocationOutlook(latitude = 65.0, scaleScores = emptyList(), bestLatitude = 67),
+            geomagLocation = GeomagLocationOutlook(latitude = 65.0, scale = emptyList(), bestLatitude = 67),
             darkness = DarknessOutlook(
                 elevations = listOf(DarknessOutlook.Elevation(NOW, 10.0)),
                 darkEnoughElevation = -8.0,

@@ -125,7 +125,7 @@ internal class StateToViewStateMapper @Inject constructor(
         val forecast = state.selectedForecastReport?.toAuroraForecastReport()
         val current = state.selectedAuroraReport.toCompleteAuroraReport()
         val outlook = current?.let { auroraEvaluator.outlook(it, forecast, state.selectedTime, now) }
-        val selectedTime = outlook?.timeline?.entries?.get(outlook.timeline.selectedIndex)?.time
+        val selectedTime = outlook?.selectedTime
         val report = selectedTime?.let { forecast?.atTime(it) }?.toLoadable()
             ?: state.selectedAuroraReport
         val timeText = timeLabelFormatter.format(selectedTime)
