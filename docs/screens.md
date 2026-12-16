@@ -32,7 +32,7 @@ internal class SettingsScreenRenderer @Inject constructor(
         val viewState by viewModel.state.collectAsLifecycleAwareState()
         Content(
             notificationLevelText = textRef(viewState.triggerLevelText),
-            onTriggerLevelChanged = viewModel::onTriggerLevelChanged,
+            onTriggerLevelChanged = viewState.onTriggerLevelChanged,
             onBackClicked = { navigator.closeScreen() }, // debt: navigation belongs in the view model
         )
     }

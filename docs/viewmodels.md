@@ -11,43 +11,57 @@ The view model **prepares presentable state**, and the renderer is a **dumb wiri
 
 A renderer that decides *what* to show or *where* to navigate is doing the view model's job.
 
-> **Debt to migrate:** the simple screens (`settings`, `about`) still trigger navigation (`navigator.goTo(AboutScreen())`, `navigator.closeScreen()`) from their renderers rather than their view models. This rule is absolute — migrate them.
+> **Debt to migrate:** most renderers still trigger navigation (`navigator.goTo(...)`, `navigator.closeScreen()`) from the renderer rather than their view model. This rule is absolute — migrate them.
 
 ## Two shapes
 
-Pick the shape by the screen's complexity. Both expose presentable state as a `StateFlow<ViewState>`.
+Pick the shape by the screen's complexity. Both expose presentable state as a `StateFlow<ViewState>`, and both put every user action on the view state as a callback (see [Callbacks](#callbacks)). The shapes differ only in how the state is produced, never in how the renderer calls back.
 
 ### Thin view model
 
 For a screen whose state is a straightforward mapping of one or two injected sources. No `Store`; the view model maps a repository stream to `ViewState`:
 
-- `SettingsViewModel` maps `settingsRepository.stream()` to `ViewState`, then `stateIn(viewModelScope, SharingStarted.WhileSubscribed(), ViewState.INITIAL)`, and exposes one `fun onX(...)` per user action.
+- `SettingsViewModel` maps `settingsRepository.stream()` to `ViewState`, then `stateIn(viewModelScope, SharingStarted.WhileSubscribed(), ViewState.INITIAL)`.
 - `AboutViewModel` just exposes injected values (`@VersionCode`, `@VersionName`) and a `BuildConfig` flag; it has no `StateFlow` because nothing changes.
 
 ### Store-backed view model
 
-For a screen with substantial state, events, and side effects (`main`). The state machine lives in a `Store<State>` (the `conveyor` library) and is mapped to `ViewState`:
+For a screen with substantial state and side effects (`main`). The state machine lives in a `Store<State>` (the `conveyor` library):
 
-- `MainViewModel` takes `Store<State>`, a `StateToViewStateMapper`, an `EventHandler`, and `Navigator`. `init` starts the store and may trigger navigation once a ready state arrives; `state` is `store.state.mapState { mapper.map(it) }`; a single `onEvent(event: Event)` forwards to the handler.
+- `MainViewModel` takes `Store<State>` and `Navigator`. `init` starts the store and may trigger navigation once a ready state arrives; `state` is `store.state.mapState { buildViewState(it) }`, where a private `buildViewState` turns `State` into presentable `ViewState`, attaching the view model's stable callbacks.
 
-The store-backed split, each in its own file under `viewmodel/` and unit-tested: `State` is the domain state machine; `StateToViewStateMapper` turns it into presentable `ViewState`; `EventHandler` performs the side effects each `Event` asks for.
+`State` is the domain state machine, unit-tested under `viewmodel/`. The `State → ViewState` mapping lives in the view model; its formatting is factored into small, unit-tested formatters (see [Presentable state](#presentable-state)).
 
 ## Presentable state
 
 - `ViewState` is an `internal` data class or sealed interface in the `impl` module.
 - Every user-facing string is a `TextRef` (`com.ioki.textref`), built with `TextRef.stringRes(...)`, `TextRef.string(...)`, or `TextRef.pluralsRes(...)` — never a `String` the renderer would assemble or format. The renderer resolves it with `textRef(...)` (see [screens.md](screens.md)).
-- Where formatting is non-trivial, put it in a small, unit-tested formatter the view model or mapper uses: `TriggerLevel.shortText`, `TimeLabelFormatter`, `FactorOutlookFormatter`.
+- Where formatting is non-trivial, put it in a small, unit-tested formatter the view model uses: `TriggerLevel.shortText`, `TimeLabelFormatter`, `FactorOutlookFormatter`.
 
-## Events
+## Callbacks
 
-- Thin view models expose one `fun onX(...)` per action (`SettingsViewModel.onTriggerLevelChanged`).
-- Store-backed view models expose one `onEvent(event: Event)` with a sealed `Event` hierarchy. `ViewState` may embed the `Event` a control should fire, so the renderer stays dumb: `TimeSliderState.selectEarlier: Event.SelectTime?`, which the renderer turns into `onEvent(it)`. Use `Event.Noop` where a control is shown but does nothing.
+Every user action is a callback on the view state, not a method the renderer calls. The renderer reads callbacks off the state and passes them down; it never reaches into the view model.
+
+- Name a callback `onX` and type it as a function on `ViewState` (or a nested view-state type): `SettingsViewState.onTriggerLevelChanged: (TriggerLevel) -> Unit`, `TimeSliderState.onSelectEarlier: (() -> Unit)?`.
+- A callback must have **stable identity**, so rebuilding `ViewState` doesn't recompose its controls. Declare it as a `private val`, initialized once, whose initializer is the lambda body (or a captured function reference) — never allocate a lambda or reference inside the state mapping:
+
+  ```kotlin
+  private val onTriggerLevelChanged: (TriggerLevel) -> Unit = { triggerLevel ->
+      viewModelScope.launch { settingsRepository.setNotificationTriggerLevel(triggerLevel) }
+  }
+  ```
+
+- If a callback needs the current state, it reads it when invoked (the store's state, or a current value), not from a captured snapshot — it is initialized once.
+- `null` means the action is **not applicable** (for example the time slider's "earlier" button at the first time), not "disabled". There is no inert/no-op callback; a preview that needs one passes `{}`.
+- What a callback does is the view model's business: repository writes, store mutations, and navigation all happen here.
+
+> **Debt to migrate:** the code predates this rule — thin view models expose `fun onX(...)` methods instead of callbacks on state; `main` routes actions through a sealed `Event` hierarchy (`EventHandler` + `StateToViewStateMapper`) instead of `buildViewState` + stable callbacks; some actions carry an `Activity` inside an `Event`; and `GooglePlayServices` exposes a `success: Flow<Unit>` the renderer collects to navigate. Migrate all of these to callbacks on state.
 
 ## Navigation
 
 The view model owns navigation, so navigation decisions are testable and the renderer stays dumb:
 
-- Inject `Navigator` (`:core:navigation:api`) into the view model and trigger `goTo`/`closeScreen`/`setBackstack` from `init` or from event handling.
+- Inject `Navigator` (`:core:navigation:api`) into the view model and trigger `goTo`/`closeScreen`/`setBackstack` from `init` or from a callback.
 - A navigation rule that is more than a one-liner is a pure function in the `viewmodel/` package, unit-tested: `shouldOpenPlaceSelectOnStart(...)` and `Navigator.openPlaceSelect()` in `main`.
 
 `Navigator` is `@ActivityRetainedScoped`; `ViewModelComponent` is a child of `ActivityRetainedComponent`, so view models may inject it, but singletons and background work may not (see [architecture.md](architecture.md)).
