@@ -1,11 +1,19 @@
 package se.gustavkarlsson.skylight.android.feature.intro.impl
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Button
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -18,8 +26,8 @@ import se.gustavkarlsson.skylight.android.core.navigation.Screen
 import se.gustavkarlsson.skylight.android.core.navigation.Screen.ScreenId
 import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
 import se.gustavkarlsson.skylight.android.core.navigation.goTo
+import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
 import se.gustavkarlsson.skylight.android.core.ui.compose.FullScreenDialog
-import se.gustavkarlsson.skylight.android.core.ui.compose.FullScreenDialogActions
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
 import se.gustavkarlsson.skylight.android.feature.privacypolicy.PrivacyPolicyScreen
 import javax.inject.Inject
@@ -74,13 +82,35 @@ private fun Content(
         },
         title = { Text(stringResource(R.string.intro_title)) },
         body = { Text(stringResource(R.string.intro_desc)) },
-        actions = {
-            FullScreenDialogActions(
-                primaryText = stringResource(R.string.intro_continue),
-                onPrimaryClick = onContinueClicked,
-                secondaryText = stringResource(CoreR.string.privacy_policy),
-                onSecondaryClick = onPrivacyPolicyClicked,
+        background = {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(400.dp)
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                Colors.primary.copy(alpha = 0.32f),
+                                Colors.tertiary.copy(alpha = 0.16f),
+                                Color.Transparent,
+                            ),
+                        ),
+                    ),
             )
+        },
+        actions = {
+            Button(
+                onClick = onContinueClicked,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
+            ) {
+                Text(stringResource(R.string.intro_continue))
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+            TextButton(onClick = onPrivacyPolicyClicked) {
+                Text(stringResource(CoreR.string.privacy_policy))
+            }
         },
     )
 }
