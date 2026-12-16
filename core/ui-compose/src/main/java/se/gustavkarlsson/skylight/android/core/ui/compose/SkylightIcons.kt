@@ -53,6 +53,8 @@ public object SkylightIcons {
 
     @DrawableRes public val Settings: Int = R.drawable.ic_settings
 
+    @DrawableRes public val Share: Int = R.drawable.ic_share
+
     @DrawableRes public val StarFilled: Int = R.drawable.ic_star_filled
 
     @DrawableRes public val Waves: Int = R.drawable.ic_waves

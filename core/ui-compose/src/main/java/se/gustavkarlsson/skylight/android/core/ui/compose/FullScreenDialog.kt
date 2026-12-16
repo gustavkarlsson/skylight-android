@@ -4,6 +4,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -44,6 +45,7 @@ import androidx.compose.ui.unit.dp
  * scrollable column.
  *
  * @param contentPadding extra padding, such as from an enclosing scaffold. System bar insets are already handled.
+ * @param background an optional decoration drawn behind the content, e.g. a gradient glow.
  * @param snackbarHostState shows snackbars from this state, styled as errors.
  */
 @Composable
@@ -54,9 +56,12 @@ public fun FullScreenDialog(
     title: @Composable () -> Unit,
     body: @Composable () -> Unit,
     actions: @Composable ColumnScope.() -> Unit = {},
+    background: @Composable BoxScope.() -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     Box(modifier = modifier.fillMaxSize().background(Colors.background)) {
+        background()
+
         Column(
             modifier = Modifier
                 .matchParentSize()
