@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="intro_title">Välkommen till Skylight</string>
-    <string name="intro_desc">Skylight hjälper dig att upptäcka norrsken genom att
-		titta på olika faktorer som plats, väder och tid på dygnet.
-		\n\nAppen kan meddela dig när chansen blir tillräkligt hög.</string>
+    <string name="intro_desc">Skylight talar om när du kan se norrsken, baserat på din plats, väder och tid på dygnet.\n\nAppen kan meddela dig när chansen blir tillräckligt hög.</string>
     <string name="intro_continue">Fortsätt</string>
 </resources>

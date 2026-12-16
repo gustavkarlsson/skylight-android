@@ -91,7 +91,7 @@ private fun Content(
                         Brush.verticalGradient(
                             colors = listOf(
                                 Colors.primary.copy(alpha = 0.32f),
-                                Colors.tertiary.copy(alpha = 0.16f),
+                                Colors.primary.copy(alpha = 0.10f),
                                 Color.Transparent,
                             ),
                         ),

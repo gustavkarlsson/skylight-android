@@ -113,12 +113,12 @@ private fun Content(
             Spacer(Modifier.height(10.dp))
             Surface(
                 shape = RoundedCornerShape(50),
-                color = Colors.material.primaryContainer,
+                color = Colors.material.surfaceContainerHigh,
             ) {
                 Text(
                     text = stringResource(R.string.about_version, versionName),
                     style = Typography.labelLarge,
-                    color = Colors.material.onPrimaryContainer,
+                    color = Colors.onSurface,
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
                 )
             }
