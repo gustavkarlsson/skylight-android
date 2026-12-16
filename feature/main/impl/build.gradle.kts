@@ -13,7 +13,6 @@ dependencies {
     implementation(project(":core:ui-compose"))
     implementation(project(":feature:main:api"))
     implementation(project(":feature:placeselect:api"))
-    implementation(project(":feature:settings:api"))
     implementation(project(":service:aurora:api"))
     implementation(project(":service:chance"))
     implementation(project(":service:darkness:api"))

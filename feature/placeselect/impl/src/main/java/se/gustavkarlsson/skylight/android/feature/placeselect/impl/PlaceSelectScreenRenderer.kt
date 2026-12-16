@@ -67,6 +67,7 @@ import se.gustavkarlsson.skylight.android.core.ui.compose.collectAsLifecycleAwar
 import se.gustavkarlsson.skylight.android.core.ui.compose.textRef
 import se.gustavkarlsson.skylight.android.feature.placesearch.PlaceSearchScreen
 import se.gustavkarlsson.skylight.android.feature.placeselect.PlaceSelectScreen
+import se.gustavkarlsson.skylight.android.feature.settings.SettingsScreen
 import se.gustavkarlsson.skylight.android.service.aurora.CombinedScore
 import se.gustavkarlsson.skylight.android.service.aurora.Factor
 import se.gustavkarlsson.skylight.android.service.chance.Chance
@@ -94,6 +95,7 @@ internal class PlaceSelectScreenRenderer @Inject constructor(
             onDelete = viewModel::onDelete,
             onReorder = viewModel::onReorder,
             onDismissDialog = viewModel::onDismissDialog,
+            onSettingsClick = { navigator.goTo(SettingsScreen()) },
         )
     }
 }
@@ -126,6 +128,7 @@ private fun PreviewContent() {
             onDelete = {},
             onReorder = {},
             onDismissDialog = {},
+            onSettingsClick = {},
         )
     }
 }
@@ -201,10 +204,19 @@ private fun Content(
     onDelete: (Place.Saved) -> Unit,
     onReorder: (List<PlaceId.Saved>) -> Unit,
     onDismissDialog: () -> Unit,
+    onSettingsClick: () -> Unit,
 ) {
     FullScreenScaffold(
         onBackClick = onBackClick,
         title = { Text(stringResource(R.string.places)) },
+        actions = {
+            IconButton(onClick = onSettingsClick) {
+                Icon(
+                    painter = painterResource(SkylightIcons.Settings),
+                    contentDescription = stringResource(CoreR.string.settings),
+                )
+            }
+        },
     ) { contentPadding ->
         val savedItems = remember { mutableStateListOf<PlaceItem>() }
         LaunchedEffect(state.items) {

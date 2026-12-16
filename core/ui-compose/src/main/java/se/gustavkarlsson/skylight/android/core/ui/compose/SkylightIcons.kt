@@ -45,6 +45,8 @@ public object SkylightIcons {
 
     @DrawableRes public val PrivacyTip: Int = R.drawable.ic_privacy_tip
 
+    @DrawableRes public val RestartAlt: Int = R.drawable.ic_restart_alt
+
     @DrawableRes public val Save: Int = R.drawable.ic_save
 
     @DrawableRes public val Search: Int = R.drawable.ic_search
@@ -52,6 +54,8 @@ public object SkylightIcons {
     @DrawableRes public val Settings: Int = R.drawable.ic_settings
 
     @DrawableRes public val StarFilled: Int = R.drawable.ic_star_filled
+
+    @DrawableRes public val Waves: Int = R.drawable.ic_waves
 
     @DrawableRes public val Warning: Int = R.drawable.ic_warning
 }

@@ -3,9 +3,9 @@
     <string name="right_now">Just nu</string>
     <string name="time_today">Idag %s</string>
     <string name="time_tomorrow">Imorgon %s</string>
-    <string name="time_best">Bäst: %s</string>
     <string name="time_earlier">Tidigare</string>
     <string name="time_later">Senare</string>
+    <string name="time_reset">Tillbaka till nu</string>
     <string name="time_slider">Tid</string>
     <string name="open_settings">Öppna Appinformation</string>
     <string name="grant_permission">Ge behörighet</string>
@@ -31,8 +31,9 @@
     <string name="factor_kp_index_takeaway_high">Aktiviteten är hög, så norrskenet kan bli starkt.</string>
     <string name="factor_kp_index_value">Kp %s</string>
     <string name="factor_loading">Laddar</string>
-    <string name="factor_limiting">Begränsande faktor</string>
-    <string name="factor_collapse">Fäll ihop</string>
+    <string name="factor_limiting_summary">%1$s är begränsande</string>
+    <string name="conditions_good">Förhållandena ser bra ut</string>
+    <string name="factor_close">Stäng</string>
     <string name="factor_description_heading">Vad det betyder</string>
     <string name="factor_weather_title">Väder</string>
     <string name="factor_weather_desc">Dåligt väder kan blockera sikten och göra det svårt att se

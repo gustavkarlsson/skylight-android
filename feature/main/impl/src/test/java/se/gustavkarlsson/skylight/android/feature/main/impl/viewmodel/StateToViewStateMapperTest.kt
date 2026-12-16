@@ -92,16 +92,34 @@ class StateToViewStateMapperTest {
     }
 
     @Test
-    fun sheetHasTheLimitingAndTheSelectedFactor() {
-        assertThat(map(LOADED, selectedFactor = null).factorSheet)
-            .isEqualTo(FactorSheetState(limitingFactor = Factor.KP_INDEX, openFactor = null))
-        assertThat(map(LOADED, selectedFactor = Factor.WEATHER).factorSheet)
-            .isEqualTo(FactorSheetState(limitingFactor = Factor.KP_INDEX, openFactor = Factor.WEATHER))
+    fun detailsHaveTheLimitingAndTheSelectedFactor() {
+        assertThat(map(LOADED, selectedFactor = null).factorDetails)
+            .isEqualTo(FactorDetailsState(limitingFactor = Factor.KP_INDEX, openFactor = null))
+        assertThat(map(LOADED, selectedFactor = Factor.WEATHER).factorDetails)
+            .isEqualTo(FactorDetailsState(limitingFactor = Factor.KP_INDEX, openFactor = Factor.WEATHER))
     }
 
     @Test
     fun nothingIsLimitingWhileLoading() {
-        assertThat(map(LOADED.copy(darkness = Loading)).factorSheet.limitingFactor).isNull()
+        assertThat(map(LOADED.copy(darkness = Loading)).factorDetails.limitingFactor).isNull()
+    }
+
+    @Test
+    fun combinedScoreIsSurfaced() {
+        assertThat(map(LOADED).score).isNotNull().isCloseTo(0.5, 0.0001)
+    }
+
+    @Test
+    fun timeTextIsRightNowWhenNoTimeIsSelected() {
+        assertThat(map(LOADED).timeText).isEqualTo(TextRef.stringRes(R.string.right_now))
+    }
+
+    @Test
+    fun timeSliderOnlyHasNowWhileLoading() {
+        val slider = map(LOADED.copy(darkness = Loading)).timeSlider
+
+        assertThat(slider.times).isEqualTo(listOf(null))
+        assertThat(slider.scores).isEqualTo(listOf(null))
     }
 
     @Test

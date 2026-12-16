@@ -34,11 +34,19 @@ internal data class AppBarState(val title: TextRef)
 internal sealed interface ContentState {
     data class PlaceSelected(
         val chanceText: TextRef,
+        /**
+         * The combined aurora score (0..1), or null while it's unknown.
+         */
+        val score: Double?,
+        /**
+         * The selected time, such as "Today 23:00" or "Right now".
+         */
+        val timeText: TextRef,
         val errorBannerData: BannerData?,
         val notificationsButtonState: ToggleButtonState,
         val factorItems: List<FactorItem>,
-        val factorSheet: FactorSheetState,
-        val timeSlider: TimeSliderState?,
+        val factorDetails: FactorDetailsState,
+        val timeSlider: TimeSliderState,
         val onNotificationClickedEvent: Event,
     ) : ContentState
 
@@ -72,10 +80,6 @@ internal data class TimeSliderState(
      * The index in [times] with the best score, or null if no time has any score.
      */
     val bestIndex: Int?,
-    /**
-     * The time at [bestIndex], or null if there is none.
-     */
-    val bestLabel: TextRef?,
     val dayLabels: List<DayLabel>,
 ) {
     /**
@@ -89,9 +93,9 @@ internal data class TimeSliderState(
     val selectLater: Event.SelectTime? get() = selectIndex(selectedIndex + 1)
 
     /**
-     * Selects the time with the best score, or null if there is none.
+     * Goes back to now, or null if it's already selected.
      */
-    val selectBest: Event.SelectTime? get() = bestIndex?.let { selectIndex(it) }
+    val selectNow: Event.SelectTime? get() = if (selectedIndex != 0) selectIndex(0) else null
 
     private fun selectIndex(index: Int): Event.SelectTime? =
         if (index in times.indices) Event.SelectTime(times[index]) else null
