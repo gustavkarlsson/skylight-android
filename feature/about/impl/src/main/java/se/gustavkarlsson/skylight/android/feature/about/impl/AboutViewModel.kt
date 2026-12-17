@@ -1,5 +1,6 @@
 package se.gustavkarlsson.skylight.android.feature.about.impl
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -15,16 +16,17 @@ internal class AboutViewModel @Inject constructor(
     private val navigator: Navigator,
 ) : ViewModel() {
 
-    private val onBackClicked: () -> Unit = { navigator.closeScreen() }
-
     val state = ViewState(
         versionName = versionName,
         versionCode = versionCode,
         showVersionCode = BuildConfig.DEVELOP,
-        onBackClicked = onBackClicked,
+        onBackClicked = ::onBackClicked,
     )
+
+    private fun onBackClicked() = navigator.closeScreen()
 }
 
+@Immutable
 internal data class ViewState(
     val versionName: String,
     val versionCode: Int,

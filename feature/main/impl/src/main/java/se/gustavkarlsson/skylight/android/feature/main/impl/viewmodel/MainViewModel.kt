@@ -54,52 +54,18 @@ internal class MainViewModel @Inject constructor(
     private var timeSliderSelectedIndex: Int = 0
 
     private val callbacks = ViewStateCallbacks(
-        onNotificationClicked = {
-            viewModelScope.launch {
-                (store.state.value as? State.Ready)?.let { state ->
-                    val enabled = state.selectedPlace.id in state.settings.placeIdsWithNotification
-                    settingsRepository.setPlaceNotification(state.selectedPlace.id, !enabled)
-                }
-            }
-        },
-        onSelectFactor = { factor ->
-            store.issue { stateFlow ->
-                stateFlow.update {
-                    when (this) {
-                        is State.Loading -> copy(selectedFactor = factor.takeUnless { it == selectedFactor })
-                        is State.Ready -> copy(selectedFactor = factor.takeUnless { it == selectedFactor })
-                    }
-                }
-            }
-        },
-        onCloseFactorDetails = { selectFactor(null) },
+        onNotificationClicked = ::onNotificationClicked,
+        onSelectFactor = ::onSelectFactor,
+        onCloseFactorDetails = ::onCloseFactorDetails,
         onSelectTime = ::selectTime,
-        onSelectEarlier = { selectTimeAt(timeSliderSelectedIndex - 1) },
-        onSelectLater = { selectTimeAt(timeSliderSelectedIndex + 1) },
-        onSelectNow = { selectTimeAt(0) },
-        onOpenPlaceSelect = { navigator.openPlaceSelect() },
-        onRequestLocationPermission = { activity ->
-            viewModelScope.launch {
-                permissionRequester.request(activity, Permission.Location)
-                if (permissionChecker.permissions.value[Permission.Location] != Access.Granted) {
-                    navigator.openPlaceSelect()
-                }
-            }
-        },
-        onResolveLocationSettings = { activity ->
-            viewModelScope.launch {
-                val resolution = locationSettingsResolver.resolve(activity)
-                if (resolution != Resolution.Offered) {
-                    logError { "Could not offer location settings resolution" }
-                }
-            }
-        },
-        onSelectCurrentPlace = {
-            viewModelScope.launch { selectedPlaceRepository.set(PlaceId.Current) }
-        },
-        onTurnOffNotifications = {
-            viewModelScope.launch { settingsRepository.setPlaceNotification(PlaceId.Current, false) }
-        },
+        onSelectEarlier = ::onSelectEarlier,
+        onSelectLater = ::onSelectLater,
+        onSelectNow = ::onSelectNow,
+        onOpenPlaceSelect = ::onOpenPlaceSelect,
+        onRequestLocationPermission = ::onRequestLocationPermission,
+        onResolveLocationSettings = ::onResolveLocationSettings,
+        onSelectCurrentPlace = ::onSelectCurrentPlace,
+        onTurnOffNotifications = ::onTurnOffNotifications,
     )
 
     val state: StateFlow<ViewState> = store.state.mapState { buildViewState(it) }
@@ -108,7 +74,63 @@ internal class MainViewModel @Inject constructor(
      * Re-reads permissions when the screen returns to the foreground. Lifecycle-driven, so it lives on the view model
      * rather than on a specific [ViewState].
      */
-    val onRefreshLocationPermission: () -> Unit = { permissionChecker.refresh() }
+    fun onRefreshLocationPermission() = permissionChecker.refresh()
+
+    private fun onNotificationClicked() {
+        viewModelScope.launch {
+            (store.state.value as? State.Ready)?.let { state ->
+                val enabled = state.selectedPlace.id in state.settings.placeIdsWithNotification
+                settingsRepository.setPlaceNotification(state.selectedPlace.id, !enabled)
+            }
+        }
+    }
+
+    private fun onSelectFactor(factor: Factor) {
+        store.issue { stateFlow ->
+            stateFlow.update {
+                when (this) {
+                    is State.Loading -> copy(selectedFactor = factor.takeUnless { it == selectedFactor })
+                    is State.Ready -> copy(selectedFactor = factor.takeUnless { it == selectedFactor })
+                }
+            }
+        }
+    }
+
+    private fun onCloseFactorDetails() = selectFactor(null)
+
+    private fun onSelectEarlier() = selectTimeAt(timeSliderSelectedIndex - 1)
+
+    private fun onSelectLater() = selectTimeAt(timeSliderSelectedIndex + 1)
+
+    private fun onSelectNow() = selectTimeAt(0)
+
+    private fun onOpenPlaceSelect() = navigator.openPlaceSelect()
+
+    private fun onRequestLocationPermission(activity: FragmentActivity) {
+        viewModelScope.launch {
+            permissionRequester.request(activity, Permission.Location)
+            if (permissionChecker.permissions.value[Permission.Location] != Access.Granted) {
+                navigator.openPlaceSelect()
+            }
+        }
+    }
+
+    private fun onResolveLocationSettings(activity: Activity) {
+        viewModelScope.launch {
+            val resolution = locationSettingsResolver.resolve(activity)
+            if (resolution != Resolution.Offered) {
+                logError { "Could not offer location settings resolution" }
+            }
+        }
+    }
+
+    private fun onSelectCurrentPlace() {
+        viewModelScope.launch { selectedPlaceRepository.set(PlaceId.Current) }
+    }
+
+    private fun onTurnOffNotifications() {
+        viewModelScope.launch { settingsRepository.setPlaceNotification(PlaceId.Current, false) }
+    }
 
     private fun buildViewState(state: State): ViewState {
         val viewState = mapper.map(state, callbacks)

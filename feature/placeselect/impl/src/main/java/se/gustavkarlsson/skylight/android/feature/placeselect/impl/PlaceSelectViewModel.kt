@@ -1,5 +1,6 @@
 package se.gustavkarlsson.skylight.android.feature.placeselect.impl
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ioki.textref.TextRef
@@ -54,21 +55,29 @@ internal class PlaceSelectViewModel @Inject constructor(
 
     private val placeToEdit = MutableStateFlow<Place?>(null)
 
-    private val onClickPlace: (Place) -> Unit = { place ->
+    private fun onClickPlace(place: Place) {
         viewModelScope.launch {
             selectedPlaceRepository.set(place.id)
             // Idempotent, so that double clicks don't close the screen below
             navigator.update { backstack -> backstack.dropLastWhile { it is PlaceSelectScreen } }
         }
     }
-    private val onBackClick: () -> Unit = { navigator.closeScreen() }
-    private val onAddPlaceClick: () -> Unit = { navigator.goTo(PlaceSearchScreen()) }
-    private val onSettingsClick: () -> Unit = { navigator.goTo(SettingsScreen()) }
-    private val onReorder: (List<PlaceId.Saved>) -> Unit = { ids ->
+
+    private fun onBackClick() = navigator.closeScreen()
+
+    private fun onAddPlaceClick() = navigator.goTo(PlaceSearchScreen())
+
+    private fun onSettingsClick() = navigator.goTo(SettingsScreen())
+
+    private fun onReorder(ids: List<PlaceId.Saved>) {
         viewModelScope.launch { placesRepository.reorder(ids) }
     }
-    private val onClickEdit: (Place) -> Unit = { place -> placeToEdit.value = place }
-    private val onSave: (Place, String, Boolean) -> Unit = { place, name, notifications ->
+
+    private fun onClickEdit(place: Place) {
+        placeToEdit.value = place
+    }
+
+    private fun onSave(place: Place, name: String, notifications: Boolean) {
         placeToEdit.value = null
         viewModelScope.launch {
             if (place is Place.Saved) {
@@ -77,11 +86,15 @@ internal class PlaceSelectViewModel @Inject constructor(
             settingsRepository.setPlaceNotification(place.id, notifications)
         }
     }
-    private val onDelete: (Place.Saved) -> Unit = { place ->
+
+    private fun onDelete(place: Place.Saved) {
         placeToEdit.value = null
         viewModelScope.launch { placesRepository.delete(place.id) }
     }
-    private val onDismissDialog: () -> Unit = { placeToEdit.value = null }
+
+    private fun onDismissDialog() {
+        placeToEdit.value = null
+    }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val currentLocationName: Flow<String?> = locationProvider.stream()
@@ -125,15 +138,15 @@ internal class PlaceSelectViewModel @Inject constructor(
                 chances = chances.mapValues { (_, chance) -> chance.toChanceSummary() },
             ),
             placeToEdit = placeToEdit,
-            onClickPlace = onClickPlace,
-            onBackClick = onBackClick,
-            onAddPlaceClick = onAddPlaceClick,
-            onSettingsClick = onSettingsClick,
-            onReorder = onReorder,
-            onClickEdit = onClickEdit,
-            onSave = onSave,
-            onDelete = onDelete,
-            onDismissDialog = onDismissDialog,
+            onClickPlace = ::onClickPlace,
+            onBackClick = ::onBackClick,
+            onAddPlaceClick = ::onAddPlaceClick,
+            onSettingsClick = ::onSettingsClick,
+            onReorder = ::onReorder,
+            onClickEdit = ::onClickEdit,
+            onSave = ::onSave,
+            onDelete = ::onDelete,
+            onDismissDialog = ::onDismissDialog,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), ViewState.INITIAL)
 
@@ -173,6 +186,7 @@ private fun Factor.toLimitingText(): TextRef = TextRef.stringRes(
     },
 )
 
+@Immutable
 internal data class ViewState(
     val items: List<PlaceItem>,
     val placeToEdit: Place?,

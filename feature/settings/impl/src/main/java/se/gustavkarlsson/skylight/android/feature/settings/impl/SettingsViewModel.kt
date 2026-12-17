@@ -1,5 +1,6 @@
 package se.gustavkarlsson.skylight.android.feature.settings.impl
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ioki.textref.TextRef
@@ -25,26 +26,29 @@ internal class SettingsViewModel @Inject constructor(
     private val navigator: Navigator,
 ) : ViewModel() {
 
-    private val onTriggerLevelChanged: (TriggerLevel) -> Unit = { triggerLevel ->
-        viewModelScope.launch { settingsRepository.setNotificationTriggerLevel(triggerLevel) }
-    }
-    private val onBackClicked: () -> Unit = { navigator.closeScreen() }
-    private val onAboutClicked: () -> Unit = { navigator.goTo(AboutScreen()) }
-    private val onPrivacyPolicyClicked: () -> Unit = { navigator.goTo(PrivacyPolicyScreen()) }
-
     val state: StateFlow<ViewState> = settingsRepository.stream()
         .map { settings ->
             ViewState(
                 triggerLevelText = settings.notificationTriggerLevel.shortText,
                 placesWithTriggerLevelText = createPlacesWithTriggerLevelText(settings),
                 triggerLevelItems = createTriggerLevelItems(settings.notificationTriggerLevel),
-                onTriggerLevelChanged = onTriggerLevelChanged,
-                onBackClicked = onBackClicked,
-                onAboutClicked = onAboutClicked,
-                onPrivacyPolicyClicked = onPrivacyPolicyClicked,
+                onTriggerLevelChanged = ::onTriggerLevelChanged,
+                onBackClicked = ::onBackClicked,
+                onAboutClicked = ::onAboutClicked,
+                onPrivacyPolicyClicked = ::onPrivacyPolicyClicked,
             )
         }
         .stateIn(viewModelScope, started = SharingStarted.WhileSubscribed(), ViewState.INITIAL)
+
+    private fun onTriggerLevelChanged(triggerLevel: TriggerLevel) {
+        viewModelScope.launch { settingsRepository.setNotificationTriggerLevel(triggerLevel) }
+    }
+
+    private fun onBackClicked() = navigator.closeScreen()
+
+    private fun onAboutClicked() = navigator.goTo(AboutScreen())
+
+    private fun onPrivacyPolicyClicked() = navigator.goTo(PrivacyPolicyScreen())
 }
 
 private fun createPlacesWithTriggerLevelText(settings: Settings): TextRef {
@@ -76,6 +80,7 @@ private val TriggerLevel.shortText: TextRef
         TriggerLevel.HIGH -> TextRef.stringRes(R.string.notify_at_high)
     }
 
+@Immutable
 internal data class ViewState(
     val triggerLevelText: TextRef,
     val placesWithTriggerLevelText: TextRef,

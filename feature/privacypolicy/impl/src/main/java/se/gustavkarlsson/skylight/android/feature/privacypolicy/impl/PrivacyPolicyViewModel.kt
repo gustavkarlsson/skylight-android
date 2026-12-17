@@ -1,5 +1,6 @@
 package se.gustavkarlsson.skylight.android.feature.privacypolicy.impl
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -11,13 +12,14 @@ internal class PrivacyPolicyViewModel @Inject constructor(
     private val navigator: Navigator,
 ) : ViewModel() {
 
-    private val onBackClicked: () -> Unit = { navigator.closeScreen() }
-
     val state = ViewState(
-        onBackClicked = onBackClicked,
+        onBackClicked = ::onBackClicked,
     )
+
+    private fun onBackClicked() = navigator.closeScreen()
 }
 
+@Immutable
 internal data class ViewState(
     val onBackClicked: () -> Unit,
 )
