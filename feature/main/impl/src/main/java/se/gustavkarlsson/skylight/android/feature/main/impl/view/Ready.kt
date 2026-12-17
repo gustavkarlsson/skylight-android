@@ -59,7 +59,7 @@ internal fun Ready(
                 )
             }
             is ContentState.RequiresLocationPermission.UseDialog -> {
-                val activity = LocalActivity.current as FragmentActivity
+                val activity = LocalActivity.current as? FragmentActivity
                 FullScreenDialog(
                     modifier = Modifier.consumeWindowInsets(paddingValues),
                     contentPadding = paddingValues,
@@ -69,7 +69,7 @@ internal fun Ready(
                     actions = {
                         FullScreenDialogActions(
                             primaryText = stringResource(R.string.grant_permission),
-                            onPrimaryClick = { state.onRequestLocationPermission(activity) },
+                            onPrimaryClick = { activity?.let { state.onRequestLocationPermission(it) } },
                             secondaryText = stringResource(R.string.location_permission_select_manually),
                             onSecondaryClick = state.onOpenPlaceSelect,
                         )
@@ -94,7 +94,7 @@ internal fun Ready(
                 )
             }
             is ContentState.RequiresLocationService -> {
-                val activity = requireNotNull(LocalActivity.current)
+                val activity = LocalActivity.current
                 FullScreenDialog(
                     modifier = Modifier.consumeWindowInsets(paddingValues),
                     contentPadding = paddingValues,
@@ -104,7 +104,7 @@ internal fun Ready(
                     actions = {
                         FullScreenDialogActions(
                             primaryText = stringResource(CoreR.string.enable),
-                            onPrimaryClick = { state.onResolveLocationSettings(activity) },
+                            onPrimaryClick = { activity?.let { state.onResolveLocationSettings(it) } },
                             secondaryText = stringResource(R.string.location_permission_select_manually),
                             onSecondaryClick = state.onOpenPlaceSelect,
                         )
