@@ -1,5 +1,6 @@
 package se.gustavkarlsson.skylight.android.feature.intro.impl
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -15,7 +16,7 @@ import se.gustavkarlsson.skylight.android.feature.privacypolicy.PrivacyPolicyScr
 
 @HiltViewModel(assistedFactory = IntroViewModel.Factory::class)
 internal class IntroViewModel @AssistedInject constructor(
-    @Assisted screen: IntroScreen,
+    @Assisted private val screen: IntroScreen,
     private val versionManager: RunVersionManager,
     private val navigator: Navigator,
 ) : ViewModel() {
@@ -25,20 +26,22 @@ internal class IntroViewModel @AssistedInject constructor(
         fun create(screen: IntroScreen): IntroViewModel
     }
 
-    private val onContinueClicked: () -> Unit = {
+    val state = ViewState(
+        onContinueClicked = ::onContinueClicked,
+        onPrivacyPolicyClicked = ::onPrivacyPolicyClicked,
+    )
+
+    private fun onContinueClicked() {
         viewModelScope.launch {
             versionManager.signalRunCompleted()
             navigator.setBackstack(screen.target)
         }
     }
-    private val onPrivacyPolicyClicked: () -> Unit = { navigator.goTo(PrivacyPolicyScreen()) }
 
-    val state = ViewState(
-        onContinueClicked = onContinueClicked,
-        onPrivacyPolicyClicked = onPrivacyPolicyClicked,
-    )
+    private fun onPrivacyPolicyClicked() = navigator.goTo(PrivacyPolicyScreen())
 }
 
+@Immutable
 internal data class ViewState(
     val onContinueClicked: () -> Unit,
     val onPrivacyPolicyClicked: () -> Unit,

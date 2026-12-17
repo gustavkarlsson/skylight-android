@@ -1,6 +1,7 @@
 package se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel
 
 import android.app.Activity
+import androidx.compose.runtime.Immutable
 import androidx.fragment.app.FragmentActivity
 import androidx.annotation.DrawableRes
 import com.ioki.textref.TextRef
@@ -8,9 +9,11 @@ import se.gustavkarlsson.skylight.android.service.aurora.Factor
 import se.gustavkarlsson.skylight.android.core.ui.compose.ToggleButtonState
 import kotlin.time.Instant
 
+@Immutable
 internal sealed interface ViewState {
     object Loading : ViewState
 
+    @Immutable
     data class Ready(
         val appBar: AppBarState,
         val content: ContentState,
@@ -20,11 +23,13 @@ internal sealed interface ViewState {
     ) : ViewState
 
     sealed interface RequiresBackgroundLocationPermission : ViewState {
+        @Immutable
         data class UseDialog(
             val description: TextRef,
             val onTurnOffNotifications: () -> Unit,
         ) : RequiresBackgroundLocationPermission
 
+        @Immutable
         data class UseAppSettings(
             val description: TextRef,
             val onTurnOffNotifications: () -> Unit,
@@ -34,7 +39,9 @@ internal sealed interface ViewState {
 
 internal data class AppBarState(val title: TextRef)
 
+@Immutable
 internal sealed interface ContentState {
+    @Immutable
     data class PlaceSelected(
         val chanceText: TextRef,
         /**
@@ -63,6 +70,7 @@ internal sealed interface ContentState {
     object RequiresLocationService : ContentState
 }
 
+@Immutable
 internal data class BannerData(
     val message: TextRef,
     val buttonText: TextRef,
@@ -73,6 +81,7 @@ internal data class BannerData(
 /**
  * A time bar over [times], where null is now.
  */
+@Immutable
 internal data class TimeSliderState(
     val times: List<Instant?>,
     val selectedIndex: Int,

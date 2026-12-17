@@ -50,53 +50,51 @@ internal class PlaceSearchViewModel @Inject constructor(
 
     private val cameraMovesChannel = Channel<CameraMove>(Channel.CONFLATED)
 
-    private val onBackClick: () -> Unit = { navigator.closeScreen() }
-    private val onSearchFocused: () -> Unit = { mutableState.update { it.copy(showSearchResults = true) } }
-    private val onCloseSearch: () -> Unit = { mutableState.update { it.copy(showSearchResults = false) } }
-    private val onDismissSearch: () -> Unit = {
-        mutableState.update { it.copy(showSearchResults = false, query = "") }
-    }
-    private val onQueryChange: (String) -> Unit = { query ->
-        mutableState.update { it.copy(query = query, showSearchResults = true) }
-    }
-    private val onCameraMovedByUser: () -> Unit = {
-        mutableState.update { it.copy(autoMoveToMyLocation = false) }
-    }
-    private val onClickMap: (Location) -> Unit = { location ->
-        mutableState.update { it.selectMapLocation(location) }
-    }
-    private val onClickSuggestion: (PlaceSuggestion) -> Unit = { suggestion ->
+    private val mutableState: MutableStateFlow<ViewState> = MutableStateFlow(
+        ViewState(
+            locationPermissionGranted = permissionChecker.permissions.value.locationGranted,
+            onBackClick = ::onBackClick,
+            onSearchFocused = ::onSearchFocused,
+            onCloseSearch = ::onCloseSearch,
+            onDismissSearch = ::onDismissSearch,
+            onQueryChange = ::onQueryChange,
+            onCameraMovedByUser = ::onCameraMovedByUser,
+            onClickMap = ::onClickMap,
+            onClickSuggestion = ::onClickSuggestion,
+            onClickFindMe = ::onClickFindMe,
+            onNameChange = ::onNameChange,
+            onClickSave = ::savePlace,
+        ),
+    )
+    val state: StateFlow<ViewState> = mutableState.asStateFlow()
+
+    private fun onBackClick() = navigator.closeScreen()
+
+    private fun onSearchFocused() = mutableState.update { it.copy(showSearchResults = true) }
+
+    private fun onCloseSearch() = mutableState.update { it.copy(showSearchResults = false) }
+
+    private fun onDismissSearch() = mutableState.update { it.copy(showSearchResults = false, query = "") }
+
+    private fun onQueryChange(query: String) = mutableState.update { it.copy(query = query, showSearchResults = true) }
+
+    private fun onCameraMovedByUser() = mutableState.update { it.copy(autoMoveToMyLocation = false) }
+
+    private fun onClickMap(location: Location) = mutableState.update { it.selectMapLocation(location) }
+
+    private fun onClickSuggestion(suggestion: PlaceSuggestion) {
         mutableState.update { it.selectSuggestion(suggestion) }
         cameraMovesChannel.trySend(CameraMove(suggestion.location, animate = true, gentle = true))
     }
-    private val onClickFindMe: () -> Unit = {
+
+    private fun onClickFindMe() {
         mutableState.value.myLocation?.let { location ->
             mutableState.update { it.selectMyLocation() }
             cameraMovesChannel.trySend(CameraMove(location, animate = true, gentle = true))
         }
     }
-    private val onNameChange: (String) -> Unit = { name ->
-        mutableState.update { it.copy(name = name, nameEdited = true) }
-    }
-    private val onClickSave: () -> Unit = ::savePlace
 
-    private val mutableState = MutableStateFlow(
-        ViewState(
-            locationPermissionGranted = permissionChecker.permissions.value.locationGranted,
-            onBackClick = onBackClick,
-            onSearchFocused = onSearchFocused,
-            onCloseSearch = onCloseSearch,
-            onDismissSearch = onDismissSearch,
-            onQueryChange = onQueryChange,
-            onCameraMovedByUser = onCameraMovedByUser,
-            onClickMap = onClickMap,
-            onClickSuggestion = onClickSuggestion,
-            onClickFindMe = onClickFindMe,
-            onNameChange = onNameChange,
-            onClickSave = onClickSave,
-        ),
-    )
-    val state: StateFlow<ViewState> = mutableState.asStateFlow()
+    private fun onNameChange(name: String) = mutableState.update { it.copy(name = name, nameEdited = true) }
 
     /**
      * Where the map camera should move.

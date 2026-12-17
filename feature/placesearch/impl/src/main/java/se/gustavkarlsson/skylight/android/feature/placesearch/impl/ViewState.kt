@@ -1,9 +1,11 @@
 package se.gustavkarlsson.skylight.android.feature.placesearch.impl
 
+import androidx.compose.runtime.Immutable
 import se.gustavkarlsson.skylight.android.core.location.Location
 import se.gustavkarlsson.skylight.android.service.geocoder.GeocodingError
 import se.gustavkarlsson.skylight.android.service.geocoder.PlaceSuggestion
 
+@Immutable
 internal data class ViewState(
     val locationPermissionGranted: Boolean,
     /** Where the user is, if known. */

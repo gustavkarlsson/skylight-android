@@ -1,6 +1,7 @@
 package se.gustavkarlsson.skylight.android.feature.googleplayservices.impl
 
 import android.app.Activity
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.gms.common.GoogleApiAvailability
@@ -42,19 +43,20 @@ internal class GooglePlayServicesViewModel @AssistedInject constructor(
         start(viewModelScope)
     }
 
-    private val onInstallClicked: (Activity) -> Unit = { activity ->
-        store.issue(MakeGooglePlayServicesAvailableAction(activity, dispatcher))
-    }
-    private val onErrorSnackbarDismissed: () -> Unit = {
-        store.issue { state -> state.update { Install.Idle } }
-    }
-
     val state: StateFlow<ViewState> = store.state.mapState { state ->
         ViewState(
             errorVisible = state == Install.Error,
-            onInstallClicked = onInstallClicked,
-            onErrorSnackbarDismissed = onErrorSnackbarDismissed,
+            onInstallClicked = ::onInstallClicked,
+            onErrorSnackbarDismissed = ::onErrorSnackbarDismissed,
         )
+    }
+
+    private fun onInstallClicked(activity: Activity) {
+        store.issue(MakeGooglePlayServicesAvailableAction(activity, dispatcher))
+    }
+
+    private fun onErrorSnackbarDismissed() {
+        store.issue { state -> state.update { Install.Idle } }
     }
 
     init {
@@ -66,6 +68,7 @@ internal class GooglePlayServicesViewModel @AssistedInject constructor(
     }
 }
 
+@Immutable
 internal data class ViewState(
     val errorVisible: Boolean,
     val onInstallClicked: (Activity) -> Unit,
