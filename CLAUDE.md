@@ -7,6 +7,7 @@ Kotlin, Jetpack Compose, Hilt (KSP), coroutines. Multi-module Gradle build in `c
 - Verify with `./gradlew check` (tests, ktlint, module dependency rules and dependency analysis; same as CI).
 - Flavors: `production` and `develop`. Flavored modules (`app`, `feature:about:impl`) need an `@<variant>` suffix for `android preview` (e.g. `android preview list :feature:about:impl@developDebug`); flavor-less modules take none.
 - Work is tracked in [GitHub issues](https://github.com/gustavkarlsson/skylight-android/issues); issue, label, and pull request conventions are in `CONTRIBUTING.md`.
+- A pull request that resolves an issue must put a closing keyword (`Closes #nnn`) in its **description** — a bare `(#nnn)` in the title only links and leaves the issue open.
 
 ## Setup
 
