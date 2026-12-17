@@ -26,7 +26,7 @@ The screen streams live data. `feature:main` drives it through a `Store<State>` 
 
 1. `StreamCurrentLocationAction` streams `LocationProvider` into the state, and `StreamSelectedPlaceAction` streams the selected place. Changing place resets the report, forecast and selected time to loading.
 2. `StreamReportsLiveAction` is the heart. While the screen is subscribed (with a short grace period), it combines `AuroraReportProvider.stream(location)` and `AuroraForecastReportProvider.stream(location)` — throttled to at most every 500 ms and keeping only the latest — into the state's report and forecast. Before a location exists it streams only the Kp index, the one factor that does not depend on location.
-3. `MainViewModel` maps `State` to `ViewState` through `StateToViewStateMapper`, which calls `AuroraEvaluator.outlook(...)` to turn the report and forecast into the values the screen shows: the chance headline, the score, the per-factor items and charts, and the time slider's score timeline.
+3. `MainViewModel` maps `State` to `ViewState` through `MainViewStateMapper`, which calls `AuroraEvaluator.outlook(...)` to turn the report and forecast into the values the screen shows: the chance headline, the score, the per-factor items and charts, and the time slider's score timeline.
 4. `MainScreenRenderer` collects `ViewState` and renders it; it never touches the providers or the evaluator.
 
 ## To the notification
