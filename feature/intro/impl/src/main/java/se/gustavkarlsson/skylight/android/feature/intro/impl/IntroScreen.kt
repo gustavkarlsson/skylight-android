@@ -21,31 +21,24 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import kotlinx.parcelize.Parcelize
-import se.gustavkarlsson.skylight.android.core.navigation.Navigator
 import se.gustavkarlsson.skylight.android.core.navigation.Screen
 import se.gustavkarlsson.skylight.android.core.navigation.Screen.ScreenId
 import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
-import se.gustavkarlsson.skylight.android.core.navigation.goTo
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
 import se.gustavkarlsson.skylight.android.core.ui.compose.FullScreenDialog
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
-import se.gustavkarlsson.skylight.android.feature.privacypolicy.PrivacyPolicyScreen
 import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.common.R as CoreR
 import se.gustavkarlsson.skylight.android.core.ui.R as UiR
 
-internal class IntroScreenRenderer @Inject constructor(
-    private val navigator: Navigator,
-) : ScreenRenderer<IntroScreen> {
+internal class IntroScreenRenderer @Inject constructor() : ScreenRenderer<IntroScreen> {
 
     @Composable
     override fun Content(screen: IntroScreen) {
         val target = screen.target
         val viewModel = hiltViewModel<IntroViewModel>()
         Content(
-            onPrivacyPolicyClicked = {
-                navigator.goTo(PrivacyPolicyScreen())
-            },
+            onPrivacyPolicyClicked = viewModel::onPrivacyPolicyClicked,
             onContinueClicked = {
                 viewModel.registerScreenSeen(target)
             },

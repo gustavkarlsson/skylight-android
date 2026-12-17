@@ -29,10 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import se.gustavkarlsson.skylight.android.core.navigation.Navigator
 import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
-import se.gustavkarlsson.skylight.android.core.navigation.closeScreen
-import se.gustavkarlsson.skylight.android.core.navigation.goTo
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
 import se.gustavkarlsson.skylight.android.core.ui.compose.FullScreenScaffold
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
@@ -40,16 +37,12 @@ import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
 import se.gustavkarlsson.skylight.android.core.ui.compose.Typography
 import se.gustavkarlsson.skylight.android.core.ui.compose.collectAsLifecycleAwareState
 import se.gustavkarlsson.skylight.android.core.ui.compose.textRef
-import se.gustavkarlsson.skylight.android.feature.about.AboutScreen
-import se.gustavkarlsson.skylight.android.feature.privacypolicy.PrivacyPolicyScreen
 import se.gustavkarlsson.skylight.android.feature.settings.SettingsScreen
 import se.gustavkarlsson.skylight.android.service.chance.TriggerLevel
 import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.common.R as CoreR
 
-internal class SettingsScreenRenderer @Inject constructor(
-    private val navigator: Navigator,
-) : ScreenRenderer<SettingsScreen> {
+internal class SettingsScreenRenderer @Inject constructor() : ScreenRenderer<SettingsScreen> {
 
     @Composable
     override fun Content(screen: SettingsScreen) {
@@ -62,9 +55,10 @@ internal class SettingsScreenRenderer @Inject constructor(
             onTriggerLevelChanged = { triggerLevel ->
                 viewModel.onTriggerLevelChanged(triggerLevel)
             },
-            onBackClicked = { navigator.closeScreen() },
-            onAboutClicked = { navigator.goTo(AboutScreen()) },
-        ) { navigator.goTo(PrivacyPolicyScreen()) }
+            onBackClicked = viewModel::onBackClicked,
+            onAboutClicked = viewModel::onAboutClicked,
+            onPrivacyPolicyClicked = viewModel::onPrivacyPolicyClicked,
+        )
     }
 }
 

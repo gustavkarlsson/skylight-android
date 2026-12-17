@@ -29,9 +29,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import se.gustavkarlsson.skylight.android.core.navigation.Navigator
 import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
-import se.gustavkarlsson.skylight.android.core.navigation.closeScreen
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
 import se.gustavkarlsson.skylight.android.core.ui.compose.FullScreenScaffold
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
@@ -42,9 +40,7 @@ import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.common.R as CoreR
 import se.gustavkarlsson.skylight.android.core.ui.R as UiR
 
-internal class AboutScreenRenderer @Inject constructor(
-    private val navigator: Navigator,
-) : ScreenRenderer<AboutScreen> {
+internal class AboutScreenRenderer @Inject constructor() : ScreenRenderer<AboutScreen> {
 
     @Composable
     override fun Content(screen: AboutScreen) {
@@ -54,7 +50,7 @@ internal class AboutScreenRenderer @Inject constructor(
             versionName = viewModel.versionName,
             versionCode = viewModel.versionCode,
             showVersionCode = viewModel.showVersionCode,
-            onBackClicked = { navigator.closeScreen() },
+            onBackClicked = viewModel::onBackClicked,
             onTellAFriendClicked = { shareApp(context) },
         )
     }

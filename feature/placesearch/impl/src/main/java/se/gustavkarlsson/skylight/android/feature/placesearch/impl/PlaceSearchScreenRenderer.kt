@@ -77,9 +77,7 @@ import javax.inject.Inject
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.Flow
 import se.gustavkarlsson.skylight.android.core.location.Location
-import se.gustavkarlsson.skylight.android.core.navigation.Navigator
 import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
-import se.gustavkarlsson.skylight.android.core.navigation.closeScreen
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
 import se.gustavkarlsson.skylight.android.core.ui.compose.FullScreenScaffold
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
@@ -95,9 +93,7 @@ private const val GENTLE_DURATION_MS = 1200
 private const val EASE_SKEW = 0.5
 private const val SHEET_ANIMATION_MS = 250
 
-internal class PlaceSearchScreenRenderer @Inject constructor(
-    private val navigator: Navigator,
-) : ScreenRenderer<PlaceSearchScreen> {
+internal class PlaceSearchScreenRenderer @Inject constructor() : ScreenRenderer<PlaceSearchScreen> {
 
     @Composable
     override fun Content(screen: PlaceSearchScreen) {
@@ -106,7 +102,7 @@ internal class PlaceSearchScreenRenderer @Inject constructor(
         Content(
             state = state,
             cameraMoves = viewModel.cameraMoves,
-            onBackClick = { navigator.closeScreen() },
+            onBackClick = viewModel::onBackClick,
             viewModel = viewModel,
         )
     }

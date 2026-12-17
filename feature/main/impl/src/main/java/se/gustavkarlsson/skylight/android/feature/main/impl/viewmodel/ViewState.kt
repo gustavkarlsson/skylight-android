@@ -157,6 +157,7 @@ internal sealed interface Event {
      * Null selects no factor.
      */
     data class SelectFactor(val factor: Factor?) : Event
+    object OpenPlaceSelect : Event
     object RefreshLocationPermission : Event
     object TurnOffCurrentLocationNotifications : Event
     object Noop : Event

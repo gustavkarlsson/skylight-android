@@ -54,6 +54,9 @@ internal class EventHandler @Inject constructor(
             is Event.SelectFactor -> {
                 onSelectFactor(event.factor)
             }
+            Event.OpenPlaceSelect -> {
+                navigator.openPlaceSelect()
+            }
             Event.RefreshLocationPermission -> {
                 permissionChecker.refresh()
             }
