@@ -26,11 +26,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import kotlinx.parcelize.Parcelize
-import se.gustavkarlsson.skylight.android.core.navigation.Navigator
 import se.gustavkarlsson.skylight.android.core.navigation.Screen
 import se.gustavkarlsson.skylight.android.core.navigation.Screen.ScreenId
 import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
-import se.gustavkarlsson.skylight.android.core.navigation.setBackstack
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
 import se.gustavkarlsson.skylight.android.core.ui.compose.FullScreenDialog
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
@@ -38,21 +36,15 @@ import se.gustavkarlsson.skylight.android.core.ui.compose.collectAsLifecycleAwar
 import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.common.R as CoreR
 
-internal class GooglePlayServicesScreenRenderer @Inject constructor(
-    private val navigator: Navigator,
-) : ScreenRenderer<GooglePlayServicesScreen> {
+internal class GooglePlayServicesScreenRenderer @Inject constructor() : ScreenRenderer<GooglePlayServicesScreen> {
 
     @Composable
     override fun Content(screen: GooglePlayServicesScreen) {
         val activity = checkNotNull(LocalActivity.current)
-        val target = screen.target
-        val viewModel = hiltViewModel<GooglePlayServicesViewModel>()
-        val errorSnackbarVisible = viewModel.error.collectAsLifecycleAwareState()
-        LaunchedEffect(viewModel) {
-            viewModel.success.collect {
-                navigator.setBackstack(target)
-            }
+        val viewModel = hiltViewModel<GooglePlayServicesViewModel, GooglePlayServicesViewModel.Factory> {
+            it.create(screen)
         }
+        val errorSnackbarVisible = viewModel.error.collectAsLifecycleAwareState()
         Content(
             errorSnackbarVisible = errorSnackbarVisible.value,
             onInstallClicked = { viewModel.installGooglePlayServices(activity) },

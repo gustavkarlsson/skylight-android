@@ -22,6 +22,7 @@ import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.location.Location
 import se.gustavkarlsson.skylight.android.core.location.LocationProvider
 import se.gustavkarlsson.skylight.android.core.navigation.Navigator
+import se.gustavkarlsson.skylight.android.core.navigation.closeScreen
 import se.gustavkarlsson.skylight.android.core.permissions.Access
 import se.gustavkarlsson.skylight.android.core.permissions.Permission
 import se.gustavkarlsson.skylight.android.core.permissions.PermissionChecker
@@ -124,6 +125,8 @@ internal class PlaceSearchViewModel @Inject constructor(
                 mutableState.update { it.withReverseGeocodedName(location, name) }
             }
     }
+
+    fun onBackClick() = navigator.closeScreen()
 
     fun onSearchFocused() {
         mutableState.update { it.copy(showSearchResults = true) }

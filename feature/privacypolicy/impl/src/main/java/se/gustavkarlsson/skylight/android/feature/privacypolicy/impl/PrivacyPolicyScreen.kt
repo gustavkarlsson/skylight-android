@@ -27,11 +27,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import se.gustavkarlsson.skylight.android.core.navigation.Navigator
 import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
-import se.gustavkarlsson.skylight.android.core.navigation.closeScreen
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
 import se.gustavkarlsson.skylight.android.core.ui.compose.FullScreenScaffold
 import se.gustavkarlsson.skylight.android.core.ui.compose.MarkdownText
@@ -42,13 +41,12 @@ import se.gustavkarlsson.skylight.android.feature.privacypolicy.PrivacyPolicyScr
 import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.common.R as CoreR
 
-internal class PrivacyPolicyScreenRenderer @Inject constructor(
-    private val navigator: Navigator,
-) : ScreenRenderer<PrivacyPolicyScreen> {
+internal class PrivacyPolicyScreenRenderer @Inject constructor() : ScreenRenderer<PrivacyPolicyScreen> {
 
     @Composable
     override fun Content(screen: PrivacyPolicyScreen) {
         val context = LocalContext.current
+        val viewModel = hiltViewModel<PrivacyPolicyViewModel>()
         var markdownText by remember { mutableStateOf("") }
         LaunchedEffect(key1 = null) {
             withContext(Dispatchers.IO) {
@@ -60,7 +58,7 @@ internal class PrivacyPolicyScreenRenderer @Inject constructor(
         }
         Content(
             markdownText = markdownText,
-            onBackClicked = { navigator.closeScreen() },
+            onBackClicked = viewModel::onBackClicked,
         )
     }
 }

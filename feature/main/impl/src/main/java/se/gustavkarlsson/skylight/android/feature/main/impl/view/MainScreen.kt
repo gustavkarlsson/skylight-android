@@ -8,12 +8,9 @@ import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.activity.compose.LocalActivity
-import se.gustavkarlsson.skylight.android.core.navigation.goTo
 import javax.inject.Inject
-import se.gustavkarlsson.skylight.android.core.navigation.Navigator
 import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
 import se.gustavkarlsson.skylight.android.feature.main.MainScreen
-import se.gustavkarlsson.skylight.android.feature.placeselect.PlaceSelectScreen
 
 import android.app.Activity
 import android.content.Intent
@@ -44,9 +41,7 @@ import dagger.hilt.components.SingletonComponent
 import se.gustavkarlsson.skylight.android.core.ui.compose.ToggleButtonState
 import se.gustavkarlsson.skylight.android.core.ui.compose.collectAsLifecycleAwareState
 
-internal class MainScreenRenderer @Inject constructor(
-    private val navigator: Navigator,
-) : ScreenRenderer<MainScreen> {
+internal class MainScreenRenderer @Inject constructor() : ScreenRenderer<MainScreen> {
 
     private fun openAppDetails(activity: Activity) {
         val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
@@ -78,7 +73,7 @@ internal class MainScreenRenderer @Inject constructor(
             },
             onClickOpenSettings = { openAppDetails(activity) },
             onClickTurnOffNotifications = { viewModel.onEvent(Event.TurnOffCurrentLocationNotifications) },
-            onPlacesClicked = { navigator.goTo(PlaceSelectScreen()) },
+            onPlacesClicked = { viewModel.onEvent(Event.OpenPlaceSelect) },
             onEvent = { event -> viewModel.onEvent(event) },
         )
     }

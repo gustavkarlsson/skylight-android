@@ -10,6 +10,9 @@ dependencies {
     implementation(project(":core:ui-compose"))
     implementation(project(":feature:privacypolicy:api"))
 
+    implementation(libs.androidx.lifecycle.viewmodel)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.hilt.lifecycle.viewmodel.compose)
     implementation(libs.compose.foundation)
     implementation(libs.compose.material3)
     implementation(libs.compose.runtime)
