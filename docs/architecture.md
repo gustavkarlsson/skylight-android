@@ -51,6 +51,10 @@ Every module except `:app` uses Kotlin explicit API mode, so each declaration st
 
 An `internal` member of an `api` type is invisible to its own `impl` module. When the implementation needs it, either make it `public` (if it is genuinely part of the API) or move the logic into the `impl` (as `core:permissions` does with the Android permission strings).
 
+## Time
+
+Current time and the user's time zone come from `core:time`'s `Time` (`now()` and `timeZone()`), injected as a dependency. Do not use `TimeZone.getDefault()` or `TimeZone.setDefault()`: `Time` is the single source of "now" and the seam that makes time-dependent code testable.
+
 ## Dependency injection (Hilt)
 
 DI uses [Hilt](https://dagger.dev/hilt/) with KSP. The `skylight.impl` convention plugin (and `skylight.hilt`, for a library module that declares bindings) adds KSP, `hilt-android` and `hilt-compiler`. Only `:app` applies the Hilt Gradle plugin (`@HiltAndroidApp` on `Skylight`, `@AndroidEntryPoint` on `MainActivity`).
