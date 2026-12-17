@@ -5,7 +5,7 @@ Android app that notifies users when aurora (northern lights) spotting condition
 Kotlin, Jetpack Compose, Hilt (KSP), coroutines. Multi-module Gradle build in `core/*`, `service/*` and `feature/*` layers, split into `api`/`impl` modules (`docs/architecture.md`, `docs/modularization.md`); see the `architecture` skill before adding or moving modules or code between them.
 
 - Verify with `./gradlew check` (tests, ktlint, module dependency rules and dependency analysis; same as CI).
-- Flavors: `production` and `develop`.
+- Flavors: `production` and `develop`. Flavored modules (`app`, `feature:about:impl`) need an `@<variant>` suffix for `android preview` (e.g. `android preview list :feature:about:impl@developDebug`); flavor-less modules take none.
 - Work is tracked in [GitHub issues](https://github.com/gustavkarlsson/skylight-android/issues); issue and label conventions are in `CONTRIBUTING.md`.
 
 ## Setup
