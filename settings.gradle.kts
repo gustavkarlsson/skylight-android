@@ -88,6 +88,7 @@ include(
     ":feature:about:api",
     ":feature:about:impl",
     ":feature:background:impl",
+    ":feature:debugmenu:impl",
     ":feature:googleplayservices:impl",
     ":feature:intro:impl",
     ":feature:main:api",

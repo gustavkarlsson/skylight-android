@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
+import se.gustavkarlsson.skylight.android.core.ui.compose.RootOverlay
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
 import android.content.Intent
 import android.graphics.Color
@@ -23,6 +24,7 @@ import se.gustavkarlsson.skylight.android.feature.main.MainScreen
 import se.gustavkarlsson.skylight.android.service.places.PlaceId
 import se.gustavkarlsson.skylight.android.service.places.SelectedPlaceRepository
 import se.gustavkarlsson.skylight.android.service.places.getPlaceId
+import java.util.Optional
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -36,6 +38,9 @@ class MainActivity : FragmentActivity() {
 
     @Inject
     internal lateinit var selectedPlaceRepository: SelectedPlaceRepository
+
+    @Inject
+    internal lateinit var rootOverlay: Optional<RootOverlay>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,6 +57,9 @@ class MainActivity : FragmentActivity() {
                 // Shows behind screens during transitions, such as predictive back
                 Box(modifier = Modifier.fillMaxSize().background(Colors.background)) {
                     navigationHost.Content()
+                    if (rootOverlay.isPresent) {
+                        rootOverlay.get().Content()
+                    }
                 }
             }
         }
