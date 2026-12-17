@@ -212,6 +212,9 @@ dependencies {
     implementation(project(":feature:settings:api"))
     implementation(project(":feature:settings:impl"))
 
+    // Debug builds only: the in-app debug menu and its trigger overlay
+    debugImplementation(project(":feature:debugmenu:impl"))
+
     implementation(libs.androidx.annotation)
 
     // DI (hilt-android and hilt-compiler come from the skylight.app convention plugin)
