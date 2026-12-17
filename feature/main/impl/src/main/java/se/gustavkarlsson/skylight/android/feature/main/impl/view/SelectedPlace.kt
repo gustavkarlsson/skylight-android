@@ -17,7 +17,6 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -35,12 +34,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ioki.textref.TextRef
 import se.gustavkarlsson.skylight.android.core.ui.compose.Banner
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
-import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
+import se.gustavkarlsson.skylight.android.core.ui.compose.PreviewScreenSizes
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightPreview
 import se.gustavkarlsson.skylight.android.core.ui.compose.ToggleButtonState
 import se.gustavkarlsson.skylight.android.core.ui.compose.textRef
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.BannerData
@@ -212,7 +211,7 @@ private fun ErrorBanner(
     }
 }
 
-@Preview(widthDp = 412, heightDp = 780)
+@PreviewScreenSizes
 @Composable
 private fun PreviewSelectedPlaceForecast() = PreviewSelectedPlace(
     score = 0.55,
@@ -220,7 +219,7 @@ private fun PreviewSelectedPlaceForecast() = PreviewSelectedPlace(
     factorDetails = FactorDetailsState(Factor.WEATHER, null),
 )
 
-@Preview(widthDp = 412, heightDp = 780)
+@PreviewScreenSizes
 @Composable
 private fun PreviewSelectedPlaceDetails() = PreviewSelectedPlace(
     score = 0.55,
@@ -228,7 +227,7 @@ private fun PreviewSelectedPlaceDetails() = PreviewSelectedPlace(
     factorDetails = FactorDetailsState(Factor.WEATHER, Factor.WEATHER),
 )
 
-@Preview(widthDp = 412, heightDp = 780)
+@PreviewScreenSizes
 @Composable
 private fun PreviewSelectedPlaceGood() = PreviewSelectedPlace(
     score = 0.9,
@@ -241,11 +240,10 @@ private fun PreviewSelectedPlace(
     score: Double,
     chanceText: String,
     factorDetails: FactorDetailsState,
-) = SkylightTheme {
+) = SkylightPreview {
     SelectedPlace(
         modifier = Modifier
-            .fillMaxSize()
-            .background(Colors.background),
+            .fillMaxSize(),
         state = ContentState.PlaceSelected(
             chanceText = TextRef.string(chanceText),
             score = score,

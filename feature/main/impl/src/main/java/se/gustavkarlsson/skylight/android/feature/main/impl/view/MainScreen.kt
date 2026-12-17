@@ -5,7 +5,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
-import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
+import se.gustavkarlsson.skylight.android.core.ui.compose.PreviewScreenSizes
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightPreview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.activity.compose.LocalActivity
 import javax.inject.Inject
@@ -19,7 +20,6 @@ import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
@@ -101,8 +101,8 @@ internal interface MainScreenEntryPoint {
 }
 
 @Composable
-@Preview
-private fun PreviewContent() = SkylightTheme {
+@PreviewScreenSizes
+private fun PreviewContent() = SkylightPreview {
     Content(
         state = ViewState.Ready(
             appBar = AppBarState(TextRef.string("Some Place")),

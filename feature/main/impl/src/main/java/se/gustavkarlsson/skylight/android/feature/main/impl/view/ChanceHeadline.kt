@@ -1,6 +1,5 @@
 package se.gustavkarlsson.skylight.android.feature.main.impl.view
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,10 +12,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
-import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
+import se.gustavkarlsson.skylight.android.core.ui.compose.PreviewScreenSizes
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightPreview
 import se.gustavkarlsson.skylight.android.core.ui.compose.Typography
 
 private const val DIM_ALPHA = 0.725f
@@ -62,10 +61,10 @@ internal fun ChanceHeadline(
     }
 }
 
-@Preview(widthDp = 412)
+@PreviewScreenSizes
 @Composable
-private fun PreviewChanceHeadline() = SkylightTheme {
-    Column(Modifier.background(Colors.background)) {
+private fun PreviewChanceHeadline() = SkylightPreview {
+    Column {
         ChanceHeadline(title = "High chance", subtitle = "Today 23:00", score = 0.9f)
         ChanceHeadline(title = "No chance", subtitle = "Right now", score = 0f)
     }

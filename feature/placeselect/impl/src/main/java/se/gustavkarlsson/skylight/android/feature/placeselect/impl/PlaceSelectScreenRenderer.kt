@@ -48,7 +48,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.ioki.textref.TextRef
@@ -59,8 +58,9 @@ import se.gustavkarlsson.skylight.android.core.location.Location
 import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
 import se.gustavkarlsson.skylight.android.core.ui.compose.FullScreenScaffold
+import se.gustavkarlsson.skylight.android.core.ui.compose.PreviewScreenSizes
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
-import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightPreview
 import se.gustavkarlsson.skylight.android.core.ui.compose.collectAsLifecycleAwareState
 import se.gustavkarlsson.skylight.android.core.ui.compose.textRef
 import se.gustavkarlsson.skylight.android.feature.placeselect.PlaceSelectScreen
@@ -90,7 +90,7 @@ internal class PlaceSelectScreenRenderer @Inject constructor() : ScreenRenderer<
     }
 }
 
-@Preview
+@PreviewScreenSizes
 @Composable
 private fun PreviewContent() {
     val saved = Place.Saved(PlaceId.Saved(1), "Kiruna", Location(67.8, 20.2), 0)
@@ -98,7 +98,7 @@ private fun PreviewContent() {
         PlaceId.Current to ChanceSummary(TextRef.string("Medium chance"), 0.6, TextRef.string("Weather")),
         saved.id to ChanceSummary(TextRef.string("High chance"), 0.92, null),
     )
-    SkylightTheme {
+    SkylightPreview {
         Content(
             state = ViewState(
                 items = createPlaceItems(
@@ -123,16 +123,15 @@ private fun PreviewContent() {
     }
 }
 
-@Preview
+@PreviewScreenSizes
 @Composable
 private fun PreviewEditDialog() {
     var name by remember { mutableStateOf("Kiruna") }
     var notifications by remember { mutableStateOf(true) }
-    SkylightTheme {
+    SkylightPreview {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Colors.background)
                 .padding(24.dp),
             contentAlignment = Alignment.Center,
         ) {
@@ -154,15 +153,14 @@ private fun PreviewEditDialog() {
     }
 }
 
-@Preview
+@PreviewScreenSizes
 @Composable
 private fun PreviewEditCurrentLocationDialog() {
     var notifications by remember { mutableStateOf(true) }
-    SkylightTheme {
+    SkylightPreview {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Colors.background)
                 .padding(24.dp),
             contentAlignment = Alignment.Center,
         ) {

@@ -26,14 +26,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
 import se.gustavkarlsson.skylight.android.core.ui.compose.FullScreenScaffold
+import se.gustavkarlsson.skylight.android.core.ui.compose.PreviewScreenSizes
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
-import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightPreview
 import se.gustavkarlsson.skylight.android.core.ui.compose.Typography
 import se.gustavkarlsson.skylight.android.core.ui.compose.collectAsLifecycleAwareState
 import se.gustavkarlsson.skylight.android.core.ui.compose.textRef
@@ -63,9 +63,9 @@ internal class SettingsScreenRenderer @Inject constructor() : ScreenRenderer<Set
 }
 
 @Composable
-@Preview
+@PreviewScreenSizes
 private fun PreviewContent() {
-    SkylightTheme {
+    SkylightPreview {
         Content(
             notificationLevelText = "At medium chance",
             placesWithTriggerLevelText = "Enabled for 2 places",

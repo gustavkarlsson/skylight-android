@@ -16,7 +16,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 
 /**
  * A full-screen page with a top app bar.
@@ -63,10 +62,10 @@ public fun FullScreenScaffold(
     )
 }
 
-@Preview
+@PreviewScreenSizes
 @Composable
 private fun PreviewFullScreenScaffoldMaximal() {
-    SkylightTheme {
+    SkylightPreview {
         FullScreenScaffold(
             onBackClick = {},
             title = { Text("Title") },
@@ -81,10 +80,10 @@ private fun PreviewFullScreenScaffoldMaximal() {
     }
 }
 
-@Preview
+@PreviewScreenSizes
 @Composable
 private fun PreviewFullScreenScaffoldMinimal() {
-    SkylightTheme {
+    SkylightPreview {
         FullScreenScaffold { contentPadding ->
             Text(modifier = Modifier.padding(contentPadding), text = "Content")
         }

@@ -27,11 +27,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
+import se.gustavkarlsson.skylight.android.core.ui.compose.PreviewScreenSizes
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
-import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightPreview
 import se.gustavkarlsson.skylight.android.core.ui.compose.Typography
 import se.gustavkarlsson.skylight.android.core.ui.compose.textRef
 import se.gustavkarlsson.skylight.android.feature.main.impl.R
@@ -163,11 +163,11 @@ private fun highlighted(takeaway: Takeaway): AnnotatedString {
     }
 }
 
-@Preview(widthDp = 412, heightDp = 780)
+@PreviewScreenSizes
 @Composable
-private fun PreviewFactorDetails() = SkylightTheme {
+private fun PreviewFactorDetails() = SkylightPreview {
     val weather = PreviewFactorItems.typical.first { it.factor == se.gustavkarlsson.skylight.android.service.aurora.Factor.WEATHER }
-    Column(Modifier.fillMaxSize().background(Colors.background)) {
+    Column(Modifier.fillMaxSize()) {
         FactorDetailsContent(
             item = weather,
             onClose = {},

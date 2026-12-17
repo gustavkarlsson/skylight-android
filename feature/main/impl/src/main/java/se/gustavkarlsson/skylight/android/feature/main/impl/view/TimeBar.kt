@@ -44,14 +44,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.ioki.textref.TextRef
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
+import se.gustavkarlsson.skylight.android.core.ui.compose.PreviewScreenSizes
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
-import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightPreview
 import se.gustavkarlsson.skylight.android.core.ui.compose.Typography
 import se.gustavkarlsson.skylight.android.core.ui.compose.textRef
 import se.gustavkarlsson.skylight.android.feature.main.impl.R
@@ -385,11 +385,11 @@ internal val PreviewTimeSliderState = run {
     )
 }
 
-@Preview
+@PreviewScreenSizes
 @Composable
 private fun PreviewTimeBar() = PreviewTimeBar(PreviewTimeSliderState)
 
-@Preview(widthDp = 320)
+@PreviewScreenSizes
 @Composable
 private fun PreviewTimeBarNarrow() = PreviewTimeBar(
     PreviewTimeSliderState.copy(
@@ -397,7 +397,7 @@ private fun PreviewTimeBarNarrow() = PreviewTimeBar(
     ),
 )
 
-@Preview
+@PreviewScreenSizes
 @Composable
 private fun PreviewTimeBarNoBestTime() = PreviewTimeBar(
     PreviewTimeSliderState.copy(
@@ -408,7 +408,7 @@ private fun PreviewTimeBarNoBestTime() = PreviewTimeBar(
     ),
 )
 
-@Preview
+@PreviewScreenSizes
 @Composable
 private fun PreviewTimeBarLoading() = PreviewTimeBar(
     TimeSliderState(
@@ -422,9 +422,8 @@ private fun PreviewTimeBarLoading() = PreviewTimeBar(
 )
 
 @Composable
-private fun PreviewTimeBar(state: TimeSliderState) = SkylightTheme {
+private fun PreviewTimeBar(state: TimeSliderState) = SkylightPreview {
     TimeBar(
-        modifier = Modifier.background(Colors.background),
         state = state,
         chanceText = TextRef.string("Medium chance"),
         onEvent = {},

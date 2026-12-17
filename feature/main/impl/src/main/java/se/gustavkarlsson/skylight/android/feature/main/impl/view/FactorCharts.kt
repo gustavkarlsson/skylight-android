@@ -36,12 +36,13 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.ioki.textref.TextRef
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
-import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
+import se.gustavkarlsson.skylight.android.core.ui.compose.PreviewFontScale
+import se.gustavkarlsson.skylight.android.core.ui.compose.PreviewScreenSizes
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightPreview
 import se.gustavkarlsson.skylight.android.core.ui.compose.Typography
 import se.gustavkarlsson.skylight.android.core.ui.compose.textRef
 import se.gustavkarlsson.skylight.android.feature.main.impl.R
@@ -518,44 +519,44 @@ internal object PreviewFactorCharts {
     )
 }
 
-@Preview
+@PreviewScreenSizes
 @Composable
 private fun PreviewClearSky() = PreviewFactorChart(PreviewFactorCharts.clearSky)
 
-@Preview
+@PreviewScreenSizes
 @Composable
 private fun PreviewKpIndex() = PreviewFactorChart(PreviewFactorCharts.kpIndex)
 
-@Preview
+@PreviewScreenSizes
 @Composable
 private fun PreviewKpIndexWithoutForecast() = PreviewFactorChart(PreviewFactorCharts.kpIndexWithoutForecast)
 
-@Preview
+@PreviewScreenSizes
 @Composable
 private fun PreviewSunPath() = PreviewFactorChart(PreviewFactorCharts.sunPath)
 
-@Preview
+@PreviewScreenSizes
 @Composable
 private fun PreviewSunPathWithDay() = PreviewFactorChart(PreviewFactorCharts.sunPathWithDay)
 
-@Preview
+@PreviewScreenSizes
 @Composable
 private fun PreviewSunPathMidnightSun() = PreviewFactorChart(PreviewFactorCharts.sunPathMidnightSun)
 
-@Preview
+@PreviewScreenSizes
 @Composable
 private fun PreviewLatitude() = PreviewFactorChart(PreviewFactorCharts.latitude)
 
-@Preview
+@PreviewScreenSizes
 @Composable
 private fun PreviewLatitudeFarAway() = PreviewFactorChart(PreviewFactorCharts.latitudeFarAway)
 
-@Preview(fontScale = 2f)
+@PreviewFontScale
 @Composable
 private fun PreviewKpIndexLargeFont() = PreviewFactorChart(PreviewFactorCharts.kpIndex)
 
 @Composable
-private fun PreviewFactorChart(chart: FactorChart) = SkylightTheme {
+private fun PreviewFactorChart(chart: FactorChart) = SkylightPreview {
     FactorChart(
         chart = chart,
         modifier = Modifier
