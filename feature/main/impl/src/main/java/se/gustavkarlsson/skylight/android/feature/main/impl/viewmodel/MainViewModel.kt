@@ -50,6 +50,9 @@ internal class MainViewModel @Inject constructor(
         }
     }
 
+    private var timeSliderTimes: List<Instant?> = emptyList()
+    private var timeSliderSelectedIndex: Int = 0
+
     private val callbacks = ViewStateCallbacks(
         onNotificationClicked = {
             viewModelScope.launch {
@@ -71,6 +74,9 @@ internal class MainViewModel @Inject constructor(
         },
         onCloseFactorDetails = { selectFactor(null) },
         onSelectTime = ::selectTime,
+        onSelectEarlier = { selectTimeAt(timeSliderSelectedIndex - 1) },
+        onSelectLater = { selectTimeAt(timeSliderSelectedIndex + 1) },
+        onSelectNow = { selectTimeAt(0) },
         onOpenPlaceSelect = { navigator.openPlaceSelect() },
         onRequestLocationPermission = { activity ->
             viewModelScope.launch {
@@ -104,7 +110,18 @@ internal class MainViewModel @Inject constructor(
      */
     val onRefreshLocationPermission: () -> Unit = { permissionChecker.refresh() }
 
-    private fun buildViewState(state: State): ViewState = mapper.map(state, callbacks)
+    private fun buildViewState(state: State): ViewState {
+        val viewState = mapper.map(state, callbacks)
+        val placeSelected = (viewState as? ViewState.Ready)?.content as? ContentState.PlaceSelected
+        timeSliderTimes = placeSelected?.timeSlider?.times.orEmpty()
+        timeSliderSelectedIndex = placeSelected?.timeSlider?.selectedIndex ?: 0
+        return viewState
+    }
+
+    private fun selectTimeAt(index: Int) {
+        if (index !in timeSliderTimes.indices) return
+        selectTime(timeSliderTimes[index])
+    }
 
     private fun selectTime(time: Instant?) {
         store.issue { stateFlow ->
@@ -137,6 +154,9 @@ internal data class ViewStateCallbacks(
     val onSelectFactor: (Factor) -> Unit,
     val onCloseFactorDetails: () -> Unit,
     val onSelectTime: (Instant?) -> Unit,
+    val onSelectEarlier: () -> Unit,
+    val onSelectLater: () -> Unit,
+    val onSelectNow: () -> Unit,
     val onOpenPlaceSelect: () -> Unit,
     val onRequestLocationPermission: (FragmentActivity) -> Unit,
     val onResolveLocationSettings: (Activity) -> Unit,

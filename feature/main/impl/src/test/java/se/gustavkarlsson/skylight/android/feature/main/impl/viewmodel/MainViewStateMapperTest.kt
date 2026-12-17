@@ -9,6 +9,7 @@ import assertk.assertions.isCloseTo
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
+import assertk.assertions.isTrue
 import com.ioki.textref.TextRef
 import kotlinx.datetime.TimeZone
 import org.junit.Test
@@ -45,6 +46,7 @@ import se.gustavkarlsson.skylight.android.service.places.PlaceId
 import se.gustavkarlsson.skylight.android.service.settings.Settings
 import se.gustavkarlsson.skylight.android.service.weather.Weather
 import se.gustavkarlsson.skylight.android.service.weather.WeatherError
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
 class MainViewStateMapperTest {
@@ -123,6 +125,27 @@ class MainViewStateMapperTest {
     }
 
     @Test
+    fun timeSliderDirectionalCallbacksAreStableAndApplicable() {
+        val slider = map(LOADED).timeSlider
+
+        assertThat(slider.onSelectEarlier).isNotNull()
+        assertThat(slider.onSelectLater).isNotNull()
+        assertThat(slider.onSelectNow).isNotNull()
+        assertThat(slider.onSelectEarlier === CALLBACKS.onSelectEarlier).isTrue()
+        assertThat(slider.onSelectLater === CALLBACKS.onSelectLater).isTrue()
+        assertThat(slider.onSelectNow === CALLBACKS.onSelectNow).isTrue()
+    }
+
+    @Test
+    fun timeSliderDirectionalCallbacksAreNullAtTheEdges() {
+        val slider = map(LOADED.copy(darkness = Loading)).timeSlider
+
+        assertThat(slider.onSelectEarlier).isNull()
+        assertThat(slider.onSelectLater).isNull()
+        assertThat(slider.onSelectNow).isNull()
+    }
+
+    @Test
     fun weatherDetailsHaveTheCloudCover() {
         val item = map(LOADED).item(Factor.WEATHER)
 
@@ -164,6 +187,9 @@ private val CALLBACKS = ViewStateCallbacks(
     onSelectFactor = {},
     onCloseFactorDetails = {},
     onSelectTime = {},
+    onSelectEarlier = {},
+    onSelectLater = {},
+    onSelectNow = {},
     onOpenPlaceSelect = {},
     onRequestLocationPermission = {},
     onResolveLocationSettings = {},
@@ -222,7 +248,15 @@ private val STUB_OUTLOOK = AuroraOutlook(
     darkness = null,
     weather = null,
     sufficientKp = null,
-    timeline = ScoreTimeline(listOf(ScoreTimeline.Entry(null, Score(0.5))), selectedIndex = 0, bestIndex = 0),
+    timeline = ScoreTimeline(
+        entries = listOf(
+            ScoreTimeline.Entry(null, Score(0.5)),
+            ScoreTimeline.Entry(NOW + 1.hours, Score(0.6)),
+            ScoreTimeline.Entry(NOW + 2.hours, Score(0.4)),
+        ),
+        selectedIndex = 1,
+        bestIndex = 1,
+    ),
 )
 
 private val kpIndexFormatter = Formatter<KpIndex> { TextRef.string("3+") }

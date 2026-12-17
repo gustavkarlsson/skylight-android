@@ -309,21 +309,9 @@ internal class MainViewStateMapper @Inject constructor(
                 DayLabel(index, timeLabelFormatter.formatDay(timeline.entries[index].time ?: now))
             },
             onSelectTime = callbacks.onSelectTime,
-            onSelectEarlier = if (selectedIndex > 0) {
-                { callbacks.onSelectTime(times[selectedIndex - 1]) }
-            } else {
-                null
-            },
-            onSelectLater = if (selectedIndex < times.lastIndex) {
-                { callbacks.onSelectTime(times[selectedIndex + 1]) }
-            } else {
-                null
-            },
-            onSelectNow = if (selectedIndex != 0) {
-                { callbacks.onSelectTime(null) }
-            } else {
-                null
-            },
+            onSelectEarlier = if (selectedIndex > 0) callbacks.onSelectEarlier else null,
+            onSelectLater = if (selectedIndex < times.lastIndex) callbacks.onSelectLater else null,
+            onSelectNow = if (selectedIndex != 0) callbacks.onSelectNow else null,
         )
     }
 
