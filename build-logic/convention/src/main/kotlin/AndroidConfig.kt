@@ -77,6 +77,10 @@ internal fun Project.configureKotlin(explicitApi: Boolean) {
  * Turns off the unit test and device test (`androidTest`) components of a module that has no sources for them, so
  * that their tasks (compilation, lint analysis, test runs, ...) are not configured or run for nothing.
  *
+ * The unit test component is kept when preview rendering is detected, because AGP's Compose preview renderer runs as a
+ * host test and needs that component to package resources into the Layoutlib resource APK. `android preview render`
+ * sets `com.android.cli.gradle.plugin.dir`, and `-Pskylight.keepUnitTests=true` is the explicit escape hatch.
+ *
  * Looks for source files in the directories configured for the `test*` and `androidTest*` source sets (including
  * flavor and build type specific ones), so custom source directories count too. The source sets are matched by name
  * because AGP exposes no other way to tell test source sets apart, and the variant API that knows a test component's
@@ -92,9 +96,11 @@ internal fun Project.disableTestsWithoutSources() {
     // Evaluated once, after the module's build script has configured its source sets
     val hasUnitTests by lazy { hasSources("test") }
     val hasDeviceTests by lazy { hasSources("androidTest") }
+    val keepUnitTests = providers.gradleProperty("com.android.cli.gradle.plugin.dir").isPresent ||
+        providers.gradleProperty("skylight.keepUnitTests").orNull == "true"
     val androidComponents = extensions.getByType(AndroidComponentsExtension::class.java)
     androidComponents.beforeVariants { variant ->
-        if (!hasUnitTests) {
+        if (!hasUnitTests && !keepUnitTests) {
             (variant as? HasHostTestsBuilder)?.hostTests?.get(HostTestBuilder.UNIT_TEST_TYPE)?.enable = false
         }
         if (!hasDeviceTests) {
