@@ -8,9 +8,6 @@ import com.ioki.textref.TextRef
 import org.junit.Test
 import se.gustavkarlsson.skylight.android.core.common.R as CoreR
 import se.gustavkarlsson.skylight.android.core.location.Location
-import se.gustavkarlsson.skylight.android.service.aurora.CombinedScore
-import se.gustavkarlsson.skylight.android.service.aurora.Factor
-import se.gustavkarlsson.skylight.android.service.chance.Score
 import se.gustavkarlsson.skylight.android.service.places.Place
 import se.gustavkarlsson.skylight.android.service.places.PlaceId
 
@@ -46,7 +43,7 @@ class PlaceItemsTest {
 
     @Test
     fun `attaches the chance to each place`() {
-        val chance = CombinedScore(Score(0.5), Factor.WEATHER)
+        val chance = ChanceSummary(TextRef.string("Medium chance"), 0.5, TextRef.string("Weather"))
         val items = createPlaceItems(
             places = listOf(Place.Current, first),
             selectedPlaceId = PlaceId.Current,

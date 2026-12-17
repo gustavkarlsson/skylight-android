@@ -10,10 +10,4 @@
 
     <string name="about">About</string>
     <string name="settings">Settings</string>
-
-    <string name="aurora_chance_none">No chance</string>
-    <string name="aurora_chance_low">Low chance</string>
-    <string name="aurora_chance_medium">Medium chance</string>
-    <string name="aurora_chance_high">High chance</string>
-    <string name="aurora_chance_unknown">Unknown chance</string>
 </resources>

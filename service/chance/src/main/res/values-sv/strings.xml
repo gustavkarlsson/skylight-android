@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chance_none">Ingen chans</string>
+    <string name="chance_low">Låg chans</string>
+    <string name="chance_medium">Medium chans</string>
+    <string name="chance_high">Hög chans</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chance_none">No chance</string>
+    <string name="chance_low">Low chance</string>
+    <string name="chance_medium">Medium chance</string>
+    <string name="chance_high">High chance</string>
+</resources>

@@ -162,7 +162,7 @@ internal class StateToViewStateMapper @Inject constructor(
 
     private fun createChanceText(combinedScore: CombinedScore?): TextRef =
         if (combinedScore == null) {
-            TextRef.stringRes(CoreR.string.aurora_chance_unknown)
+            TextRef.stringRes(R.string.chance_unknown)
         } else {
             chanceFormatter.format(combinedScore.chance)
         }
