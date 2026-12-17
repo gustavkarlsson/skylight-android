@@ -26,13 +26,13 @@ For a screen whose state is a straightforward mapping of one or two injected sou
 
 For a screen with substantial state and side effects (`main`). The state machine lives in a `Store<State>` (the `conveyor` library):
 
-- `MainViewModel` takes `Store<State>` and `Navigator`. `init` starts the store and may trigger navigation once a ready state arrives; `state` is `store.state.mapState { buildViewState(it) }`, where a private `buildViewState` turns `State` into presentable `ViewState`, attaching the view model's stable callbacks.
+- `MainViewModel` takes `Store<State>` and `Navigator`. `init` starts the store and may trigger navigation once a ready state arrives; `state` is `store.state.mapState { buildViewState(it) }`, where a private `buildViewState` turns `State` into presentable `ViewState`, attaching the view model's callbacks.
 
 `State` is the domain state machine, unit-tested under `viewmodel/`. The `State → ViewState` mapping lives in the view model; its formatting is factored into small, unit-tested formatters (see [Presentable state](#presentable-state)).
 
 ## Presentable state
 
-- `ViewState` is an `internal` data class or sealed interface in the `impl` module.
+- `ViewState` is an `internal` data class or sealed interface in the `impl` module. A view state type that carries a callback is `@Immutable` (see [Callbacks](#callbacks)).
 - Every user-facing string is a `TextRef` (`com.ioki.textref`), built with `TextRef.stringRes(...)`, `TextRef.string(...)`, or `TextRef.pluralsRes(...)` — never a `String` the renderer would assemble or format. The renderer resolves it with `textRef(...)` (see [screens.md](screens.md)).
 - Where formatting is non-trivial, put it in a small, unit-tested formatter the view model uses: `TriggerLevel.shortText`, `TimeLabelFormatter`, `FactorOutlookFormatter`.
 
@@ -41,17 +41,34 @@ For a screen with substantial state and side effects (`main`). The state machine
 Every user action is a callback on the view state, not a method the renderer calls. The renderer reads callbacks off the state and passes them down; it never reaches into the view model.
 
 - Name a callback `onX` and type it as a function on `ViewState` (or a nested view-state type): `SettingsViewState.onTriggerLevelChanged: (TriggerLevel) -> Unit`, `TimeSliderState.onSelectEarlier: (() -> Unit)?`.
-- A callback must have **stable identity**, so rebuilding `ViewState` doesn't recompose its controls. Declare it as a `private val`, initialized once, whose initializer is the lambda body (or a captured function reference) — never allocate a lambda or reference inside the state mapping:
+- Implement a callback as a `private fun` and assign it as a function reference (`::onX`) when the view state is built — never write its body inline in the state mapping:
 
   ```kotlin
-  private val onTriggerLevelChanged: (TriggerLevel) -> Unit = { triggerLevel ->
+  private fun onTriggerLevelChanged(triggerLevel: TriggerLevel) {
       viewModelScope.launch { settingsRepository.setNotificationTriggerLevel(triggerLevel) }
   }
   ```
 
-- If a callback needs the current state, it reads it when invoked (the store's state, or a current value), not from a captured snapshot — it is initialized once.
+- If a callback needs the current state, it reads it when invoked (the store's state, or a current value), not from a captured snapshot.
 - `null` means the action is **not applicable** (for example the time slider's "earlier" button at the first time), not "disabled". There is no inert/no-op callback; a preview that needs one passes `{}`.
 - What a callback does is the view model's business: repository writes, store mutations, and navigation all happen here.
+
+### Stability
+
+A view state that carries a callback (a function-typed property) is inferred **unstable** by the Compose compiler, so it is compared by reference (`===`) and recomposes on every freshly built instance — even when the callback's identity is stable. Mark every view state type that carries a callback `@Immutable` so Compose compares it by value (`==`) and skips unchanged instances:
+
+```kotlin
+@Immutable
+internal data class ViewState(
+    val versionName: String,
+    val onBackClicked: () -> Unit,
+)
+```
+
+- Annotate the sealed interfaces (`ViewState`, `ContentState`) **and** every nested data class that carries a callback (`Ready`, `UseDialog`, `UseAppSettings`, `PlaceSelected`, `BannerData`, `TimeSliderState`).
+- An inline lambda (`onBackClicked = { … }`) must not be used even with `@Immutable`: it is a fresh, unequal instance on every mapping, so it still recomposes.
+- Function references allocate a new object per mapping, but two references to the same `private fun` compare `==`, so they skip — there is no need to cache a callback in a `private val`.
+- A view state that holds a freshly built `List` is unstable too, and `@Immutable` makes Compose compare the list element by element. Our lists are small (a handful of factors, a short timeline), so annotating them is fine.
 
 ## Navigation
 
