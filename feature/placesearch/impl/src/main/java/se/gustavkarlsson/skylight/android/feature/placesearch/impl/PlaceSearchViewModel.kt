@@ -48,12 +48,55 @@ internal class PlaceSearchViewModel @Inject constructor(
     private val navigator: Navigator,
 ) : ViewModel() {
 
-    private val mutableState = MutableStateFlow(
-        State(locationPermissionGranted = permissionChecker.permissions.value.locationGranted),
-    )
-    val state: StateFlow<State> = mutableState.asStateFlow()
-
     private val cameraMovesChannel = Channel<CameraMove>(Channel.CONFLATED)
+
+    private val onBackClick: () -> Unit = { navigator.closeScreen() }
+    private val onSearchFocused: () -> Unit = { mutableState.update { it.copy(showSearchResults = true) } }
+    private val onCloseSearch: () -> Unit = { mutableState.update { it.copy(showSearchResults = false) } }
+    private val onDismissSearch: () -> Unit = {
+        mutableState.update { it.copy(showSearchResults = false, query = "") }
+    }
+    private val onQueryChange: (String) -> Unit = { query ->
+        mutableState.update { it.copy(query = query, showSearchResults = true) }
+    }
+    private val onCameraMovedByUser: () -> Unit = {
+        mutableState.update { it.copy(autoMoveToMyLocation = false) }
+    }
+    private val onClickMap: (Location) -> Unit = { location ->
+        mutableState.update { it.selectMapLocation(location) }
+    }
+    private val onClickSuggestion: (PlaceSuggestion) -> Unit = { suggestion ->
+        mutableState.update { it.selectSuggestion(suggestion) }
+        cameraMovesChannel.trySend(CameraMove(suggestion.location, animate = true, gentle = true))
+    }
+    private val onClickFindMe: () -> Unit = {
+        mutableState.value.myLocation?.let { location ->
+            mutableState.update { it.selectMyLocation() }
+            cameraMovesChannel.trySend(CameraMove(location, animate = true, gentle = true))
+        }
+    }
+    private val onNameChange: (String) -> Unit = { name ->
+        mutableState.update { it.copy(name = name, nameEdited = true) }
+    }
+    private val onClickSave: () -> Unit = ::savePlace
+
+    private val mutableState = MutableStateFlow(
+        ViewState(
+            locationPermissionGranted = permissionChecker.permissions.value.locationGranted,
+            onBackClick = onBackClick,
+            onSearchFocused = onSearchFocused,
+            onCloseSearch = onCloseSearch,
+            onDismissSearch = onDismissSearch,
+            onQueryChange = onQueryChange,
+            onCameraMovedByUser = onCameraMovedByUser,
+            onClickMap = onClickMap,
+            onClickSuggestion = onClickSuggestion,
+            onClickFindMe = onClickFindMe,
+            onNameChange = onNameChange,
+            onClickSave = onClickSave,
+        ),
+    )
+    val state: StateFlow<ViewState> = mutableState.asStateFlow()
 
     /**
      * Where the map camera should move.
@@ -66,6 +109,22 @@ internal class PlaceSearchViewModel @Inject constructor(
         viewModelScope.launch { streamMyLocation() }
         viewModelScope.launch { search() }
         viewModelScope.launch { reverseGeocodeSelectedLocation() }
+    }
+
+    private fun savePlace() {
+        val state = mutableState.value
+        val name = state.name.trim().takeIf { it.isNotEmpty() } ?: return
+        val location = state.selectedLocation ?: return
+        if (state.saving) return
+        mutableState.update { it.copy(saving = true) }
+        viewModelScope.launch {
+            val place = placesRepository.insert(name, location)
+            selectedPlaceRepository.set(place.id)
+            // Back to the screen that place select was opened from
+            navigator.update { backstack ->
+                backstack.dropLastWhile { it is PlaceSearchScreen || it is PlaceSelectScreen }
+            }
+        }
     }
 
     private suspend fun moveToSelectedPlace() {
@@ -124,63 +183,6 @@ internal class PlaceSearchViewModel @Inject constructor(
                 val name = reverseGeocoder.get(location).getOrNull() ?: return@collectLatest
                 mutableState.update { it.withReverseGeocodedName(location, name) }
             }
-    }
-
-    fun onBackClick() = navigator.closeScreen()
-
-    fun onSearchFocused() {
-        mutableState.update { it.copy(showSearchResults = true) }
-    }
-
-    fun onCloseSearch() {
-        mutableState.update { it.copy(showSearchResults = false) }
-    }
-
-    fun onDismissSearch() {
-        mutableState.update { it.copy(showSearchResults = false, query = "") }
-    }
-
-    fun onQueryChange(query: String) {
-        mutableState.update { it.copy(query = query, showSearchResults = true) }
-    }
-
-    fun onCameraMovedByUser() {
-        mutableState.update { it.copy(autoMoveToMyLocation = false) }
-    }
-
-    fun onClickMap(location: Location) {
-        mutableState.update { it.selectMapLocation(location) }
-    }
-
-    fun onClickSuggestion(suggestion: PlaceSuggestion) {
-        mutableState.update { it.selectSuggestion(suggestion) }
-        cameraMovesChannel.trySend(CameraMove(suggestion.location, animate = true, gentle = true))
-    }
-
-    fun onClickFindMe() {
-        val location = mutableState.value.myLocation ?: return
-        mutableState.update { it.selectMyLocation() }
-        cameraMovesChannel.trySend(CameraMove(location, animate = true, gentle = true))
-    }
-
-    fun onNameChange(name: String) {
-        mutableState.update { it.copy(name = name, nameEdited = true) }
-    }
-
-    fun onClickSave() {
-        val state = mutableState.value
-        val name = state.name.trim().takeIf { it.isNotEmpty() } ?: return
-        val location = state.selectedLocation ?: return
-        if (state.saving) return
-        mutableState.update { it.copy(saving = true) }
-        viewModelScope.launch {
-            val place = placesRepository.insert(name, location)
-            selectedPlaceRepository.set(place.id)
-            // Back to the screen that place select was opened from
-            navigator.update { backstack ->
-                backstack.dropLastWhile { it is PlaceSearchScreen || it is PlaceSelectScreen }
-            }
-        }
     }
 }
 

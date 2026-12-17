@@ -1,5 +1,7 @@
 package se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel
 
+import android.app.Activity
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -9,16 +11,32 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import se.gustavkarlsson.conveyor.Store
+import se.gustavkarlsson.conveyor.issue
+import se.gustavkarlsson.skylight.android.core.common.logging.logError
 import se.gustavkarlsson.skylight.android.core.common.utils.mapState
+import se.gustavkarlsson.skylight.android.core.location.LocationSettingsResolver
+import se.gustavkarlsson.skylight.android.core.location.Resolution
 import se.gustavkarlsson.skylight.android.core.navigation.Navigator
+import se.gustavkarlsson.skylight.android.core.permissions.Access
 import se.gustavkarlsson.skylight.android.core.permissions.Permission
+import se.gustavkarlsson.skylight.android.core.permissions.PermissionChecker
+import se.gustavkarlsson.skylight.android.core.permissions.PermissionRequester
 import se.gustavkarlsson.skylight.android.feature.main.impl.state.State
+import se.gustavkarlsson.skylight.android.service.aurora.Factor
+import se.gustavkarlsson.skylight.android.service.places.PlaceId
+import se.gustavkarlsson.skylight.android.service.places.SelectedPlaceRepository
+import se.gustavkarlsson.skylight.android.service.settings.SettingsRepository
+import kotlin.time.Instant
 
 @HiltViewModel
 internal class MainViewModel @Inject constructor(
-    store: Store<State>,
-    private val stateToViewStateMapper: StateToViewStateMapper,
-    private val eventHandler: EventHandler,
+    private val store: Store<State>,
+    private val mapper: MainViewStateMapper,
+    private val settingsRepository: SettingsRepository,
+    private val permissionChecker: PermissionChecker,
+    private val permissionRequester: PermissionRequester,
+    private val locationSettingsResolver: LocationSettingsResolver,
+    private val selectedPlaceRepository: SelectedPlaceRepository,
     private val navigator: Navigator,
 ) : ViewModel() {
 
@@ -32,9 +50,96 @@ internal class MainViewModel @Inject constructor(
         }
     }
 
-    val state: StateFlow<ViewState> = store.state.mapState { state -> stateToViewStateMapper.map(state) }
+    private val callbacks = ViewStateCallbacks(
+        onNotificationClicked = {
+            viewModelScope.launch {
+                (store.state.value as? State.Ready)?.let { state ->
+                    val enabled = state.selectedPlace.id in state.settings.placeIdsWithNotification
+                    settingsRepository.setPlaceNotification(state.selectedPlace.id, !enabled)
+                }
+            }
+        },
+        onSelectFactor = { factor ->
+            store.issue { stateFlow ->
+                stateFlow.update {
+                    when (this) {
+                        is State.Loading -> copy(selectedFactor = factor.takeUnless { it == selectedFactor })
+                        is State.Ready -> copy(selectedFactor = factor.takeUnless { it == selectedFactor })
+                    }
+                }
+            }
+        },
+        onCloseFactorDetails = { selectFactor(null) },
+        onSelectTime = ::selectTime,
+        onOpenPlaceSelect = { navigator.openPlaceSelect() },
+        onRequestLocationPermission = { activity ->
+            viewModelScope.launch {
+                permissionRequester.request(activity, Permission.Location)
+                if (permissionChecker.permissions.value[Permission.Location] != Access.Granted) {
+                    navigator.openPlaceSelect()
+                }
+            }
+        },
+        onResolveLocationSettings = { activity ->
+            viewModelScope.launch {
+                val resolution = locationSettingsResolver.resolve(activity)
+                if (resolution != Resolution.Offered) {
+                    logError { "Could not offer location settings resolution" }
+                }
+            }
+        },
+        onSelectCurrentPlace = {
+            viewModelScope.launch { selectedPlaceRepository.set(PlaceId.Current) }
+        },
+        onTurnOffNotifications = {
+            viewModelScope.launch { settingsRepository.setPlaceNotification(PlaceId.Current, false) }
+        },
+    )
 
-    fun onEvent(event: Event) {
-        viewModelScope.launch { eventHandler.onEvent(event) }
+    val state: StateFlow<ViewState> = store.state.mapState { buildViewState(it) }
+
+    /**
+     * Re-reads permissions when the screen returns to the foreground. Lifecycle-driven, so it lives on the view model
+     * rather than on a specific [ViewState].
+     */
+    val onRefreshLocationPermission: () -> Unit = { permissionChecker.refresh() }
+
+    private fun buildViewState(state: State): ViewState = mapper.map(state, callbacks)
+
+    private fun selectTime(time: Instant?) {
+        store.issue { stateFlow ->
+            stateFlow.update {
+                when (this) {
+                    is State.Loading -> copy(selectedTime = time)
+                    is State.Ready -> copy(selectedTime = time)
+                }
+            }
+        }
+    }
+
+    private fun selectFactor(factor: Factor?) {
+        store.issue { stateFlow ->
+            stateFlow.update {
+                when (this) {
+                    is State.Loading -> copy(selectedFactor = factor)
+                    is State.Ready -> copy(selectedFactor = factor)
+                }
+            }
+        }
     }
 }
+
+/**
+ * The stable callbacks the view model attaches to each mapped [ViewState].
+ */
+internal data class ViewStateCallbacks(
+    val onNotificationClicked: () -> Unit,
+    val onSelectFactor: (Factor) -> Unit,
+    val onCloseFactorDetails: () -> Unit,
+    val onSelectTime: (Instant?) -> Unit,
+    val onOpenPlaceSelect: () -> Unit,
+    val onRequestLocationPermission: (FragmentActivity) -> Unit,
+    val onResolveLocationSettings: (Activity) -> Unit,
+    val onSelectCurrentPlace: () -> Unit,
+    val onTurnOffNotifications: () -> Unit,
+)

@@ -10,5 +10,14 @@ import se.gustavkarlsson.skylight.android.core.navigation.closeScreen
 internal class PrivacyPolicyViewModel @Inject constructor(
     private val navigator: Navigator,
 ) : ViewModel() {
-    fun onBackClicked() = navigator.closeScreen()
+
+    private val onBackClicked: () -> Unit = { navigator.closeScreen() }
+
+    val state = ViewState(
+        onBackClicked = onBackClicked,
+    )
 }
+
+internal data class ViewState(
+    val onBackClicked: () -> Unit,
+)

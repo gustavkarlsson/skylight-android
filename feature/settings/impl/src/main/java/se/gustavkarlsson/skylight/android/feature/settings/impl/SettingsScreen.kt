@@ -52,12 +52,10 @@ internal class SettingsScreenRenderer @Inject constructor() : ScreenRenderer<Set
             notificationLevelText = textRef(viewState.triggerLevelText),
             placesWithTriggerLevelText = textRef(viewState.placesWithTriggerLevelText),
             triggerLevelItems = viewState.triggerLevelItems,
-            onTriggerLevelChanged = { triggerLevel ->
-                viewModel.onTriggerLevelChanged(triggerLevel)
-            },
-            onBackClicked = viewModel::onBackClicked,
-            onAboutClicked = viewModel::onAboutClicked,
-            onPrivacyPolicyClicked = viewModel::onPrivacyPolicyClicked,
+            onTriggerLevelChanged = viewState.onTriggerLevelChanged,
+            onBackClicked = viewState.onBackClicked,
+            onAboutClicked = viewState.onAboutClicked,
+            onPrivacyPolicyClicked = viewState.onPrivacyPolicyClicked,
         )
     }
 }

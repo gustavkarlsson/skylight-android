@@ -7,9 +7,9 @@ import org.junit.Test
 import se.gustavkarlsson.skylight.android.core.location.Location
 import se.gustavkarlsson.skylight.android.service.geocoder.PlaceSuggestion
 
-class StateTest {
+class ViewStateTest {
 
-    private val initial = State(locationPermissionGranted = false)
+    private val initial = ViewState(locationPermissionGranted = false)
     private val kiruna = Location(67.86, 20.23)
     private val abisko = Location(68.35, 18.83)
 

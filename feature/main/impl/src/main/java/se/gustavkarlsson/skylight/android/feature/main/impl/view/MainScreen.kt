@@ -28,7 +28,6 @@ import com.ioki.textref.TextRef
 import kotlinx.coroutines.launch
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.AppBarState
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.ContentState
-import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.Event
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.FactorDetailsState
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.MainViewModel
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.ViewState
@@ -65,16 +64,8 @@ internal class MainScreenRenderer @Inject constructor() : ScreenRenderer<MainScr
         RefreshLocationPermission(activity, viewModel)
         Content(
             state = state,
-            onClickGrantLocationPermission = {
-                viewModel.onEvent(Event.RequestLocationPermission(activity))
-            },
-            onClickGrantBackgroundLocationPermission = {
-                requestPermission(activity, Permission.BackgroundLocation)
-            },
+            onClickGrantBackgroundLocationPermission = { requestPermission(activity, Permission.BackgroundLocation) },
             onClickOpenSettings = { openAppDetails(activity) },
-            onClickTurnOffNotifications = { viewModel.onEvent(Event.TurnOffCurrentLocationNotifications) },
-            onPlacesClicked = { viewModel.onEvent(Event.OpenPlaceSelect) },
-            onEvent = { event -> viewModel.onEvent(event) },
         )
     }
 
@@ -83,7 +74,7 @@ internal class MainScreenRenderer @Inject constructor() : ScreenRenderer<MainScr
         DisposableEffect(activity, viewModel) {
             val observer = object : DefaultLifecycleObserver {
                 override fun onStart(owner: LifecycleOwner) {
-                    viewModel.onEvent(Event.RefreshLocationPermission)
+                    viewModel.onRefreshLocationPermission()
                 }
             }
             activity.lifecycle.addObserver(observer)
@@ -115,27 +106,24 @@ private fun PreviewContent() = SkylightTheme {
                 factorItems = PreviewFactorItems.typical,
                 factorDetails = FactorDetailsState(limitingFactor = null, openFactor = null),
                 timeSlider = PreviewTimeSliderState,
-                onNotificationClickedEvent = Event.Noop,
+                onNotificationClicked = {},
+                onSelectFactor = {},
+                onCloseFactorDetails = {},
             ),
+            onOpenPlaceSelect = {},
+            onRequestLocationPermission = {},
+            onResolveLocationSettings = {},
         ),
-        onClickGrantLocationPermission = {},
         onClickGrantBackgroundLocationPermission = {},
         onClickOpenSettings = {},
-        onClickTurnOffNotifications = {},
-        onPlacesClicked = {},
-        onEvent = {},
     )
 }
 
 @Composable
 private fun Content(
     state: ViewState,
-    onClickGrantLocationPermission: () -> Unit,
     onClickGrantBackgroundLocationPermission: () -> Unit,
     onClickOpenSettings: () -> Unit,
-    onClickTurnOffNotifications: () -> Unit,
-    onPlacesClicked: () -> Unit,
-    onEvent: (Event) -> Unit,
 ) {
     Box(modifier = Modifier.fillMaxSize().background(Colors.background)) {
         when (state) {
@@ -143,9 +131,6 @@ private fun Content(
             is ViewState.Ready -> {
                 Ready(
                     state = state,
-                    onPlacesClicked = onPlacesClicked,
-                    onEvent = onEvent,
-                    onClickGrantLocationPermission = onClickGrantLocationPermission,
                     onClickOpenSettings = onClickOpenSettings,
                 )
             }
@@ -154,7 +139,7 @@ private fun Content(
                 RequiresBackgroundLocationPermissionUseDialog(
                     description = state.description,
                     onClickGrantBackgroundLocationPermission = onClickGrantBackgroundLocationPermission,
-                    onClickTurnOffNotifications = onClickTurnOffNotifications,
+                    onClickTurnOffNotifications = state.onTurnOffNotifications,
                 )
             }
 
@@ -162,7 +147,7 @@ private fun Content(
                 RequiresBackgroundLocationPermissionUseAppSettings(
                     description = state.description,
                     onClickOpenSettings = onClickOpenSettings,
-                    onClickTurnOffNotifications = onClickTurnOffNotifications,
+                    onClickTurnOffNotifications = state.onTurnOffNotifications,
                 )
             }
         }

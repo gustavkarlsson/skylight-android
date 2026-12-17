@@ -24,27 +24,27 @@ internal class SettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val navigator: Navigator,
 ) : ViewModel() {
+
+    private val onTriggerLevelChanged: (TriggerLevel) -> Unit = { triggerLevel ->
+        viewModelScope.launch { settingsRepository.setNotificationTriggerLevel(triggerLevel) }
+    }
+    private val onBackClicked: () -> Unit = { navigator.closeScreen() }
+    private val onAboutClicked: () -> Unit = { navigator.goTo(AboutScreen()) }
+    private val onPrivacyPolicyClicked: () -> Unit = { navigator.goTo(PrivacyPolicyScreen()) }
+
     val state: StateFlow<ViewState> = settingsRepository.stream()
         .map { settings ->
             ViewState(
                 triggerLevelText = settings.notificationTriggerLevel.shortText,
                 placesWithTriggerLevelText = createPlacesWithTriggerLevelText(settings),
                 triggerLevelItems = createTriggerLevelItems(settings.notificationTriggerLevel),
+                onTriggerLevelChanged = onTriggerLevelChanged,
+                onBackClicked = onBackClicked,
+                onAboutClicked = onAboutClicked,
+                onPrivacyPolicyClicked = onPrivacyPolicyClicked,
             )
         }
         .stateIn(viewModelScope, started = SharingStarted.WhileSubscribed(), ViewState.INITIAL)
-
-    fun onTriggerLevelChanged(triggerLevel: TriggerLevel) {
-        viewModelScope.launch {
-            settingsRepository.setNotificationTriggerLevel(triggerLevel)
-        }
-    }
-
-    fun onBackClicked() = navigator.closeScreen()
-
-    fun onAboutClicked() = navigator.goTo(AboutScreen())
-
-    fun onPrivacyPolicyClicked() = navigator.goTo(PrivacyPolicyScreen())
 }
 
 private fun createPlacesWithTriggerLevelText(settings: Settings): TextRef {
@@ -80,9 +80,21 @@ internal data class ViewState(
     val triggerLevelText: TextRef,
     val placesWithTriggerLevelText: TextRef,
     val triggerLevelItems: List<TriggerLevelItem>,
+    val onTriggerLevelChanged: (TriggerLevel) -> Unit,
+    val onBackClicked: () -> Unit,
+    val onAboutClicked: () -> Unit,
+    val onPrivacyPolicyClicked: () -> Unit,
 ) {
     companion object {
-        val INITIAL = ViewState(TextRef.EMPTY, TextRef.EMPTY, emptyList())
+        val INITIAL = ViewState(
+            triggerLevelText = TextRef.EMPTY,
+            placesWithTriggerLevelText = TextRef.EMPTY,
+            triggerLevelItems = emptyList(),
+            onTriggerLevelChanged = {},
+            onBackClicked = {},
+            onAboutClicked = {},
+            onPrivacyPolicyClicked = {},
+        )
     }
 }
 

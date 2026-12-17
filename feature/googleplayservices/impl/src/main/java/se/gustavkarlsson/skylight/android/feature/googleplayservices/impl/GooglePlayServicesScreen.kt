@@ -15,6 +15,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,11 +45,11 @@ internal class GooglePlayServicesScreenRenderer @Inject constructor() : ScreenRe
         val viewModel = hiltViewModel<GooglePlayServicesViewModel, GooglePlayServicesViewModel.Factory> {
             it.create(screen)
         }
-        val errorSnackbarVisible = viewModel.error.collectAsLifecycleAwareState()
+        val viewState by viewModel.state.collectAsLifecycleAwareState()
         Content(
-            errorSnackbarVisible = errorSnackbarVisible.value,
-            onInstallClicked = { viewModel.installGooglePlayServices(activity) },
-            onErrorSnackbarDismissed = viewModel::clearError,
+            errorSnackbarVisible = viewState.errorVisible,
+            onInstallClicked = { viewState.onInstallClicked(activity) },
+            onErrorSnackbarDismissed = viewState.onErrorSnackbarDismissed,
         )
     }
 }

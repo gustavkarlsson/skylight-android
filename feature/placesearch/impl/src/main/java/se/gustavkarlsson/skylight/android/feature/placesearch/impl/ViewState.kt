@@ -4,7 +4,7 @@ import se.gustavkarlsson.skylight.android.core.location.Location
 import se.gustavkarlsson.skylight.android.service.geocoder.GeocodingError
 import se.gustavkarlsson.skylight.android.service.geocoder.PlaceSuggestion
 
-internal data class State(
+internal data class ViewState(
     val locationPermissionGranted: Boolean,
     /** Where the user is, if known. */
     val myLocation: Location? = null,
@@ -23,9 +23,20 @@ internal data class State(
     /** Whether the user has edited [name] for the current [selectedLocation]. */
     val nameEdited: Boolean = false,
     val saving: Boolean = false,
+    val onBackClick: () -> Unit = {},
+    val onSearchFocused: () -> Unit = {},
+    val onCloseSearch: () -> Unit = {},
+    val onDismissSearch: () -> Unit = {},
+    val onQueryChange: (String) -> Unit = {},
+    val onCameraMovedByUser: () -> Unit = {},
+    val onClickMap: (Location) -> Unit = {},
+    val onClickSuggestion: (PlaceSuggestion) -> Unit = {},
+    val onClickFindMe: () -> Unit = {},
+    val onNameChange: (String) -> Unit = {},
+    val onClickSave: () -> Unit = {},
 )
 
-internal fun State.selectMapLocation(location: Location): State = copy(
+internal fun ViewState.selectMapLocation(location: Location): ViewState = copy(
     autoMoveToMyLocation = false,
     showSearchResults = false,
     selectedLocation = location,
@@ -33,7 +44,7 @@ internal fun State.selectMapLocation(location: Location): State = copy(
     nameEdited = false,
 )
 
-internal fun State.selectSuggestion(suggestion: PlaceSuggestion): State = copy(
+internal fun ViewState.selectSuggestion(suggestion: PlaceSuggestion): ViewState = copy(
     autoMoveToMyLocation = false,
     query = "",
     showSearchResults = false,
@@ -44,7 +55,7 @@ internal fun State.selectSuggestion(suggestion: PlaceSuggestion): State = copy(
 )
 
 /** Selects the user's own location, to be named by the reverse geocoder. */
-internal fun State.selectMyLocation(): State = copy(
+internal fun ViewState.selectMyLocation(): ViewState = copy(
     autoMoveToMyLocation = false,
     showSearchResults = false,
     selectedLocation = myLocation,
@@ -55,7 +66,7 @@ internal fun State.selectMyLocation(): State = copy(
 /**
  * Names the selected location, unless it has changed. Also replaces the name field, unless it has been edited.
  */
-internal fun State.withReverseGeocodedName(location: Location, name: String): State {
+internal fun ViewState.withReverseGeocodedName(location: Location, name: String): ViewState {
     if (location != selectedLocation) return this
     return copy(
         selectedLocationName = this.selectedLocationName ?: name,

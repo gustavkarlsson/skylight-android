@@ -102,27 +102,23 @@ internal class PlaceSearchScreenRenderer @Inject constructor() : ScreenRenderer<
         Content(
             state = state,
             cameraMoves = viewModel.cameraMoves,
-            onBackClick = viewModel::onBackClick,
-            viewModel = viewModel,
         )
     }
 }
 
 @Composable
 private fun Content(
-    state: State,
+    state: ViewState,
     cameraMoves: Flow<CameraMove>,
-    onBackClick: () -> Unit,
-    viewModel: PlaceSearchViewModel,
 ) {
     val focusManager = LocalFocusManager.current
     val closeSearch = {
         focusManager.clearFocus()
-        viewModel.onCloseSearch()
+        state.onCloseSearch()
     }
     BackHandler(enabled = state.showSearchResults, onBack = closeSearch)
     FullScreenScaffold(
-        onBackClick = onBackClick,
+        onBackClick = state.onBackClick,
         title = { Text(stringResource(R.string.add_place)) },
     ) { contentPadding ->
         Box(modifier = Modifier.fillMaxSize()) {
@@ -150,16 +146,16 @@ private fun Content(
                     start = contentPadding.calculateLeftPadding(layoutDirection),
                     end = contentPadding.calculateRightPadding(layoutDirection),
                 ),
-                onCameraMovedByUser = viewModel::onCameraMovedByUser,
+                onCameraMovedByUser = state.onCameraMovedByUser,
                 onClick = { location ->
                     focusManager.clearFocus()
-                    viewModel.onClickMap(location)
+                    state.onClickMap(location)
                 },
             )
 
             if (state.myLocation != null) {
                 FindMeButton(
-                    onClick = viewModel::onClickFindMe,
+                    onClick = state.onClickFindMe,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(end = 16.dp, bottom = obscuredBottom + 16.dp),
@@ -168,8 +164,8 @@ private fun Content(
 
             PlaceSheet(
                 state = state,
-                onNameChange = viewModel::onNameChange,
-                onClickSave = viewModel::onClickSave,
+                onNameChange = state.onNameChange,
+                onClickSave = state.onClickSave,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .graphicsLayer { translationY = sheetHeightPx * (1f - sheetProgress) }
@@ -187,7 +183,7 @@ private fun Content(
                 Scrim(
                     onClick = {
                         focusManager.clearFocus()
-                        viewModel.onDismissSearch()
+                        state.onDismissSearch()
                     },
                 )
             }
@@ -203,12 +199,12 @@ private fun Content(
                     showSearchResults = state.showSearchResults,
                     suggestions = state.suggestions,
                     error = state.searchError,
-                    onSearchFocused = viewModel::onSearchFocused,
-                    onQueryChange = viewModel::onQueryChange,
+                    onSearchFocused = state.onSearchFocused,
+                    onQueryChange = state.onQueryChange,
                     onSearch = { focusManager.clearFocus() },
                     onClickSuggestion = { suggestion ->
                         focusManager.clearFocus()
-                        viewModel.onClickSuggestion(suggestion)
+                        state.onClickSuggestion(suggestion)
                     },
                     modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp),
                 )
@@ -237,7 +233,7 @@ private fun FindMeButton(
 
 @Composable
 private fun PlaceSheet(
-    state: State,
+    state: ViewState,
     onNameChange: (String) -> Unit,
     onClickSave: () -> Unit,
     modifier: Modifier = Modifier,
@@ -419,7 +415,7 @@ private fun Scrim(
 
 @Composable
 private fun Map(
-    state: State,
+    state: ViewState,
     cameraMoves: Flow<CameraMove>,
     sheetHeight: Dp,
     contentPadding: PaddingValues,

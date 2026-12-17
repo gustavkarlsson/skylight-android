@@ -19,9 +19,9 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.fragment.app.FragmentActivity
 import se.gustavkarlsson.skylight.android.feature.main.impl.R
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.ContentState
-import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.Event
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.ViewState
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
 import se.gustavkarlsson.skylight.android.core.common.R as CoreR
@@ -29,9 +29,6 @@ import se.gustavkarlsson.skylight.android.core.common.R as CoreR
 @Composable
 internal fun Ready(
     state: ViewState.Ready,
-    onPlacesClicked: () -> Unit,
-    onEvent: (Event) -> Unit,
-    onClickGrantLocationPermission: () -> Unit,
     onClickOpenSettings: () -> Unit,
 ) {
     Scaffold(
@@ -42,8 +39,8 @@ internal fun Ready(
             MainTopAppBar(
                 state = state.appBar,
                 notificationsButtonState = placeSelected?.notificationsButtonState,
-                onNotificationClicked = { placeSelected?.let { onEvent(it.onNotificationClickedEvent) } },
-                onPlacesClicked = onPlacesClicked,
+                onNotificationClicked = { placeSelected?.onNotificationClicked?.invoke() },
+                onPlacesClicked = state.onOpenPlaceSelect,
             )
         },
     ) { paddingValues ->
@@ -59,10 +56,10 @@ internal fun Ready(
                                 .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
                         ),
                     state = content,
-                    onEvent = onEvent,
                 )
             }
             is ContentState.RequiresLocationPermission.UseDialog -> {
+                val activity = LocalActivity.current as FragmentActivity
                 FullScreenDialog(
                     modifier = Modifier.consumeWindowInsets(paddingValues),
                     contentPadding = paddingValues,
@@ -72,9 +69,9 @@ internal fun Ready(
                     actions = {
                         FullScreenDialogActions(
                             primaryText = stringResource(R.string.grant_permission),
-                            onPrimaryClick = onClickGrantLocationPermission,
+                            onPrimaryClick = { state.onRequestLocationPermission(activity) },
                             secondaryText = stringResource(R.string.location_permission_select_manually),
-                            onSecondaryClick = onPlacesClicked,
+                            onSecondaryClick = state.onOpenPlaceSelect,
                         )
                     },
                 )
@@ -91,7 +88,7 @@ internal fun Ready(
                             primaryText = stringResource(R.string.open_settings),
                             onPrimaryClick = onClickOpenSettings,
                             secondaryText = stringResource(R.string.location_permission_select_manually),
-                            onSecondaryClick = onPlacesClicked,
+                            onSecondaryClick = state.onOpenPlaceSelect,
                         )
                     },
                 )
@@ -107,9 +104,9 @@ internal fun Ready(
                     actions = {
                         FullScreenDialogActions(
                             primaryText = stringResource(CoreR.string.enable),
-                            onPrimaryClick = { onEvent(Event.ResolveLocationSettings(activity)) },
+                            onPrimaryClick = { state.onResolveLocationSettings(activity) },
                             secondaryText = stringResource(R.string.location_permission_select_manually),
-                            onSecondaryClick = onPlacesClicked,
+                            onSecondaryClick = state.onOpenPlaceSelect,
                         )
                     },
                 )
@@ -117,4 +114,3 @@ internal fun Ready(
         }
     }
 }
-

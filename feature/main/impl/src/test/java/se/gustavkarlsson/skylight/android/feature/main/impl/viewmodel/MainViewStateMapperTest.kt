@@ -47,7 +47,7 @@ import se.gustavkarlsson.skylight.android.service.weather.Weather
 import se.gustavkarlsson.skylight.android.service.weather.WeatherError
 import kotlin.time.Instant
 
-class StateToViewStateMapperTest {
+class MainViewStateMapperTest {
 
     @Test
     fun hasAnItemForEachFactor() {
@@ -159,6 +159,18 @@ private val LOADED = LoadableAuroraReport(
     weather = Loaded(Weather(10, NOW).right()),
 )
 
+private val CALLBACKS = ViewStateCallbacks(
+    onNotificationClicked = {},
+    onSelectFactor = {},
+    onCloseFactorDetails = {},
+    onSelectTime = {},
+    onOpenPlaceSelect = {},
+    onRequestLocationPermission = {},
+    onResolveLocationSettings = {},
+    onSelectCurrentPlace = {},
+    onTurnOffNotifications = {},
+)
+
 private fun ContentState.PlaceSelected.item(factor: Factor): FactorItem = factorItems.single { it.factor == factor }
 
 private fun map(report: LoadableAuroraReport, selectedFactor: Factor? = null): ContentState.PlaceSelected {
@@ -176,7 +188,7 @@ private fun map(report: LoadableAuroraReport, selectedFactor: Factor? = null): C
         places = nonEmptyListOf(place),
         settings = Settings(TriggerLevel.MEDIUM, emptySet()),
     )
-    return (mapper.map(state) as ViewState.Ready).content as ContentState.PlaceSelected
+    return (mapper.map(state, CALLBACKS) as ViewState.Ready).content as ContentState.PlaceSelected
 }
 
 private object FakeTime : Time {
@@ -216,7 +228,7 @@ private val STUB_OUTLOOK = AuroraOutlook(
 private val kpIndexFormatter = Formatter<KpIndex> { TextRef.string("3+") }
 private val timeLabelFormatter = TimeLabelFormatter(FakeTime)
 
-private val mapper = StateToViewStateMapper(
+private val mapper = MainViewStateMapper(
     auroraEvaluator = FakeAuroraEvaluator,
     chanceFormatter = { TextRef.string("Medium") },
     darknessFormatter = { TextRef.string("100%") },
