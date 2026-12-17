@@ -66,12 +66,9 @@ Follow this shape:
 
 ## Previews
 
-Every screen and every reusable composable in `core/ui-compose` is covered by previews of each of its distinct presentable states:
+Every screen is covered by previews of each of its distinct presentable states: one `@PreviewScreenSizes` preview per major presentable state — each distinct `ViewState` (or `ContentState`) variant that renders something, such as loading, ready, empty, or error. Device sizes are not states; `@PreviewScreenSizes` already covers those. A state that renders nothing (for example a loading state with no placeholder) needs no preview.
 
-- A **screen** renders a `@PreviewScreenSizes` preview for each of its major presentable states — each distinct `ViewState` (or `ContentState`) variant that renders something: loading, ready, empty, error, and so on. Device sizes are not states; `@PreviewScreenSizes` already covers those. A state that renders nothing (for example a loading state with no placeholder) needs no preview.
-- A **reusable composable in `core/ui-compose`** renders one plain `@Preview` per state (for example a scaffold with and without a back button, a snackbar shown and hidden). `@PreviewScreenSizes` is for screens, not reusable composables.
-
-Each preview wraps the stateless `Content(...)` (or the composable) in `SkylightPreview`, as in the example above. Previews have no `LocalActivity`, so a composable that only needs one to hand to a callback captures it nullably (`LocalActivity.current as? FragmentActivity`) and dereferences it inside the callback; the preview then renders with a no-op callback. When a screen draws something that cannot render in a preview (such as a map), accept it as a composable slot the preview replaces with a placeholder.
+Each preview wraps the stateless `Content(...)` in `SkylightPreview`, as in the example above. Previews have no `LocalActivity`, so a composable that only needs one to hand to a callback captures it nullably (`LocalActivity.current as? FragmentActivity`) and dereferences it inside the callback; the preview then renders with a no-op callback. When a screen draws something that cannot render in a preview (such as a map), accept it as a composable slot the preview replaces with a placeholder.
 
 ## Hilt binding
 
