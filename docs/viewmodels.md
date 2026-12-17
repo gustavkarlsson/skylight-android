@@ -28,7 +28,9 @@ For a screen with substantial state and side effects (`main`). The state machine
 
 - `MainViewModel` takes `Store<State>` and `Navigator`. `init` starts the store and may trigger navigation once a ready state arrives; `state` is `store.state.mapState { buildViewState(it) }`, where a private `buildViewState` turns `State` into presentable `ViewState`, attaching the view model's callbacks.
 
-`State` is the domain state machine, unit-tested under `viewmodel/`. The `State → ViewState` mapping lives in the view model; its formatting is factored into small, unit-tested formatters (see [Presentable state](#presentable-state)).
+`State` is the domain state machine, unit-tested under `viewmodel/`. The `State → ViewState` mapping is the view model's job, and its formatting is factored into small, unit-tested formatters (see [Presentable state](#presentable-state)).
+
+When the mapping is large, factor it into a separate, injected mapper the view model delegates to. The mapper is a pure function of `State` and the view model's callbacks, unit-tested in isolation — no `Store`, no coroutines — while the view model stays a thin wrapper that starts the store and supplies the callbacks. `MainViewStateMapper` in `main` is the example.
 
 ## Presentable state
 
