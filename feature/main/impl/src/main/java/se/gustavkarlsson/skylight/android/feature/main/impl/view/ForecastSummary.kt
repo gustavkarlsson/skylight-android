@@ -18,11 +18,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
+import se.gustavkarlsson.skylight.android.core.ui.compose.PreviewScreenSizes
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
-import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightPreview
 import se.gustavkarlsson.skylight.android.core.ui.compose.Typography
 import se.gustavkarlsson.skylight.android.core.ui.compose.textRef
 import se.gustavkarlsson.skylight.android.feature.main.impl.R
@@ -108,14 +108,12 @@ internal fun GoodConditionsSummary(modifier: Modifier = Modifier) {
     }
 }
 
-@Preview(widthDp = 412)
+@PreviewScreenSizes
 @Composable
-private fun PreviewForecastSummary() = SkylightTheme {
+private fun PreviewForecastSummary() = SkylightPreview {
     val weather = PreviewFactorItems.typical.first { it.factor == se.gustavkarlsson.skylight.android.service.aurora.Factor.WEATHER }
     Column(
-        Modifier
-            .background(Colors.background)
-            .padding(16.dp),
+        Modifier.padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         LimitingSummary(item = weather, why = "Clouds are likely to hide the aurora.", onClick = {})

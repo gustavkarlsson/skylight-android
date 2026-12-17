@@ -22,7 +22,6 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import kotlinx.parcelize.Parcelize
@@ -31,7 +30,8 @@ import se.gustavkarlsson.skylight.android.core.navigation.Screen.ScreenId
 import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
 import se.gustavkarlsson.skylight.android.core.ui.compose.FullScreenDialog
-import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
+import se.gustavkarlsson.skylight.android.core.ui.compose.PreviewScreenSizes
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightPreview
 import se.gustavkarlsson.skylight.android.core.ui.compose.collectAsLifecycleAwareState
 import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.common.R as CoreR
@@ -54,9 +54,9 @@ internal class GooglePlayServicesScreenRenderer @Inject constructor() : ScreenRe
 }
 
 @Composable
-@Preview
+@PreviewScreenSizes
 private fun PreviewContent() {
-    SkylightTheme {
+    SkylightPreview {
         Content(
             errorSnackbarVisible = true,
             onInstallClicked = {},

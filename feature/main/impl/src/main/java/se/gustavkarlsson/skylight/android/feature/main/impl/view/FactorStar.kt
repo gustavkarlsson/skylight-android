@@ -51,15 +51,15 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.ioki.textref.TextRef
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
+import se.gustavkarlsson.skylight.android.core.ui.compose.PreviewScreenSizes
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
-import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightTheme
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightPreview
 import se.gustavkarlsson.skylight.android.core.ui.compose.Typography
 import se.gustavkarlsson.skylight.android.core.ui.compose.textRef
 import se.gustavkarlsson.skylight.android.feature.main.impl.R
@@ -408,27 +408,27 @@ internal object PreviewFactorItems {
         }
 }
 
-@Preview
+@PreviewScreenSizes
 @Composable
 private fun PreviewTypical() = PreviewFactorStar(PreviewFactorItems.typical)
 
-@Preview
+@PreviewScreenSizes
 @Composable
 private fun PreviewHigh() = PreviewFactorStar(PreviewFactorItems.high)
 
-@Preview
+@PreviewScreenSizes
 @Composable
 private fun PreviewLow() = PreviewFactorStar(PreviewFactorItems.low)
 
-@Preview
+@PreviewScreenSizes
 @Composable
 private fun PreviewLoadingAndError() = PreviewFactorStar(PreviewFactorItems.loadingAndError)
 
-@Preview
+@PreviewScreenSizes
 @Composable
 private fun PreviewPeeking() = PreviewFactorStar(PreviewFactorItems.typical, shownFactor = Factor.WEATHER)
 
-@Preview
+@PreviewScreenSizes
 @Composable
 private fun PreviewExpanded() =
     PreviewFactorStar(PreviewFactorItems.typical, shownFactor = Factor.WEATHER, expanded = true)
@@ -438,12 +438,11 @@ private fun PreviewFactorStar(
     items: List<FactorItem>,
     shownFactor: Factor? = null,
     expanded: Boolean = false,
-) = SkylightTheme {
+) = SkylightPreview {
     FactorStar(
         items = items,
         onFactorClick = {},
         modifier = Modifier
-            .background(Colors.background)
             .fillMaxWidth()
             .height(400.dp),
         shownFactor = shownFactor,
