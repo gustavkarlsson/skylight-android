@@ -32,9 +32,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.annotation.DrawableRes
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -140,7 +142,7 @@ public fun FullScreenDialogIcon(@DrawableRes icon: Int) {
     )
 }
 
-@PreviewScreenSizes
+@Preview
 @Composable
 private fun PreviewFullScreenDialog() {
     SkylightPreview {
@@ -158,6 +160,25 @@ private fun PreviewFullScreenDialog() {
                     onSecondaryClick = {},
                 )
             },
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewFullScreenDialogWithSnackbar() {
+    SkylightPreview {
+        val snackbarHostState = remember { SnackbarHostState() }
+        LaunchedEffect(Unit) {
+            snackbarHostState.showSnackbar(message = "Something went wrong", actionLabel = "Dismiss")
+        }
+        FullScreenDialog(
+            image = { FullScreenDialogIcon(SkylightIcons.MyLocation) },
+            title = { Text(text = "Title") },
+            body = {
+                Text(text = "Lorem ipsum dolor sit amet consectetur adipiscing elit. Vestibulum ante ipsum primis.")
+            },
+            snackbarHostState = snackbarHostState,
         )
     }
 }

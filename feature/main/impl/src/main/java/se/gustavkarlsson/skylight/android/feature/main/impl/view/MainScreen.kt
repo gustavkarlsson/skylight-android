@@ -93,23 +93,72 @@ internal interface MainScreenEntryPoint {
 
 @Composable
 @PreviewScreenSizes
-private fun PreviewContent() = SkylightPreview {
+private fun PreviewReadyPlaceSelected() = PreviewReady(
+    ContentState.PlaceSelected(
+        chanceText = TextRef.EMPTY,
+        score = null,
+        timeText = TextRef.string("Right now"),
+        errorBannerData = null,
+        notificationsButtonState = ToggleButtonState.Enabled(checked = false),
+        factorItems = PreviewFactorItems.typical,
+        factorDetails = FactorDetailsState(limitingFactor = null, openFactor = null),
+        timeSlider = PreviewTimeSliderState,
+        onNotificationClicked = {},
+        onSelectFactor = {},
+        onCloseFactorDetails = {},
+    ),
+)
+
+@Composable
+@PreviewScreenSizes
+private fun PreviewReadyLocationPermissionDialog() = PreviewReady(
+    ContentState.RequiresLocationPermission.UseDialog,
+)
+
+@Composable
+@PreviewScreenSizes
+private fun PreviewReadyLocationPermissionAppSettings() = PreviewReady(
+    ContentState.RequiresLocationPermission.UseAppSettings,
+)
+
+@Composable
+@PreviewScreenSizes
+private fun PreviewReadyLocationService() = PreviewReady(
+    ContentState.RequiresLocationService,
+)
+
+@Composable
+@PreviewScreenSizes
+private fun PreviewBackgroundLocationPermissionDialog() = SkylightPreview {
+    Content(
+        state = ViewState.RequiresBackgroundLocationPermission.UseDialog(
+            description = TextRef.string("Allow Skylight to notify you while the app is closed."),
+            onTurnOffNotifications = {},
+        ),
+        onClickGrantBackgroundLocationPermission = {},
+        onClickOpenSettings = {},
+    )
+}
+
+@Composable
+@PreviewScreenSizes
+private fun PreviewBackgroundLocationPermissionAppSettings() = SkylightPreview {
+    Content(
+        state = ViewState.RequiresBackgroundLocationPermission.UseAppSettings(
+            description = TextRef.string("Allow Skylight to notify you while the app is closed."),
+            onTurnOffNotifications = {},
+        ),
+        onClickGrantBackgroundLocationPermission = {},
+        onClickOpenSettings = {},
+    )
+}
+
+@Composable
+private fun PreviewReady(content: ContentState) = SkylightPreview {
     Content(
         state = ViewState.Ready(
             appBar = AppBarState(TextRef.string("Some Place")),
-            content = ContentState.PlaceSelected(
-                chanceText = TextRef.EMPTY,
-                score = null,
-                timeText = TextRef.string("Right now"),
-                errorBannerData = null,
-                notificationsButtonState = ToggleButtonState.Enabled(checked = false),
-                factorItems = PreviewFactorItems.typical,
-                factorDetails = FactorDetailsState(limitingFactor = null, openFactor = null),
-                timeSlider = PreviewTimeSliderState,
-                onNotificationClicked = {},
-                onSelectFactor = {},
-                onCloseFactorDetails = {},
-            ),
+            content = content,
             onOpenPlaceSelect = {},
             onRequestLocationPermission = {},
             onResolveLocationSettings = {},

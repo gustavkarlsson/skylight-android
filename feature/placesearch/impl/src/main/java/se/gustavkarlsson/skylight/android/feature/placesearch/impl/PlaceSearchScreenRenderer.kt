@@ -76,11 +76,14 @@ import com.google.maps.android.compose.rememberUpdatedMarkerState
 import javax.inject.Inject
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import se.gustavkarlsson.skylight.android.core.location.Location
 import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
 import se.gustavkarlsson.skylight.android.core.ui.compose.FullScreenScaffold
+import se.gustavkarlsson.skylight.android.core.ui.compose.PreviewScreenSizes
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightIcons
+import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightPreview
 import se.gustavkarlsson.skylight.android.core.ui.compose.Typography
 import se.gustavkarlsson.skylight.android.core.ui.compose.collectAsLifecycleAwareState
 import se.gustavkarlsson.skylight.android.feature.placesearch.PlaceSearchScreen
@@ -110,6 +113,7 @@ internal class PlaceSearchScreenRenderer @Inject constructor() : ScreenRenderer<
 private fun Content(
     state: ViewState,
     cameraMoves: Flow<CameraMove>,
+    mapContentOverride: (@Composable () -> Unit)? = null,
 ) {
     val focusManager = LocalFocusManager.current
     val closeSearch = {
@@ -135,23 +139,27 @@ private fun Content(
             val sheetVisiblePx = (sheetHeightPx * sheetProgress).roundToInt()
             val obscuredBottom = with(density) { maxOf(sheetVisiblePx, bottomInsetPx).toDp() }
 
-            Map(
-                modifier = Modifier.matchParentSize(),
-                state = state,
-                cameraMoves = cameraMoves,
-                sheetHeight = sheetHeight,
-                contentPadding = PaddingValues(
-                    top = contentPadding.calculateTopPadding(),
-                    bottom = obscuredBottom + 8.dp,
-                    start = contentPadding.calculateLeftPadding(layoutDirection),
-                    end = contentPadding.calculateRightPadding(layoutDirection),
-                ),
-                onCameraMovedByUser = state.onCameraMovedByUser,
-                onClick = { location ->
-                    focusManager.clearFocus()
-                    state.onClickMap(location)
-                },
-            )
+            if (mapContentOverride != null) {
+                mapContentOverride()
+            } else {
+                Map(
+                    modifier = Modifier.matchParentSize(),
+                    state = state,
+                    cameraMoves = cameraMoves,
+                    sheetHeight = sheetHeight,
+                    contentPadding = PaddingValues(
+                        top = contentPadding.calculateTopPadding(),
+                        bottom = obscuredBottom + 8.dp,
+                        start = contentPadding.calculateLeftPadding(layoutDirection),
+                        end = contentPadding.calculateRightPadding(layoutDirection),
+                    ),
+                    onCameraMovedByUser = state.onCameraMovedByUser,
+                    onClick = { location ->
+                        focusManager.clearFocus()
+                        state.onClickMap(location)
+                    },
+                )
+            }
 
             if (state.myLocation != null) {
                 FindMeButton(
@@ -533,3 +541,45 @@ private val PlaceSuggestion.details: String?
 private fun LatLng.toLocation(): Location = Location(latitude, longitude)
 
 private fun Location.toLatLng(): LatLng = LatLng(latitude, longitude)
+
+@Composable
+@PreviewScreenSizes
+private fun PreviewContentInitial() {
+    SkylightPreview {
+        Content(
+            state = ViewState(locationPermissionGranted = false),
+            cameraMoves = emptyFlow(),
+            mapContentOverride = { PlaceholderMap() },
+        )
+    }
+}
+
+@Composable
+@PreviewScreenSizes
+private fun PreviewContentLocationSelected() {
+    SkylightPreview {
+        Content(
+            state = ViewState(
+                locationPermissionGranted = false,
+                selectedLocation = Location(67.8, 20.2),
+                name = "Kiruna",
+            ),
+            cameraMoves = emptyFlow(),
+            mapContentOverride = { PlaceholderMap() },
+        )
+    }
+}
+
+@Composable
+private fun PlaceholderMap() {
+    Box(
+        modifier = Modifier.fillMaxSize().background(Colors.material.surfaceContainerLow),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = "Map",
+            style = Typography.bodyMedium,
+            color = Colors.onSurfaceVariant,
+        )
+    }
+}

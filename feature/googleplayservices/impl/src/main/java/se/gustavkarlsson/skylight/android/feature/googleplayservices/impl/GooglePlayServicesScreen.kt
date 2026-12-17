@@ -56,10 +56,22 @@ internal class GooglePlayServicesScreenRenderer @Inject constructor() : ScreenRe
 
 @Composable
 @PreviewScreenSizes
-private fun PreviewContent() {
+private fun PreviewContentError() {
     SkylightPreview {
         Content(
             errorSnackbarVisible = true,
+            onInstallClicked = {},
+            onErrorSnackbarDismissed = {},
+        )
+    }
+}
+
+@Composable
+@PreviewScreenSizes
+private fun PreviewContentIdle() {
+    SkylightPreview {
+        Content(
+            errorSnackbarVisible = false,
             onInstallClicked = {},
             onErrorSnackbarDismissed = {},
         )

@@ -64,6 +64,12 @@ Follow this shape:
 - The renderer holds no state and does no formatting; it forwards every action — navigation included — to the view model (see the contract in [viewmodels.md](viewmodels.md)).
 - Get the activity/context from `LocalActivity`/`LocalContext` when a non-navigation API needs one. Override `metadata` to customise the navigation entry (for example its transitions).
 
+## Previews
+
+Every screen is covered by previews of each of its distinct presentable states: one `@PreviewScreenSizes` preview per major presentable state — each distinct `ViewState` (or `ContentState`) variant that renders something, such as loading, ready, empty, or error. Device sizes are not states; `@PreviewScreenSizes` already covers those. A state that renders nothing (for example a loading state with no placeholder) needs no preview.
+
+Each preview wraps the stateless `Content(...)` in `SkylightPreview`, as in the example above. Previews have no `LocalActivity`, so a composable that only needs one to hand to a callback captures it nullably (`LocalActivity.current as? FragmentActivity`) and dereferences it inside the callback; the preview then renders with a no-op callback. When a screen draws something that cannot render in a preview (such as a map), accept it as a composable slot the preview replaces with a placeholder.
+
 ## Hilt binding
 
 In the feature's `impl` module, bind the renderer into a map keyed by the key's class, in a module installed in `ActivityRetainedComponent`:
