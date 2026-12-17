@@ -10,6 +10,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import se.gustavkarlsson.skylight.android.core.navigation.Navigator
+import se.gustavkarlsson.skylight.android.core.navigation.closeScreen
+import se.gustavkarlsson.skylight.android.core.navigation.goTo
+import se.gustavkarlsson.skylight.android.feature.about.AboutScreen
+import se.gustavkarlsson.skylight.android.feature.privacypolicy.PrivacyPolicyScreen
 import se.gustavkarlsson.skylight.android.service.chance.TriggerLevel
 import se.gustavkarlsson.skylight.android.service.settings.Settings
 import se.gustavkarlsson.skylight.android.service.settings.SettingsRepository
@@ -17,6 +22,7 @@ import se.gustavkarlsson.skylight.android.service.settings.SettingsRepository
 @HiltViewModel
 internal class SettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
+    private val navigator: Navigator,
 ) : ViewModel() {
     val state: StateFlow<ViewState> = settingsRepository.stream()
         .map { settings ->
@@ -33,6 +39,12 @@ internal class SettingsViewModel @Inject constructor(
             settingsRepository.setNotificationTriggerLevel(triggerLevel)
         }
     }
+
+    fun onBackClick() = navigator.closeScreen()
+
+    fun onAboutClick() = navigator.goTo(AboutScreen())
+
+    fun onPrivacyPolicyClick() = navigator.goTo(PrivacyPolicyScreen())
 }
 
 private fun createPlacesWithTriggerLevelText(settings: Settings): TextRef {

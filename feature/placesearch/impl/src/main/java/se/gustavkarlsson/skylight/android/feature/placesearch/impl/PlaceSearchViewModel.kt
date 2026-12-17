@@ -22,6 +22,7 @@ import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.location.Location
 import se.gustavkarlsson.skylight.android.core.location.LocationProvider
 import se.gustavkarlsson.skylight.android.core.navigation.Navigator
+import se.gustavkarlsson.skylight.android.core.navigation.closeScreen
 import se.gustavkarlsson.skylight.android.core.permissions.Access
 import se.gustavkarlsson.skylight.android.core.permissions.Permission
 import se.gustavkarlsson.skylight.android.core.permissions.PermissionChecker
@@ -179,6 +180,8 @@ internal class PlaceSearchViewModel @Inject constructor(
             }
         }
     }
+
+    fun onBackClick() = navigator.closeScreen()
 }
 
 internal data class CameraMove(val location: Location, val animate: Boolean, val gentle: Boolean = false)

@@ -11,8 +11,10 @@ import javax.inject.Inject
 import se.gustavkarlsson.conveyor.Store
 import se.gustavkarlsson.skylight.android.core.common.utils.mapState
 import se.gustavkarlsson.skylight.android.core.navigation.Navigator
+import se.gustavkarlsson.skylight.android.core.navigation.goTo
 import se.gustavkarlsson.skylight.android.core.permissions.Permission
 import se.gustavkarlsson.skylight.android.feature.main.impl.state.State
+import se.gustavkarlsson.skylight.android.feature.placeselect.PlaceSelectScreen
 
 @HiltViewModel
 internal class MainViewModel @Inject constructor(
@@ -37,4 +39,6 @@ internal class MainViewModel @Inject constructor(
     fun onEvent(event: Event) {
         viewModelScope.launch { eventHandler.onEvent(event) }
     }
+
+    fun onPlacesClick() = navigator.goTo(PlaceSelectScreen())
 }

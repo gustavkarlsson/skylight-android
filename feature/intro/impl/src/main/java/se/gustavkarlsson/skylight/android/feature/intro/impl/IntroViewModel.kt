@@ -8,7 +8,9 @@ import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.navigation.Screen
 import se.gustavkarlsson.skylight.android.core.navigation.setBackstack
 import se.gustavkarlsson.skylight.android.core.navigation.Navigator
+import se.gustavkarlsson.skylight.android.core.navigation.goTo
 import se.gustavkarlsson.skylight.android.core.runversion.RunVersionManager
+import se.gustavkarlsson.skylight.android.feature.privacypolicy.PrivacyPolicyScreen
 
 @HiltViewModel
 internal class IntroViewModel @Inject constructor(
@@ -21,4 +23,6 @@ internal class IntroViewModel @Inject constructor(
             navigator.setBackstack(target)
         }
     }
+
+    fun onPrivacyPolicyClick() = navigator.goTo(PrivacyPolicyScreen())
 }

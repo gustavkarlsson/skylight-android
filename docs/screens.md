@@ -22,9 +22,7 @@ public data class SettingsScreen(
 In the feature's `impl` module, an `internal` class:
 
 ```kotlin
-internal class SettingsScreenRenderer @Inject constructor(
-    private val navigator: Navigator,
-) : ScreenRenderer<SettingsScreen> {
+internal class SettingsScreenRenderer @Inject constructor() : ScreenRenderer<SettingsScreen> {
 
     @Composable
     override fun Content(screen: SettingsScreen) {
@@ -33,7 +31,7 @@ internal class SettingsScreenRenderer @Inject constructor(
         Content(
             notificationLevelText = textRef(viewState.triggerLevelText),
             onTriggerLevelChanged = viewState.onTriggerLevelChanged,
-            onBackClicked = { navigator.closeScreen() }, // debt: navigation belongs in the view model
+            onBackClicked = viewModel::onBackClick,
         )
     }
 }
@@ -81,4 +79,4 @@ internal interface SettingsModule {
 }
 ```
 
-Renderers are installed in `ActivityRetainedComponent` (not `SingletonComponent`) because `Navigator` and the backstack are activity-retained (see [architecture.md](architecture.md)).
+Renderers are installed in `ActivityRetainedComponent` (not `SingletonComponent`), alongside `Navigator` and the backstack, which are activity-retained (see [architecture.md](architecture.md)).

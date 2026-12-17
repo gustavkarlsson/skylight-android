@@ -11,8 +11,6 @@ The view model **prepares presentable state**, and the renderer is a **dumb wiri
 
 A renderer that decides *what* to show or *where* to navigate is doing the view model's job.
 
-> **Debt to migrate:** most renderers still trigger navigation (`navigator.goTo(...)`, `navigator.closeScreen()`) from the renderer rather than their view model. This rule is absolute — migrate them.
-
 ## Two shapes
 
 Pick the shape by the screen's complexity. Both expose presentable state as a `StateFlow<ViewState>`, and both put every user action on the view state as a callback (see [Callbacks](#callbacks)). The shapes differ only in how the state is produced, never in how the renderer calls back.
@@ -55,7 +53,7 @@ Every user action is a callback on the view state, not a method the renderer cal
 - `null` means the action is **not applicable** (for example the time slider's "earlier" button at the first time), not "disabled". There is no inert/no-op callback; a preview that needs one passes `{}`.
 - What a callback does is the view model's business: repository writes, store mutations, and navigation all happen here.
 
-> **Debt to migrate:** the code predates this rule — thin view models expose `fun onX(...)` methods instead of callbacks on state; `main` routes actions through a sealed `Event` hierarchy (`EventHandler` + `StateToViewStateMapper`) instead of `buildViewState` + stable callbacks; some actions carry an `Activity` inside an `Event`; and `GooglePlayServices` exposes a `success: Flow<Unit>` the renderer collects to navigate. Migrate all of these to callbacks on state.
+> **Debt to migrate:** the code predates this rule — thin view models expose `fun onX(...)` methods instead of callbacks on state; `main` routes actions through a sealed `Event` hierarchy (`EventHandler` + `StateToViewStateMapper`) instead of `buildViewState` + stable callbacks; and some actions carry an `Activity` inside an `Event`. Migrate all of these to callbacks on state.
 
 ## Navigation
 
