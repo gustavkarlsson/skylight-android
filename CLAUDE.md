@@ -6,6 +6,7 @@ Kotlin, Jetpack Compose, Hilt (KSP), coroutines. Multi-module Gradle build in `c
 
 - Verify with `./gradlew check` (tests, ktlint, module dependency rules and dependency analysis; same as CI).
 - Flavors: `production` and `develop`.
+- Work is tracked in [GitHub issues](https://github.com/gustavkarlsson/skylight-android/issues); issue and label conventions are in `CONTRIBUTING.md`.
 
 ## Setup
 
