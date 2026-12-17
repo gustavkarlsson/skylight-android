@@ -56,7 +56,6 @@ import se.gustavkarlsson.skylight.android.core.ui.compose.Typography
 import se.gustavkarlsson.skylight.android.core.ui.compose.textRef
 import se.gustavkarlsson.skylight.android.feature.main.impl.R
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.DayLabel
-import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.Event
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.TimeSliderState
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -82,7 +81,6 @@ private val DayTickHeight = 8.dp
 internal fun TimeBar(
     state: TimeSliderState,
     chanceText: TextRef,
-    onEvent: (Event) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
@@ -91,13 +89,11 @@ internal fun TimeBar(
                 .fillMaxWidth()
                 .padding(horizontal = 4.dp),
             state = state,
-            onEvent = onEvent,
         )
         TimeSlider(
             modifier = Modifier.padding(horizontal = 24.dp),
             state = state,
             chanceText = chanceText,
-            onEvent = onEvent,
         )
         DayLabels(
             modifier = Modifier
@@ -115,22 +111,20 @@ internal fun TimeBar(
 @Composable
 private fun TimeHeader(
     state: TimeSliderState,
-    onEvent: (Event) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         ArrowButton(
             icon = SkylightIcons.ChevronLeft,
             description = stringResource(R.string.time_earlier),
-            event = state.selectEarlier,
-            onEvent = onEvent,
+            onClick = state.onSelectEarlier,
         )
         Row(
             modifier = Modifier.weight(1f),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ResetButton(event = state.selectNow, onEvent = onEvent)
+            ResetButton(onClick = state.onSelectNow)
             Text(
                 modifier = Modifier.weight(1f, fill = false),
                 text = textRef(state.label),
@@ -143,20 +137,19 @@ private fun TimeHeader(
         ArrowButton(
             icon = SkylightIcons.ChevronRight,
             description = stringResource(R.string.time_later),
-            event = state.selectLater,
-            onEvent = onEvent,
+            onClick = state.onSelectLater,
         )
     }
 }
 
-/** Takes up the same space when there is no [event], so that the text next to it stays still. */
+/** Takes up the same space when there is no [onClick], so that the text next to it stays still. */
 @Composable
-private fun ResetButton(event: Event?, onEvent: (Event) -> Unit) {
+private fun ResetButton(onClick: (() -> Unit)?) {
     Box(Modifier.size(ResetButtonSize)) {
-        if (event != null) {
+        if (onClick != null) {
             IconButton(
                 modifier = Modifier.size(ResetButtonSize),
-                onClick = { onEvent(event) },
+                onClick = onClick,
             ) {
                 Icon(
                     modifier = Modifier.size(20.dp),
@@ -173,12 +166,11 @@ private fun ResetButton(event: Event?, onEvent: (Event) -> Unit) {
 private fun ArrowButton(
     @DrawableRes icon: Int,
     description: String,
-    event: Event?,
-    onEvent: (Event) -> Unit,
+    onClick: (() -> Unit)?,
 ) {
     IconButton(
-        enabled = event != null,
-        onClick = { event?.let(onEvent) },
+        enabled = onClick != null,
+        onClick = { onClick?.invoke() },
     ) {
         Icon(painterResource(icon), contentDescription = description)
     }
@@ -188,7 +180,6 @@ private fun ArrowButton(
 private fun TimeSlider(
     state: TimeSliderState,
     chanceText: TextRef,
-    onEvent: (Event) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val title = stringResource(R.string.time_slider)
@@ -209,7 +200,7 @@ private fun TimeSlider(
         onValueChange = { newValue ->
             val index = newValue.roundToInt().coerceIn(state.times.indices)
             if (index != state.selectedIndex) {
-                onEvent(Event.SelectTime(state.times[index]))
+                state.onSelectTime(state.times[index])
             }
         },
         thumb = {
@@ -382,6 +373,10 @@ internal val PreviewTimeSliderState = run {
             DayLabel(52, TextRef.string("Sun")),
             DayLabel(100, TextRef.string("Mon")),
         ),
+        onSelectTime = {},
+        onSelectEarlier = {},
+        onSelectLater = {},
+        onSelectNow = {},
     )
 }
 
@@ -405,6 +400,8 @@ private fun PreviewTimeBarNoBestTime() = PreviewTimeBar(
         label = TextRef.string("Right now"),
         scores = PreviewTimeSliderState.scores.map { 0.0 },
         bestIndex = null,
+        onSelectEarlier = null,
+        onSelectNow = null,
     ),
 )
 
@@ -418,6 +415,10 @@ private fun PreviewTimeBarLoading() = PreviewTimeBar(
         scores = listOf(null),
         bestIndex = null,
         dayLabels = emptyList(),
+        onSelectTime = {},
+        onSelectEarlier = null,
+        onSelectLater = null,
+        onSelectNow = null,
     ),
 )
 
@@ -426,6 +427,5 @@ private fun PreviewTimeBar(state: TimeSliderState) = SkylightPreview {
     TimeBar(
         state = state,
         chanceText = TextRef.string("Medium chance"),
-        onEvent = {},
     )
 }

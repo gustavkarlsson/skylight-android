@@ -54,6 +54,35 @@ internal class PlaceSelectViewModel @Inject constructor(
 
     private val placeToEdit = MutableStateFlow<Place?>(null)
 
+    private val onClickPlace: (Place) -> Unit = { place ->
+        viewModelScope.launch {
+            selectedPlaceRepository.set(place.id)
+            // Idempotent, so that double clicks don't close the screen below
+            navigator.update { backstack -> backstack.dropLastWhile { it is PlaceSelectScreen } }
+        }
+    }
+    private val onBackClick: () -> Unit = { navigator.closeScreen() }
+    private val onAddPlaceClick: () -> Unit = { navigator.goTo(PlaceSearchScreen()) }
+    private val onSettingsClick: () -> Unit = { navigator.goTo(SettingsScreen()) }
+    private val onReorder: (List<PlaceId.Saved>) -> Unit = { ids ->
+        viewModelScope.launch { placesRepository.reorder(ids) }
+    }
+    private val onClickEdit: (Place) -> Unit = { place -> placeToEdit.value = place }
+    private val onSave: (Place, String, Boolean) -> Unit = { place, name, notifications ->
+        placeToEdit.value = null
+        viewModelScope.launch {
+            if (place is Place.Saved) {
+                placesRepository.rename(place.id, name)
+            }
+            settingsRepository.setPlaceNotification(place.id, notifications)
+        }
+    }
+    private val onDelete: (Place.Saved) -> Unit = { place ->
+        placeToEdit.value = null
+        viewModelScope.launch { placesRepository.delete(place.id) }
+    }
+    private val onDismissDialog: () -> Unit = { placeToEdit.value = null }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     private val currentLocationName: Flow<String?> = locationProvider.stream()
         .map { loadable -> loadable.getOrNull()?.getOrNull() }
@@ -96,6 +125,15 @@ internal class PlaceSelectViewModel @Inject constructor(
                 chances = chances.mapValues { (_, chance) -> chance.toChanceSummary() },
             ),
             placeToEdit = placeToEdit,
+            onClickPlace = onClickPlace,
+            onBackClick = onBackClick,
+            onAddPlaceClick = onAddPlaceClick,
+            onSettingsClick = onSettingsClick,
+            onReorder = onReorder,
+            onClickEdit = onClickEdit,
+            onSave = onSave,
+            onDelete = onDelete,
+            onDismissDialog = onDismissDialog,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), ViewState.INITIAL)
 
@@ -116,47 +154,6 @@ internal class PlaceSelectViewModel @Inject constructor(
         is Place.Saved -> flowOf(place.location)
     }
 
-    fun onClickPlace(place: Place) {
-        viewModelScope.launch {
-            selectedPlaceRepository.set(place.id)
-            // Idempotent, so that double clicks don't close the screen below
-            navigator.update { backstack -> backstack.dropLastWhile { it is PlaceSelectScreen } }
-        }
-    }
-
-    fun onBackClick() = navigator.closeScreen()
-
-    fun onAddPlaceClick() = navigator.goTo(PlaceSearchScreen())
-
-    fun onSettingsClick() = navigator.goTo(SettingsScreen())
-
-    fun onReorder(ids: List<PlaceId.Saved>) {
-        viewModelScope.launch {
-            placesRepository.reorder(ids)
-        }
-    }
-
-    fun onClickEdit(place: Place) {
-        placeToEdit.value = place
-    }
-
-    fun onSave(place: Place, name: String, notifications: Boolean) {
-        placeToEdit.value = null
-        viewModelScope.launch {
-            if (place is Place.Saved) {
-                placesRepository.rename(place.id, name)
-            }
-            settingsRepository.setPlaceNotification(place.id, notifications)
-        }
-    }
-
-    fun onDelete(place: Place.Saved) {
-        placeToEdit.value = null
-        viewModelScope.launch {
-            placesRepository.delete(place.id)
-        }
-    }
-
     private fun CombinedScore?.toChanceSummary(): ChanceSummary? =
         this?.let {
             ChanceSummary(
@@ -165,10 +162,6 @@ internal class PlaceSelectViewModel @Inject constructor(
                 limitingFactorText = it.limitingFactor?.toLimitingText(),
             )
         }
-
-    fun onDismissDialog() {
-        placeToEdit.value = null
-    }
 }
 
 private fun Factor.toLimitingText(): TextRef = TextRef.stringRes(
@@ -183,8 +176,29 @@ private fun Factor.toLimitingText(): TextRef = TextRef.stringRes(
 internal data class ViewState(
     val items: List<PlaceItem>,
     val placeToEdit: Place?,
+    val onClickPlace: (Place) -> Unit,
+    val onBackClick: () -> Unit,
+    val onAddPlaceClick: () -> Unit,
+    val onSettingsClick: () -> Unit,
+    val onReorder: (List<PlaceId.Saved>) -> Unit,
+    val onClickEdit: (Place) -> Unit,
+    val onSave: (Place, String, Boolean) -> Unit,
+    val onDelete: (Place.Saved) -> Unit,
+    val onDismissDialog: () -> Unit,
 ) {
     companion object {
-        val INITIAL = ViewState(emptyList(), null)
+        val INITIAL = ViewState(
+            items = emptyList(),
+            placeToEdit = null,
+            onClickPlace = {},
+            onBackClick = {},
+            onAddPlaceClick = {},
+            onSettingsClick = {},
+            onReorder = {},
+            onClickEdit = {},
+            onSave = { _, _, _ -> },
+            onDelete = {},
+            onDismissDialog = {},
+        )
     }
 }

@@ -9,6 +9,7 @@ import assertk.assertions.isCloseTo
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
+import assertk.assertions.isTrue
 import com.ioki.textref.TextRef
 import kotlinx.datetime.TimeZone
 import org.junit.Test
@@ -45,9 +46,10 @@ import se.gustavkarlsson.skylight.android.service.places.PlaceId
 import se.gustavkarlsson.skylight.android.service.settings.Settings
 import se.gustavkarlsson.skylight.android.service.weather.Weather
 import se.gustavkarlsson.skylight.android.service.weather.WeatherError
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
-class StateToViewStateMapperTest {
+class MainViewStateMapperTest {
 
     @Test
     fun hasAnItemForEachFactor() {
@@ -123,6 +125,27 @@ class StateToViewStateMapperTest {
     }
 
     @Test
+    fun timeSliderDirectionalCallbacksAreStableAndApplicable() {
+        val slider = map(LOADED).timeSlider
+
+        assertThat(slider.onSelectEarlier).isNotNull()
+        assertThat(slider.onSelectLater).isNotNull()
+        assertThat(slider.onSelectNow).isNotNull()
+        assertThat(slider.onSelectEarlier === CALLBACKS.onSelectEarlier).isTrue()
+        assertThat(slider.onSelectLater === CALLBACKS.onSelectLater).isTrue()
+        assertThat(slider.onSelectNow === CALLBACKS.onSelectNow).isTrue()
+    }
+
+    @Test
+    fun timeSliderDirectionalCallbacksAreNullAtTheEdges() {
+        val slider = map(LOADED.copy(darkness = Loading)).timeSlider
+
+        assertThat(slider.onSelectEarlier).isNull()
+        assertThat(slider.onSelectLater).isNull()
+        assertThat(slider.onSelectNow).isNull()
+    }
+
+    @Test
     fun weatherDetailsHaveTheCloudCover() {
         val item = map(LOADED).item(Factor.WEATHER)
 
@@ -159,6 +182,21 @@ private val LOADED = LoadableAuroraReport(
     weather = Loaded(Weather(10, NOW).right()),
 )
 
+private val CALLBACKS = ViewStateCallbacks(
+    onNotificationClicked = {},
+    onSelectFactor = {},
+    onCloseFactorDetails = {},
+    onSelectTime = {},
+    onSelectEarlier = {},
+    onSelectLater = {},
+    onSelectNow = {},
+    onOpenPlaceSelect = {},
+    onRequestLocationPermission = {},
+    onResolveLocationSettings = {},
+    onSelectCurrentPlace = {},
+    onTurnOffNotifications = {},
+)
+
 private fun ContentState.PlaceSelected.item(factor: Factor): FactorItem = factorItems.single { it.factor == factor }
 
 private fun map(report: LoadableAuroraReport, selectedFactor: Factor? = null): ContentState.PlaceSelected {
@@ -176,7 +214,7 @@ private fun map(report: LoadableAuroraReport, selectedFactor: Factor? = null): C
         places = nonEmptyListOf(place),
         settings = Settings(TriggerLevel.MEDIUM, emptySet()),
     )
-    return (mapper.map(state) as ViewState.Ready).content as ContentState.PlaceSelected
+    return (mapper.map(state, CALLBACKS) as ViewState.Ready).content as ContentState.PlaceSelected
 }
 
 private object FakeTime : Time {
@@ -210,13 +248,21 @@ private val STUB_OUTLOOK = AuroraOutlook(
     darkness = null,
     weather = null,
     sufficientKp = null,
-    timeline = ScoreTimeline(listOf(ScoreTimeline.Entry(null, Score(0.5))), selectedIndex = 0, bestIndex = 0),
+    timeline = ScoreTimeline(
+        entries = listOf(
+            ScoreTimeline.Entry(null, Score(0.5)),
+            ScoreTimeline.Entry(NOW + 1.hours, Score(0.6)),
+            ScoreTimeline.Entry(NOW + 2.hours, Score(0.4)),
+        ),
+        selectedIndex = 1,
+        bestIndex = 1,
+    ),
 )
 
 private val kpIndexFormatter = Formatter<KpIndex> { TextRef.string("3+") }
 private val timeLabelFormatter = TimeLabelFormatter(FakeTime)
 
-private val mapper = StateToViewStateMapper(
+private val mapper = MainViewStateMapper(
     auroraEvaluator = FakeAuroraEvaluator,
     chanceFormatter = { TextRef.string("Medium") },
     darknessFormatter = { TextRef.string("100%") },

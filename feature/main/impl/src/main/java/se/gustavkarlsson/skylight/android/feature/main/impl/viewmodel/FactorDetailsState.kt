@@ -10,8 +10,4 @@ internal data class FactorDetailsState(
     val openFactor: Factor?,
 ) {
     val isOpen: Boolean get() = openFactor != null
-
-    val collapse: Event.SelectFactor get() = Event.SelectFactor(null)
-
-    fun toggle(factor: Factor): Event.SelectFactor = Event.SelectFactor(factor.takeUnless { it == openFactor })
 }

@@ -11,7 +11,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineName
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
@@ -43,33 +42,35 @@ internal class GooglePlayServicesViewModel @AssistedInject constructor(
         start(viewModelScope)
     }
 
-    val error: StateFlow<Boolean> = store.state.mapState { state -> state == Install.Error }
+    private val onInstallClicked: (Activity) -> Unit = { activity ->
+        store.issue(MakeGooglePlayServicesAvailableAction(activity, dispatcher))
+    }
+    private val onErrorSnackbarDismissed: () -> Unit = {
+        store.issue { state -> state.update { Install.Idle } }
+    }
 
-    private val success: Flow<Unit> = store.state.mapNotNull { state ->
-        if (state == Install.Success) {
-            Unit
-        } else {
-            null
-        }
+    val state: StateFlow<ViewState> = store.state.mapState { state ->
+        ViewState(
+            errorVisible = state == Install.Error,
+            onInstallClicked = onInstallClicked,
+            onErrorSnackbarDismissed = onErrorSnackbarDismissed,
+        )
     }
 
     init {
         viewModelScope.launch {
-            success.collect { navigator.setBackstack(screen.target) }
-        }
-    }
-
-    fun installGooglePlayServices(activity: Activity) {
-        val action = MakeGooglePlayServicesAvailableAction(activity, dispatcher)
-        store.issue(action)
-    }
-
-    fun clearError() {
-        store.issue { state ->
-            state.update { Install.Idle }
+            store.state
+                .mapNotNull { state -> if (state == Install.Success) Unit else null }
+                .collect { navigator.setBackstack(screen.target) }
         }
     }
 }
+
+internal data class ViewState(
+    val errorVisible: Boolean,
+    val onInstallClicked: (Activity) -> Unit,
+    val onErrorSnackbarDismissed: () -> Unit,
+)
 
 private enum class Install {
     Idle, Success, Error

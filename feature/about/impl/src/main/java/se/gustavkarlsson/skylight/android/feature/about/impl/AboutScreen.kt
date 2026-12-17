@@ -46,11 +46,12 @@ internal class AboutScreenRenderer @Inject constructor() : ScreenRenderer<AboutS
     override fun Content(screen: AboutScreen) {
         val viewModel = hiltViewModel<AboutViewModel>()
         val context = LocalContext.current
+        val viewState = viewModel.state
         Content(
-            versionName = viewModel.versionName,
-            versionCode = viewModel.versionCode,
-            showVersionCode = viewModel.showVersionCode,
-            onBackClicked = viewModel::onBackClicked,
+            versionName = viewState.versionName,
+            versionCode = viewState.versionCode,
+            showVersionCode = viewState.showVersionCode,
+            onBackClicked = viewState.onBackClicked,
             onTellAFriendClicked = { shareApp(context) },
         )
     }

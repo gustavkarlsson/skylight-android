@@ -5,8 +5,6 @@ import androidx.fragment.app.FragmentActivity
 import androidx.annotation.DrawableRes
 import com.ioki.textref.TextRef
 import se.gustavkarlsson.skylight.android.service.aurora.Factor
-import se.gustavkarlsson.skylight.android.service.places.Place
-import se.gustavkarlsson.skylight.android.service.places.PlaceId
 import se.gustavkarlsson.skylight.android.core.ui.compose.ToggleButtonState
 import kotlin.time.Instant
 
@@ -16,15 +14,20 @@ internal sealed interface ViewState {
     data class Ready(
         val appBar: AppBarState,
         val content: ContentState,
+        val onOpenPlaceSelect: () -> Unit,
+        val onRequestLocationPermission: (FragmentActivity) -> Unit,
+        val onResolveLocationSettings: (Activity) -> Unit,
     ) : ViewState
 
     sealed interface RequiresBackgroundLocationPermission : ViewState {
         data class UseDialog(
             val description: TextRef,
+            val onTurnOffNotifications: () -> Unit,
         ) : RequiresBackgroundLocationPermission
 
         data class UseAppSettings(
             val description: TextRef,
+            val onTurnOffNotifications: () -> Unit,
         ) : RequiresBackgroundLocationPermission
     }
 }
@@ -47,7 +50,9 @@ internal sealed interface ContentState {
         val factorItems: List<FactorItem>,
         val factorDetails: FactorDetailsState,
         val timeSlider: TimeSliderState,
-        val onNotificationClickedEvent: Event,
+        val onNotificationClicked: () -> Unit,
+        val onSelectFactor: (Factor) -> Unit,
+        val onCloseFactorDetails: () -> Unit,
     ) : ContentState
 
     sealed interface RequiresLocationPermission : ContentState {
@@ -62,7 +67,7 @@ internal data class BannerData(
     val message: TextRef,
     val buttonText: TextRef,
     @get:DrawableRes val icon: Int,
-    val buttonEvent: Event,
+    val onButtonClicked: () -> Unit,
 )
 
 /**
@@ -81,25 +86,20 @@ internal data class TimeSliderState(
      */
     val bestIndex: Int?,
     val dayLabels: List<DayLabel>,
-) {
+    val onSelectTime: (Instant?) -> Unit,
     /**
      * Selects the time before the selected one, or null if it's the first.
      */
-    val selectEarlier: Event.SelectTime? get() = selectIndex(selectedIndex - 1)
-
+    val onSelectEarlier: (() -> Unit)?,
     /**
      * Selects the time after the selected one, or null if it's the last.
      */
-    val selectLater: Event.SelectTime? get() = selectIndex(selectedIndex + 1)
-
+    val onSelectLater: (() -> Unit)?,
     /**
      * Goes back to now, or null if it's already selected.
      */
-    val selectNow: Event.SelectTime? get() = if (selectedIndex != 0) selectIndex(0) else null
-
-    private fun selectIndex(index: Int): Event.SelectTime? =
-        if (index in times.indices) Event.SelectTime(times[index]) else null
-}
+    val onSelectNow: (() -> Unit)?,
+)
 
 /**
  * The name of a day that starts at [index] in [TimeSliderState.times].
@@ -141,24 +141,3 @@ internal data class FactorItem(
  * @property highlights The parts of [text] to highlight, such as times and values.
  */
 internal data class Takeaway(val text: TextRef, val highlights: List<TextRef> = emptyList())
-
-internal sealed interface Event {
-    data class SetNotifications(val place: Place, val enabled: Boolean) : Event
-    data class RequestLocationPermission(val activity: FragmentActivity) : Event
-    data class ResolveLocationSettings(val activity: Activity) : Event
-    data class SelectPlace(val placeId: PlaceId) : Event
-
-    /**
-     * Null selects now.
-     */
-    data class SelectTime(val time: Instant?) : Event
-
-    /**
-     * Null selects no factor.
-     */
-    data class SelectFactor(val factor: Factor?) : Event
-    object OpenPlaceSelect : Event
-    object RefreshLocationPermission : Event
-    object TurnOffCurrentLocationNotifications : Event
-    object Noop : Event
-}

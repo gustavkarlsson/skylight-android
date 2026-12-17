@@ -22,9 +22,7 @@ public data class SettingsScreen(
 In the feature's `impl` module, an `internal` class:
 
 ```kotlin
-internal class SettingsScreenRenderer @Inject constructor(
-    private val navigator: Navigator,
-) : ScreenRenderer<SettingsScreen> {
+internal class SettingsScreenRenderer @Inject constructor() : ScreenRenderer<SettingsScreen> {
 
     @Composable
     override fun Content(screen: SettingsScreen) {
@@ -33,7 +31,7 @@ internal class SettingsScreenRenderer @Inject constructor(
         Content(
             notificationLevelText = textRef(viewState.triggerLevelText),
             onTriggerLevelChanged = viewState.onTriggerLevelChanged,
-            onBackClicked = { navigator.closeScreen() }, // debt: navigation belongs in the view model
+            onBackClicked = viewState.onBackClicked,
         )
     }
 }

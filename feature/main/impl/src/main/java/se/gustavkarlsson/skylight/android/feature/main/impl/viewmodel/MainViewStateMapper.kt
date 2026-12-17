@@ -37,7 +37,7 @@ import se.gustavkarlsson.skylight.android.feature.main.impl.util.TimeLabelFormat
 import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraReport
 import kotlin.time.Instant
 
-internal class StateToViewStateMapper @Inject constructor(
+internal class MainViewStateMapper @Inject constructor(
     private val auroraEvaluator: AuroraEvaluator,
     private val chanceFormatter: Formatter<Chance>,
     private val darknessFormatter: Formatter<Darkness>,
@@ -50,16 +50,16 @@ internal class StateToViewStateMapper @Inject constructor(
     private val factorOutlookFormatter: FactorOutlookFormatter,
 ) {
 
-    fun map(state: State): ViewState = createViewState(state)
+    fun map(state: State, callbacks: ViewStateCallbacks): ViewState = createViewState(state, callbacks)
 
-    private fun createViewState(state: State): ViewState {
+    private fun createViewState(state: State, callbacks: ViewStateCallbacks): ViewState {
         return when (state) {
             is State.Loading -> ViewState.Loading
-            is State.Ready -> createNonLoadingState(state)
+            is State.Ready -> createNonLoadingState(state, callbacks)
         }
     }
 
-    private fun createNonLoadingState(state: State.Ready): ViewState {
+    private fun createNonLoadingState(state: State.Ready, callbacks: ViewStateCallbacks): ViewState {
         val requiresBackgroundLocationPermission = PlaceId.Current in state.settings.placeIdsWithNotification
         val hasLocationPermission = state.permissions[Permission.Location] == Access.Granted
         val hasBackgroundPermission = state.permissions[Permission.BackgroundLocation] == Access.Granted
@@ -69,18 +69,21 @@ internal class StateToViewStateMapper @Inject constructor(
                     R.string.background_location_permission_denied_forever_message,
                     backgroundLocationName,
                 )
-                ViewState.RequiresBackgroundLocationPermission.UseAppSettings(description)
+                ViewState.RequiresBackgroundLocationPermission.UseAppSettings(description, callbacks.onTurnOffNotifications)
             } else {
                 val description = TextRef.stringRes(
                     R.string.background_location_permission_required_message,
                     backgroundLocationName,
                 )
-                ViewState.RequiresBackgroundLocationPermission.UseDialog(description)
+                ViewState.RequiresBackgroundLocationPermission.UseDialog(description, callbacks.onTurnOffNotifications)
             }
         } else {
             ViewState.Ready(
                 appBar = createToolbarState(state),
-                content = createContent(state),
+                content = createContent(state, callbacks),
+                onOpenPlaceSelect = callbacks.onOpenPlaceSelect,
+                onRequestLocationPermission = callbacks.onRequestLocationPermission,
+                onResolveLocationSettings = callbacks.onResolveLocationSettings,
             )
         }
     }
@@ -100,7 +103,7 @@ internal class StateToViewStateMapper @Inject constructor(
         return AppBarState(title)
     }
 
-    private fun createContent(state: State.Ready): ContentState {
+    private fun createContent(state: State.Ready, callbacks: ViewStateCallbacks): ContentState {
         val currentSelected = state.selectedPlace == Place.Current
         val locationServiceEnabled = state.locationServiceStatus == LocationServiceStatus.Enabled
         val locationAccess = state.permissions[Permission.Location]
@@ -115,12 +118,12 @@ internal class StateToViewStateMapper @Inject constructor(
                 ContentState.RequiresLocationPermission.UseAppSettings
             }
             else -> {
-                createSelectedPlaceContent(state)
+                createSelectedPlaceContent(state, callbacks)
             }
         }
     }
 
-    private fun createSelectedPlaceContent(state: State.Ready): ContentState.PlaceSelected {
+    private fun createSelectedPlaceContent(state: State.Ready, callbacks: ViewStateCallbacks): ContentState.PlaceSelected {
         val now = time.now()
         val forecast = state.selectedForecastReport?.toAuroraForecastReport()
         val current = state.selectedAuroraReport.toCompleteAuroraReport()
@@ -133,7 +136,7 @@ internal class StateToViewStateMapper @Inject constructor(
             chanceText = createChanceText(outlook?.combined),
             score = outlook?.combined?.score?.value,
             timeText = timeText,
-            errorBannerData = createErrorBannerData(state),
+            errorBannerData = createErrorBannerData(state, callbacks),
             notificationsButtonState = createNotificationButtonState(state),
             factorItems = createFactorItems(
                 report = report,
@@ -146,8 +149,10 @@ internal class StateToViewStateMapper @Inject constructor(
                 limitingFactor = outlook?.combined?.limitingFactor,
                 openFactor = state.selectedFactor,
             ),
-            timeSlider = createTimeSliderState(outlook?.timeline ?: UNKNOWN_TIMELINE, now, timeText),
-            onNotificationClickedEvent = createOnNotificationClickedEvent(state),
+            timeSlider = createTimeSliderState(outlook?.timeline ?: UNKNOWN_TIMELINE, now, timeText, callbacks),
+            onNotificationClicked = callbacks.onNotificationClicked,
+            onSelectFactor = callbacks.onSelectFactor,
+            onCloseFactorDetails = callbacks.onCloseFactorDetails,
         )
     }
 
@@ -167,7 +172,7 @@ internal class StateToViewStateMapper @Inject constructor(
             chanceFormatter.format(combinedScore.chance)
         }
 
-    private fun createErrorBannerData(state: State.Ready): BannerData? {
+    private fun createErrorBannerData(state: State.Ready, callbacks: ViewStateCallbacks): BannerData? {
         val needsBackgroundLocation = PlaceId.Current in state.settings.placeIdsWithNotification
         val backgroundLocationDeniedSomehow = when (state.permissions[Permission.BackgroundLocation]) {
             Access.Denied, Access.DeniedForever -> true
@@ -179,7 +184,7 @@ internal class StateToViewStateMapper @Inject constructor(
                     TextRef.stringRes(R.string.banner_location_permission_issue),
                     TextRef.stringRes(R.string.fix),
                     SkylightIcons.Warning,
-                    Event.SelectPlace(PlaceId.Current),
+                    callbacks.onSelectCurrentPlace,
                 )
             }
             state.selectedPlace != Place.Current -> null
@@ -286,17 +291,29 @@ internal class StateToViewStateMapper @Inject constructor(
             },
         )
 
-    private fun createTimeSliderState(timeline: ScoreTimeline, now: Instant, timeText: TextRef): TimeSliderState =
-        TimeSliderState(
-            times = timeline.entries.map { it.time },
-            selectedIndex = timeline.selectedIndex,
+    private fun createTimeSliderState(
+        timeline: ScoreTimeline,
+        now: Instant,
+        timeText: TextRef,
+        callbacks: ViewStateCallbacks,
+    ): TimeSliderState {
+        val times = timeline.entries.map { it.time }
+        val selectedIndex = timeline.selectedIndex
+        return TimeSliderState(
+            times = times,
+            selectedIndex = selectedIndex,
             label = timeText,
             scores = timeline.entries.map { it.score?.value },
             bestIndex = timeline.bestIndex,
-            dayLabels = findDayStarts(now, timeline.entries.map { it.time }, time.timeZone()).map { index ->
+            dayLabels = findDayStarts(now, times, time.timeZone()).map { index ->
                 DayLabel(index, timeLabelFormatter.formatDay(timeline.entries[index].time ?: now))
             },
+            onSelectTime = callbacks.onSelectTime,
+            onSelectEarlier = if (selectedIndex > 0) callbacks.onSelectEarlier else null,
+            onSelectLater = if (selectedIndex < times.lastIndex) callbacks.onSelectLater else null,
+            onSelectNow = if (selectedIndex != 0) callbacks.onSelectNow else null,
         )
+    }
 
     private fun createCurrentLocationDisplayName(state: State): String? {
         return state.currentLocationName
@@ -304,12 +321,6 @@ internal class StateToViewStateMapper @Inject constructor(
                 result.getOrNone()
             }
             .getOrNull()
-    }
-
-    private fun createOnNotificationClickedEvent(state: State.Ready): Event {
-        val selectedPlace = state.selectedPlace
-        val enabled = selectedPlace.id in state.settings.placeIdsWithNotification
-        return Event.SetNotifications(selectedPlace, !enabled)
     }
 
     private fun <T : Any> createFactorItem(

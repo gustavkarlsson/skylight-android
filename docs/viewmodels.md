@@ -20,7 +20,7 @@ Pick the shape by the screen's complexity. Both expose presentable state as a `S
 For a screen whose state is a straightforward mapping of one or two injected sources. No `Store`; the view model maps a repository stream to `ViewState`:
 
 - `SettingsViewModel` maps `settingsRepository.stream()` to `ViewState`, then `stateIn(viewModelScope, SharingStarted.WhileSubscribed(), ViewState.INITIAL)`.
-- `AboutViewModel` just exposes injected values (`@VersionCode`, `@VersionName`) and a `BuildConfig` flag; it has no `StateFlow` because nothing changes.
+- `AboutViewModel` exposes a plain `ViewState` (version, build flag, callbacks) — no `StateFlow`, because nothing changes.
 
 ### Store-backed view model
 
@@ -53,8 +53,6 @@ Every user action is a callback on the view state, not a method the renderer cal
 - `null` means the action is **not applicable** (for example the time slider's "earlier" button at the first time), not "disabled". There is no inert/no-op callback; a preview that needs one passes `{}`.
 - What a callback does is the view model's business: repository writes, store mutations, and navigation all happen here.
 
-> **Debt to migrate:** the code predates this rule — thin view models expose `fun onX(...)` methods instead of callbacks on state; `main` routes actions through a sealed `Event` hierarchy (`EventHandler` + `StateToViewStateMapper`) instead of `buildViewState` + stable callbacks; and some actions carry an `Activity` inside an `Event`. Migrate all of these to callbacks on state.
-
 ## Navigation
 
 The view model owns navigation, so navigation decisions are testable and the renderer stays dumb:
@@ -68,4 +66,4 @@ The view model owns navigation, so navigation decisions are testable and the ren
 
 - `@HiltViewModel internal class <Name>ViewModel @Inject constructor(...) : ViewModel()`. Use `viewModelScope` for coroutines, and `stateIn(..., SharingStarted.WhileSubscribed(), initial)` so the flow runs only while the screen is shown.
 - Bindings shared within one view model go in a module installed in `ViewModelComponent` and scoped `@ViewModelScoped` (`MainViewModelModule`).
-- To pass screen arguments to a view model, use assisted injection — the mechanism is documented in [architecture.md](architecture.md); no view model needs it yet.
+- To pass screen arguments to a view model, use assisted injection — the mechanism is documented in [architecture.md](architecture.md). `GooglePlayServicesViewModel` and `IntroViewModel` use it to receive their screen's `target`.

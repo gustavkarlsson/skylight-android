@@ -58,7 +58,7 @@ internal class PrivacyPolicyScreenRenderer @Inject constructor() : ScreenRendere
         }
         Content(
             markdownText = markdownText,
-            onBackClicked = viewModel::onBackClicked,
+            onBackClicked = viewModel.state.onBackClicked,
         )
     }
 }

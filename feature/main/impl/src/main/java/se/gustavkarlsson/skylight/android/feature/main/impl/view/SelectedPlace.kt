@@ -44,7 +44,6 @@ import se.gustavkarlsson.skylight.android.core.ui.compose.ToggleButtonState
 import se.gustavkarlsson.skylight.android.core.ui.compose.textRef
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.BannerData
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.ContentState
-import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.Event
 import se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel.FactorDetailsState
 import se.gustavkarlsson.skylight.android.service.aurora.Factor
 import java.util.Locale
@@ -53,14 +52,12 @@ import java.util.Locale
 internal fun SelectedPlace(
     modifier: Modifier,
     state: ContentState.PlaceSelected,
-    onEvent: (Event) -> Unit,
 ) {
-    BackHandler(enabled = state.factorDetails.isOpen) { onEvent(state.factorDetails.collapse) }
+    BackHandler(enabled = state.factorDetails.isOpen) { state.onCloseFactorDetails() }
     Column(modifier = modifier) {
         ErrorBanner(
             modifier = Modifier.fillMaxWidth(),
             errorBannerData = state.errorBannerData,
-            onEvent = onEvent,
         )
         SharedTransitionLayout(Modifier.weight(1f).fillMaxWidth()) {
             AnimatedContent(
@@ -82,7 +79,6 @@ internal fun SelectedPlace(
                 if (openFactor == null) {
                     ForecastContent(
                         state = state,
-                        onEvent = onEvent,
                         sharedTransitionScope = this@SharedTransitionLayout,
                         animatedVisibilityScope = this@AnimatedContent,
                     )
@@ -91,7 +87,7 @@ internal fun SelectedPlace(
                     with(this@SharedTransitionLayout) {
                         FactorDetailsContent(
                             item = item,
-                            onClose = { onEvent(state.factorDetails.collapse) },
+                            onClose = state.onCloseFactorDetails,
                             badgeModifier = Modifier.sharedElement(
                                 rememberSharedContentState(key = "factor-${openFactor.name}"),
                                 animatedVisibilityScope = this@AnimatedContent,
@@ -101,14 +97,13 @@ internal fun SelectedPlace(
                 }
             }
         }
-        ForecastTimeBar(state, onEvent)
+        ForecastTimeBar(state)
     }
 }
 
 @Composable
 private fun ForecastContent(
     state: ContentState.PlaceSelected,
-    onEvent: (Event) -> Unit,
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope,
 ) {
@@ -123,7 +118,7 @@ private fun ForecastContent(
             )
             FactorStar(
                 items = state.factorItems,
-                onFactorClick = { factor -> onEvent(state.factorDetails.toggle(factor)) },
+                onFactorClick = state.onSelectFactor,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(starHeight)
@@ -142,7 +137,7 @@ private fun ForecastContent(
                     LimitingSummary(
                         item = limitingItem,
                         why = textRef(limitingItem.takeaway.text),
-                        onClick = { onEvent(Event.SelectFactor(limitingItem.factor)) },
+                        onClick = { state.onSelectFactor(limitingItem.factor) },
                     )
                 } else if (state.score != null) {
                     GoodConditionsSummary()
@@ -153,12 +148,11 @@ private fun ForecastContent(
 }
 
 @Composable
-private fun ForecastTimeBar(state: ContentState.PlaceSelected, onEvent: (Event) -> Unit) {
+private fun ForecastTimeBar(state: ContentState.PlaceSelected) {
     TimeBar(
         modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
         state = state.timeSlider,
         chanceText = state.chanceText,
-        onEvent = onEvent,
     )
 }
 
@@ -166,7 +160,6 @@ private fun ForecastTimeBar(state: ContentState.PlaceSelected, onEvent: (Event) 
 private fun ErrorBanner(
     modifier: Modifier,
     errorBannerData: BannerData?,
-    onEvent: (Event) -> Unit,
 ) {
     Box(modifier = modifier) {
         AnimatedVisibility(
@@ -189,9 +182,7 @@ private fun ErrorBanner(
                     actions = {
                         TextButton(
                             colors = ButtonDefaults.textButtonColors(contentColor = Colors.onError),
-                            onClick = {
-                                onEvent(errorBannerData.buttonEvent)
-                            },
+                            onClick = errorBannerData.onButtonClicked,
                         ) {
                             Crossfade(targetState = errorBannerData.buttonText) { text ->
                                 Text(
@@ -253,8 +244,9 @@ private fun PreviewSelectedPlace(
             factorItems = PreviewFactorItems.typical,
             factorDetails = factorDetails,
             timeSlider = PreviewTimeSliderState,
-            onNotificationClickedEvent = Event.Noop,
+            onNotificationClicked = {},
+            onSelectFactor = {},
+            onCloseFactorDetails = {},
         ),
-        onEvent = {},
     )
 }

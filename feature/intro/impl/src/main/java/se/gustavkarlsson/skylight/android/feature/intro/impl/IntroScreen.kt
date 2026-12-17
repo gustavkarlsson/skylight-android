@@ -35,13 +35,10 @@ internal class IntroScreenRenderer @Inject constructor() : ScreenRenderer<IntroS
 
     @Composable
     override fun Content(screen: IntroScreen) {
-        val target = screen.target
-        val viewModel = hiltViewModel<IntroViewModel>()
+        val viewModel = hiltViewModel<IntroViewModel, IntroViewModel.Factory> { it.create(screen) }
         Content(
-            onPrivacyPolicyClicked = viewModel::onPrivacyPolicyClicked,
-            onContinueClicked = {
-                viewModel.registerScreenSeen(target)
-            },
+            onPrivacyPolicyClicked = viewModel.state.onPrivacyPolicyClicked,
+            onContinueClicked = viewModel.state.onContinueClicked,
         )
     }
 }
