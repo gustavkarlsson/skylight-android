@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -26,7 +25,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import javax.inject.Inject
@@ -119,16 +117,10 @@ private fun Content(
                             }
                             Spacer(Modifier.width(12.dp))
                         }
-                        // The row's toggleable handles clicks, so the switch itself doesn't take them.
-                        Switch(checked = timeOverrideEnabled, onCheckedChange = null)
+                        Switch(checked = timeOverrideEnabled, onCheckedChange = onTimeOverrideToggled)
                     }
                 },
                 colors = ListItemDefaults.colors(containerColor = Colors.background),
-                modifier = Modifier.toggleable(
-                    value = timeOverrideEnabled,
-                    role = Role.Switch,
-                    onValueChange = onTimeOverrideToggled,
-                ),
             )
         }
     }
