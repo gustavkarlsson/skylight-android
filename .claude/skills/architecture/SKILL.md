@@ -9,6 +9,7 @@ Read the docs first; they are the source of truth:
 
 - [`docs/architecture.md`](../../../docs/architecture.md): layers, dependency rules, packages, visibility, Hilt, screens and navigation.
 - [`docs/modularization.md`](../../../docs/modularization.md): module types, the split rule, adding a module, build speed.
+- [`docs/debug-tools.md`](../../../docs/debug-tools.md): the debug menu's seams into other modules (`RootOverlay`, `Decorator<T>`) and how to add one.
 - [`docs/gradle-plugins.md`](../../../docs/gradle-plugins.md): why all Gradle plugins load from the settings script (a build cache workaround), the rules it imposes, and how to remove it.
 
 ## Checklist
