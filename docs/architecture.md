@@ -77,3 +77,7 @@ Navigation runs on [Navigation 3](https://developer.android.com/guide/navigation
 `:app`'s `NavigationHost` collects the backstack into a `NavDisplay`, which handles back and predictive back gestures (`onBack` calls `closeScreen()`) and builds each entry from its renderer. Its `rememberViewModelStoreNavEntryDecorator()` gives each entry its own `ViewModelStore`, keyed by the content key, and clears it once the entry has been popped, after its exit animation or back gesture has finished.
 
 Flows that intercept navigation (the intro, the Google Play services check) contribute a `NavigationOverride` with `@Binds @IntoSet` in their own module, and recognise screens by type (`it is MainScreen`).
+
+## Debug tools
+
+The debug menu (`:feature:debugmenu:impl`) is a `debugImplementation` dependency of `:app`. Beyond registering its own screen, it reaches into other modules through the optional-binding seams in [debug-tools.md](debug-tools.md): `RootOverlay` for drawing above the app, and `Decorator<T>` for wrapping a service.
