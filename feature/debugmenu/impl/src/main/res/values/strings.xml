@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="debug_menu_title">Debug</string>
-    <string name="debug_menu_placeholder">No debug actions yet</string>
     <string name="debug_menu_hidden_toast">Debug button hidden. Long-press the top-right corner to show it again</string>
+    <string name="debug_menu_reset">Reset</string>
+    <string name="debug_menu_time">Time</string>
+    <string name="debug_menu_time_real">Real time</string>
+    <string name="debug_menu_select_time">Select time</string>
 </resources>

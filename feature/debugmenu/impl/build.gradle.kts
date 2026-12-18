@@ -5,7 +5,9 @@ plugins {
 }
 
 dependencies {
+    implementation(project(":core:common"))
     implementation(project(":core:navigation:api"))
+    implementation(project(":core:time:api"))
     implementation(project(":core:ui-compose"))
 
     implementation(libs.androidx.lifecycle.viewmodel)
@@ -18,4 +20,12 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.datetime)
+    implementation(libs.textref)
+    testImplementation(project(":core:time:fake"))
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.assertk) {
+        exclude("org.jetbrains.kotlin")
+    }
 }
