@@ -62,6 +62,16 @@ Services with a seam:
 
 To add one, follow the same pattern in the owning module's `<Name>Module`, and add a row here.
 
+## Overrides
+
+Each override has a row in the debug menu. Its state is a `@Singleton` held in memory only, so it resets on process death; the decorator and the menu's view model both inject it.
+
+| Override | Service | State | Behavior |
+|---|---|---|---|
+| Time | `Time` | `TimeOverride` | Freezes the clock at a picked date and time in the device zone. `nowFlow` emits the frozen instant immediately on every change, then keeps ticking it. |
+
+To add one, put its state, decorator and `SingletonComponent` module in a package of `:feature:debugmenu:impl`, add its row to the menu, and add a row here.
+
 ## Rejected alternatives
 
 - **`src/debug` source sets in each `impl` module**: this spreads debug code across many modules, instead of keeping it in the debug menu.
