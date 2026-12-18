@@ -1,8 +1,8 @@
 package se.gustavkarlsson.skylight.android.service.reversegeocoder.impl
 
 import android.location.Address
-import assertk.assertFailure
 import assertk.all
+import assertk.assertFailure
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.hasClass
@@ -14,7 +14,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import java.io.IOException
 import java.util.Locale
-import kotlin.time.Duration.Companion.seconds
 
 class AwaitAddressesTest {
 
@@ -37,11 +36,11 @@ class AwaitAddressesTest {
     @Test
     fun missingCallbackTimesOutWithGenericError() = runTest {
         assertFailure {
-            awaitAddresses(timeout = 60.seconds) { }
+            awaitAddresses { }
         }.all {
             hasClass(RuntimeException::class)
             hasMessage("Timed out")
         }
-        assertThat(currentTime).isEqualTo(60.seconds.inWholeMilliseconds)
+        assertThat(currentTime).isEqualTo(60_000L)
     }
 }

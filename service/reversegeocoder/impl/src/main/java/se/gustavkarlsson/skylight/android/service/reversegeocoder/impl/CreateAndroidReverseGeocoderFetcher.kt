@@ -21,7 +21,6 @@ import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 internal fun createAndroidReverseGeocoderFetcher(
@@ -60,13 +59,10 @@ private suspend fun Geocoder.getFromLocation(location: ApproximatedLocation, max
  *
  * Mirrors the platform's own blocking `Geocoder.getFromLocation`, which wraps the same async API:
  * a [GeocodeListener.onError] becomes an [IOException]. Unlike the platform, a missing callback
- * fails with a generic error after [timeout] rather than an [IOException].
+ * fails with a generic error after [TIMEOUT] rather than an [IOException].
  */
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-internal suspend fun awaitAddresses(
-    timeout: Duration = 60.seconds,
-    request: (GeocodeListener) -> Unit,
-): List<Address> = withTimeoutOrNull(timeout) {
+internal suspend fun awaitAddresses(request: (GeocodeListener) -> Unit): List<Address> = withTimeoutOrNull(TIMEOUT) {
     suspendCancellableCoroutine { continuation ->
         val listener = object : GeocodeListener {
             override fun onGeocode(addresses: MutableList<Address>) {
@@ -80,6 +76,9 @@ internal suspend fun awaitAddresses(
         request(listener)
     }
 } ?: throw RuntimeException("Timed out")
+
+// Same as the platform's blocking Geocoder.getFromLocation
+private val TIMEOUT = 60.seconds
 
 private fun List<Address>.getBestName() = firstNotNullOfOrNull { address ->
     address.subLocality
