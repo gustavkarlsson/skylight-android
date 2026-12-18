@@ -4,6 +4,8 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ioki.textref.TextRef
+import se.gustavkarlsson.skylight.android.core.common.VM
+import kotlinx.coroutines.CoroutineScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,7 +36,8 @@ internal class DebugMenuViewModel @Inject constructor(
     private val navigator: Navigator,
     private val time: Time,
     private val timeOverride: TimeOverride,
-) : ViewModel() {
+    @VM scope: CoroutineScope,
+) : ViewModel(scope) {
 
     private val pickerStep = MutableStateFlow<PickerStep?>(null)
 

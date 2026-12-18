@@ -24,7 +24,8 @@ Before you finish a change that touches a screen or view model:
 
 1. The key is `@Parcelize`, in the feature's `api` (or `internal` in the `impl` if only that feature navigates to it), with `screenId: ScreenId = ScreenId.generate()` as its last parameter.
 2. The renderer is `internal`, gets its view model with `hiltViewModel()`, collects state with `collectAsLifecycleAwareState()`, and delegates to a stateless `Content(...)`.
-3. The view model exposes presentable state (`TextRef`, not `String`); it owns formatting and navigation, so the renderer stays dumb.
-4. The binding is `@Binds @IntoMap @ClassKey` in the feature's `ActivityRetainedComponent` module.
-5. Previews cover every major presentable state: one `@PreviewScreenSizes` preview per distinct `ViewState`/`ContentState` variant (loading, ready, empty, error, …), each wrapping the stateless `Content(...)` in `SkylightPreview`. A state that renders nothing needs no preview.
-6. `./gradlew check` passes.
+3. The view model takes `@VM scope: CoroutineScope` as a plain constructor parameter (not a `val`) and extends `ViewModel(scope)`; it uses `viewModelScope` for coroutines.
+4. The view model exposes presentable state (`TextRef`, not `String`); it owns formatting and navigation, so the renderer stays dumb.
+5. The binding is `@Binds @IntoMap @ClassKey` in the feature's `ActivityRetainedComponent` module.
+6. Previews cover every major presentable state: one `@PreviewScreenSizes` preview per distinct `ViewState`/`ContentState` variant (loading, ready, empty, error, …), each wrapping the stateless `Content(...)` in `SkylightPreview`. A state that renders nothing needs no preview.
+7. `./gradlew check` passes.

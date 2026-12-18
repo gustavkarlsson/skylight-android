@@ -83,6 +83,7 @@ The view model owns navigation, so navigation decisions are testable and the ren
 
 ## Lifecycle and Hilt
 
-- `@HiltViewModel internal class <Name>ViewModel @Inject constructor(...) : ViewModel()`. Use `viewModelScope` for coroutines, and `stateIn(..., SharingStarted.WhileSubscribed(), initial)` so the flow runs only while the screen is shown.
+- `@HiltViewModel internal class <Name>ViewModel @Inject constructor(..., @VM scope: CoroutineScope) : ViewModel(scope)`. Every view model takes the `@VM` scope (`:core:common`) as a plain constructor parameter named `scope` (not a `val`) and passes it to the `ViewModel` constructor, which makes it the view model's `viewModelScope` and cancels it when the view model is cleared. Use `viewModelScope` for coroutines, and `stateIn(..., SharingStarted.WhileSubscribed(), initial)` so the flow runs only while the screen is shown.
+- In production the `@VM` binding is `@ViewModelScoped` with `SupervisorJob() + Dispatchers.Main.immediate`, like the default `viewModelScope`. A test passes `runTest`'s `backgroundScope` instead, so it needs no `Dispatchers.setMain` (`SettingsViewModelTest`).
 - Bindings shared within one view model go in a module installed in `ViewModelComponent` and scoped `@ViewModelScoped` (`MainViewModelModule`).
 - To pass screen arguments to a view model, use assisted injection — the mechanism is documented in [architecture.md](architecture.md). `GooglePlayServicesViewModel` and `IntroViewModel` use it to receive their screen's `target`.

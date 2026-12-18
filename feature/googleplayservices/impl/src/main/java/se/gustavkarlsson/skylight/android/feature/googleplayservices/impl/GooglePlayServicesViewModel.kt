@@ -3,6 +3,8 @@ package se.gustavkarlsson.skylight.android.feature.googleplayservices.impl
 import android.app.Activity
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
+import se.gustavkarlsson.skylight.android.core.common.VM
+import kotlinx.coroutines.CoroutineScope
 import androidx.lifecycle.viewModelScope
 import com.google.android.gms.common.GoogleApiAvailability
 import dagger.assisted.Assisted
@@ -32,7 +34,8 @@ internal class GooglePlayServicesViewModel @AssistedInject constructor(
     @Assisted screen: GooglePlayServicesScreen,
     @Main private val dispatcher: CoroutineDispatcher,
     private val navigator: Navigator,
-) : ViewModel() {
+    @VM scope: CoroutineScope,
+) : ViewModel(scope) {
 
     @AssistedFactory
     internal interface Factory {

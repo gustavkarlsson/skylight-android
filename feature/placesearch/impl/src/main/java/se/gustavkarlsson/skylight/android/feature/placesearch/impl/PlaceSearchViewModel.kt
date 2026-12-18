@@ -1,6 +1,8 @@
 package se.gustavkarlsson.skylight.android.feature.placesearch.impl
 
 import androidx.lifecycle.ViewModel
+import se.gustavkarlsson.skylight.android.core.common.VM
+import kotlinx.coroutines.CoroutineScope
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.FlowPreview
@@ -46,7 +48,8 @@ internal class PlaceSearchViewModel @Inject constructor(
     private val placesRepository: PlacesRepository,
     private val selectedPlaceRepository: SelectedPlaceRepository,
     private val navigator: Navigator,
-) : ViewModel() {
+    @VM scope: CoroutineScope,
+) : ViewModel(scope) {
 
     private val cameraMovesChannel = Channel<CameraMove>(Channel.CONFLATED)
 

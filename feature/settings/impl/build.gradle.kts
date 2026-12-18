@@ -24,4 +24,12 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.textref)
+
+    testImplementation(project(":core:navigation:fake"))
+    testImplementation(project(":service:settings:fake"))
+    testImplementation(libs.junit)
+    testImplementation(libs.assertk) {
+        exclude("org.jetbrains.kotlin")
+    }
+    testImplementation(libs.kotlinx.coroutines.test)
 }
