@@ -2,4 +2,5 @@
 <resources>
     <string name="debug_menu_title">Debug</string>
     <string name="debug_menu_placeholder">Inga felsökningsåtgärder ännu</string>
+    <string name="debug_menu_hidden_toast">Felsökningsknappen dold. Tryck länge i övre högra hörnet för att visa den igen</string>
 </resources>

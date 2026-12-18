@@ -1,5 +1,6 @@
 package se.gustavkarlsson.skylight.android.feature.debugmenu.impl
 
+import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -24,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -37,15 +39,16 @@ import se.gustavkarlsson.skylight.android.core.navigation.goTo
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
 import se.gustavkarlsson.skylight.android.core.ui.compose.RootOverlay
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightPreview
+import se.gustavkarlsson.skylight.android.core.ui.compose.collectAsLifecycleAwareState
 
 private val BUTTON_SIZE = 48.dp
-private val BUTTON_MARGIN = 16.dp
+private val INITIAL_OFFSET = 50.dp
 private val HOT_ZONE_SIZE = 64.dp
 
 /**
  * The always-on trigger for the debug menu: a draggable floating button. Tapping opens [DebugMenuScreen],
  * dragging repositions it, and long-pressing hides it. Once hidden, a long-press on the top-right corner
- * re-shows it.
+ * re-shows it. Nothing is shown while [DebugMenuScreen] is on top of the backstack.
  */
 internal class DebugMenuOverlay @Inject constructor(
     private val navigator: Navigator,
@@ -53,18 +56,24 @@ internal class DebugMenuOverlay @Inject constructor(
 
     @Composable
     override fun Content() {
-        Content(onOpenClicked = { navigator.goTo(DebugMenuScreen()) })
+        val backstack by navigator.backstack.collectAsLifecycleAwareState()
+        Content(
+            suppressed = backstack.last() is DebugMenuScreen,
+            onOpenClicked = { navigator.goTo(DebugMenuScreen()) },
+        )
     }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun Content(
+    suppressed: Boolean,
     onOpenClicked: () -> Unit,
 ) {
     val density = LocalDensity.current
     val buttonSizePx = with(density) { BUTTON_SIZE.toPx() }
-    val marginPx = with(density) { BUTTON_MARGIN.toPx() }
+    val initialOffsetPx = with(density) { INITIAL_OFFSET.toPx() }
+    val context = LocalContext.current
 
     var visible by rememberSaveable { mutableStateOf(true) }
     // NaN marks "not yet placed"; once set, the position survives configuration changes.
@@ -81,20 +90,23 @@ private fun Content(
                 val maxX = (size.width - buttonSizePx).coerceAtLeast(0f)
                 val maxY = (size.height - buttonSizePx).coerceAtLeast(0f)
                 if (offsetX.isNaN()) {
-                    offsetX = marginPx
-                    offsetY = (size.height - marginPx - buttonSizePx).coerceAtLeast(0f)
-                } else {
-                    offsetX = offsetX.coerceIn(0f, maxX)
-                    offsetY = offsetY.coerceIn(0f, maxY)
+                    offsetX = initialOffsetPx
+                    offsetY = initialOffsetPx
                 }
+                offsetX = offsetX.coerceIn(0f, maxX)
+                offsetY = offsetY.coerceIn(0f, maxY)
             },
     ) {
-        if (visible) {
-            if (!offsetX.isNaN()) {
+        when {
+            suppressed -> Unit
+            visible -> if (!offsetX.isNaN()) {
                 FloatingButton(
                     modifier = Modifier.offset { IntOffset(offsetX.roundToInt(), offsetY.roundToInt()) },
                     onClick = onOpenClicked,
-                    onLongClick = { visible = false },
+                    onLongClick = {
+                        visible = false
+                        Toast.makeText(context, R.string.debug_menu_hidden_toast, Toast.LENGTH_LONG).show()
+                    },
                     onDrag = { delta ->
                         val maxX = (containerSize.width - buttonSizePx).coerceAtLeast(0f)
                         val maxY = (containerSize.height - buttonSizePx).coerceAtLeast(0f)
@@ -103,8 +115,7 @@ private fun Content(
                     },
                 )
             }
-        } else {
-            Box(
+            else -> Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .size(HOT_ZONE_SIZE)
