@@ -46,10 +46,11 @@ internal class DebugMenuViewModel @Inject constructor(
         )
 
     private fun buildViewState(overrideInstant: Instant?, step: PickerStep?) = ViewState(
+        timeOverrideEnabled = overrideInstant != null,
         timeOverrideText = formatTimeOverride(overrideInstant),
         timePicker = step?.toTimePickerState(),
-        onTimeOverrideClicked = ::onTimeOverrideClicked,
-        onTimeOverrideReset = if (overrideInstant != null) ::onTimeOverrideReset else null,
+        onTimeOverrideToggled = ::onTimeOverrideToggled,
+        onSetTimeOverrideClicked = if (overrideInstant != null) ::onSetTimeOverrideClicked else null,
         onBackClicked = ::onBackClicked,
     )
 
@@ -75,7 +76,11 @@ internal class DebugMenuViewModel @Inject constructor(
         )
     }
 
-    private fun onTimeOverrideClicked() {
+    private fun onTimeOverrideToggled(enabled: Boolean) {
+        timeOverride.set(if (enabled) time.now() else null)
+    }
+
+    private fun onSetTimeOverrideClicked() {
         val start = time.now().toLocalDateTime(time.timeZone())
         pickerStep.value = PickerStep.PickingDate(start)
     }
@@ -97,8 +102,6 @@ internal class DebugMenuViewModel @Inject constructor(
         pickerStep.value = null
     }
 
-    private fun onTimeOverrideReset() = timeOverride.set(null)
-
     private fun onBackClicked() = navigator.closeScreen()
 }
 
@@ -109,10 +112,11 @@ private sealed interface PickerStep {
 
 @Immutable
 internal data class ViewState(
+    val timeOverrideEnabled: Boolean,
     val timeOverrideText: TextRef,
     val timePicker: TimePickerState?,
-    val onTimeOverrideClicked: () -> Unit,
-    val onTimeOverrideReset: (() -> Unit)?,
+    val onTimeOverrideToggled: (enabled: Boolean) -> Unit,
+    val onSetTimeOverrideClicked: (() -> Unit)?,
     val onBackClicked: () -> Unit,
 )
 

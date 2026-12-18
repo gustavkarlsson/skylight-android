@@ -2,8 +2,8 @@
 <resources>
     <string name="debug_menu_title">Debug</string>
     <string name="debug_menu_hidden_toast">Felsökningsknappen dold. Tryck länge i övre högra hörnet för att visa den igen</string>
-    <string name="debug_menu_reset">Återställ</string>
-    <string name="debug_menu_time">Tid</string>
+    <string name="debug_menu_set">Ställ in</string>
+    <string name="debug_menu_time">Tidsöverstyrning</string>
     <string name="debug_menu_time_real">Verklig tid</string>
     <string name="debug_menu_select_time">Välj tid</string>
 </resources>

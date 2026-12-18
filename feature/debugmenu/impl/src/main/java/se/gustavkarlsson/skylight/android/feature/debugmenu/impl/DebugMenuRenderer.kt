@@ -1,15 +1,20 @@
 package se.gustavkarlsson.skylight.android.feature.debugmenu.impl
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -18,8 +23,11 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
@@ -37,10 +45,11 @@ internal class DebugMenuRenderer @Inject constructor() : ScreenRenderer<DebugMen
         val viewModel = hiltViewModel<DebugMenuViewModel>()
         val viewState by viewModel.state.collectAsLifecycleAwareState()
         Content(
+            timeOverrideEnabled = viewState.timeOverrideEnabled,
             timeOverrideText = textRef(viewState.timeOverrideText),
             timePicker = viewState.timePicker,
-            onTimeOverrideClicked = viewState.onTimeOverrideClicked,
-            onTimeOverrideReset = viewState.onTimeOverrideReset,
+            onTimeOverrideToggled = viewState.onTimeOverrideToggled,
+            onSetTimeOverrideClicked = viewState.onSetTimeOverrideClicked,
             onBackClicked = viewState.onBackClicked,
         )
     }
@@ -51,10 +60,11 @@ internal class DebugMenuRenderer @Inject constructor() : ScreenRenderer<DebugMen
 private fun PreviewRealTime() {
     SkylightPreview {
         Content(
+            timeOverrideEnabled = false,
             timeOverrideText = "Real time",
             timePicker = null,
-            onTimeOverrideClicked = {},
-            onTimeOverrideReset = null,
+            onTimeOverrideToggled = {},
+            onSetTimeOverrideClicked = null,
             onBackClicked = {},
         )
     }
@@ -65,10 +75,11 @@ private fun PreviewRealTime() {
 private fun PreviewTimeOverridden() {
     SkylightPreview {
         Content(
+            timeOverrideEnabled = true,
             timeOverrideText = "21 Dec 2026, 22:00",
             timePicker = null,
-            onTimeOverrideClicked = {},
-            onTimeOverrideReset = {},
+            onTimeOverrideToggled = {},
+            onSetTimeOverrideClicked = {},
             onBackClicked = {},
         )
     }
@@ -76,10 +87,11 @@ private fun PreviewTimeOverridden() {
 
 @Composable
 private fun Content(
+    timeOverrideEnabled: Boolean,
     timeOverrideText: String,
     timePicker: TimePickerState?,
-    onTimeOverrideClicked: () -> Unit,
-    onTimeOverrideReset: (() -> Unit)?,
+    onTimeOverrideToggled: (Boolean) -> Unit,
+    onSetTimeOverrideClicked: (() -> Unit)?,
     onBackClicked: () -> Unit,
 ) {
     FullScreenScaffold(
@@ -93,16 +105,30 @@ private fun Content(
         ) {
             ListItem(
                 headlineContent = { Text(stringResource(R.string.debug_menu_time)) },
-                supportingContent = { Text(timeOverrideText) },
-                trailingContent = onTimeOverrideReset?.let { onReset ->
-                    {
-                        TextButton(onClick = onReset) {
-                            Text(stringResource(R.string.debug_menu_reset))
+                supportingContent = {
+                    Text(
+                        text = timeOverrideText,
+                        color = if (timeOverrideEnabled) Colors.material.primary else Colors.onSurfaceVariant,
+                    )
+                },
+                trailingContent = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (onSetTimeOverrideClicked != null) {
+                            OutlinedButton(onClick = onSetTimeOverrideClicked) {
+                                Text(stringResource(R.string.debug_menu_set))
+                            }
+                            Spacer(Modifier.width(12.dp))
                         }
+                        // The row's toggleable handles clicks, so the switch itself doesn't take them.
+                        Switch(checked = timeOverrideEnabled, onCheckedChange = null)
                     }
                 },
                 colors = ListItemDefaults.colors(containerColor = Colors.background),
-                modifier = Modifier.clickable(onClick = onTimeOverrideClicked),
+                modifier = Modifier.toggleable(
+                    value = timeOverrideEnabled,
+                    role = Role.Switch,
+                    onValueChange = onTimeOverrideToggled,
+                ),
             )
         }
     }
