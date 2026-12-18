@@ -1,9 +1,9 @@
 package se.gustavkarlsson.skylight.android.service.kpindex
 
-import assertk.assertThat
-import assertk.assertions.hasSize
-import assertk.assertions.isEqualTo
-import assertk.assertions.isNotNull
+import ch.tutteli.atrium.api.fluent.en_GB.notToEqualNull
+import ch.tutteli.atrium.api.fluent.en_GB.toEqual
+import ch.tutteli.atrium.api.fluent.en_GB.toHaveSize
+import ch.tutteli.atrium.api.verbs.expect
 import org.junit.Test
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
@@ -23,24 +23,24 @@ class KpIndexOutlookTest {
     fun hasOneScoreForEachWholeKpIndex() {
         val outlook = forecast.outlook(KpIndex(2.0, t0), now = t0, selectedTime = t0)
 
-        assertThat(outlook.scale).hasSize(10)
-        assertThat(outlook.scale.first().first).isEqualTo(0.0)
-        assertThat(outlook.scale.last().first).isEqualTo(9.0)
+        expect(outlook.scale).toHaveSize(10)
+        expect(outlook.scale.first().first).toEqual(0.0)
+        expect(outlook.scale.last().first).toEqual(9.0)
     }
 
     @Test
     fun hasOneBlockPerThreeHourStep() {
         val outlook = forecast.outlook(KpIndex(2.0, t0), now = t0, selectedTime = t0)
 
-        assertThat(outlook.blocks).hasSize(3)
-        assertThat(outlook.blocks.first().isPast).isEqualTo(false)
+        expect(outlook.blocks).toHaveSize(3)
+        expect(outlook.blocks.first().isPast).toEqual(false)
     }
 
     @Test
     fun findsARisingPeakAfterTheSelectedTime() {
         val outlook = forecast.outlook(KpIndex(1.0, t0), now = t0, selectedTime = t0)
 
-        assertThat(outlook.risingPeak).isNotNull()
-        assertThat(outlook.risingPeak?.value).isNotNull().isEqualTo(3.0)
+        expect(outlook.risingPeak).notToEqualNull()
+        expect(outlook.risingPeak?.value).notToEqualNull().toEqual(3.0)
     }
 }

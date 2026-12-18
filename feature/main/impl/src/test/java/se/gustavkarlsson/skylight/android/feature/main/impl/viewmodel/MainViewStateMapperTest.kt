@@ -3,13 +3,14 @@ package se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel
 import arrow.core.left
 import arrow.core.nonEmptyListOf
 import arrow.core.right
-import assertk.assertThat
-import assertk.assertions.containsExactlyInAnyOrder
-import assertk.assertions.isCloseTo
-import assertk.assertions.isEqualTo
-import assertk.assertions.isNotNull
-import assertk.assertions.isNull
-import assertk.assertions.isTrue
+import ch.tutteli.atrium.api.fluent.en_GB.elementsOf
+import ch.tutteli.atrium.api.fluent.en_GB.inAnyOrder
+import ch.tutteli.atrium.api.fluent.en_GB.notToEqualNull
+import ch.tutteli.atrium.api.fluent.en_GB.only
+import ch.tutteli.atrium.api.fluent.en_GB.toContain
+import ch.tutteli.atrium.api.fluent.en_GB.toEqual
+import ch.tutteli.atrium.api.fluent.en_GB.toEqualWithErrorTolerance
+import ch.tutteli.atrium.api.verbs.expect
 import com.ioki.textref.TextRef
 import kotlinx.datetime.TimeZone
 import org.junit.Test
@@ -33,8 +34,8 @@ import se.gustavkarlsson.skylight.android.service.aurora.Factor
 import se.gustavkarlsson.skylight.android.service.aurora.FactorScores
 import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraReport
 import se.gustavkarlsson.skylight.android.service.aurora.ScoreTimeline
-import se.gustavkarlsson.skylight.android.service.chance.Score
 import se.gustavkarlsson.skylight.android.service.chance.Formatter
+import se.gustavkarlsson.skylight.android.service.chance.Score
 import se.gustavkarlsson.skylight.android.service.chance.TriggerLevel
 import se.gustavkarlsson.skylight.android.service.darkness.Darkness
 import se.gustavkarlsson.skylight.android.service.geomaglocation.GeomagLocation
@@ -55,119 +56,119 @@ class MainViewStateMapperTest {
     fun hasAnItemForEachFactor() {
         val items = map(LOADED).factorItems
 
-        assertThat(items.map { it.factor }).containsExactlyInAnyOrder(*Factor.entries.toTypedArray())
+        expect(items.map { it.factor }).toContain.inAnyOrder.only.elementsOf(Factor.entries)
     }
 
     @Test
     fun loadedFactorHasItsOwnValueAndScore() {
         val item = map(LOADED).item(Factor.WEATHER)
 
-        assertThat(item.valueText).isEqualTo(TextRef.string("Clear"))
-        assertThat(item.score).isNotNull().isCloseTo(0.8, 0.0001)
-        assertThat(item.errorText).isNull()
+        expect(item.valueText).toEqual(TextRef.string("Clear"))
+        expect(item.score).notToEqualNull().toEqualWithErrorTolerance(0.8, 0.0001)
+        expect(item.errorText).toEqual(null)
     }
 
     @Test
     fun kpIndexValueIsPrefixed() {
         val item = map(LOADED).item(Factor.KP_INDEX)
 
-        assertThat(item.valueText)
-            .isEqualTo(TextRef.stringRes(R.string.factor_kp_index_value, TextRef.string("3+")))
+        expect(item.valueText)
+            .toEqual(TextRef.stringRes(R.string.factor_kp_index_value, TextRef.string("3+")))
     }
 
     @Test
     fun loadingFactorHasNoScoreOrError() {
         val item = map(LOADED.copy(darkness = Loading)).item(Factor.DARKNESS)
 
-        assertThat(item.valueText).isEqualTo(TextRef.string("…"))
-        assertThat(item.score).isNull()
-        assertThat(item.errorText).isNull()
+        expect(item.valueText).toEqual(TextRef.string("…"))
+        expect(item.score).toEqual(null)
+        expect(item.errorText).toEqual(null)
     }
 
     @Test
     fun failedFactorHasAnErrorAndNoScore() {
         val item = map(LOADED.copy(weather = Loaded(WeatherError.Connectivity.left()))).item(Factor.WEATHER)
 
-        assertThat(item.valueText).isEqualTo(TextRef.string("?"))
-        assertThat(item.score).isNull()
-        assertThat(item.errorText).isNotNull().isEqualTo(TextRef.stringRes(R.string.cause_connectivity))
+        expect(item.valueText).toEqual(TextRef.string("?"))
+        expect(item.score).toEqual(null)
+        expect(item.errorText).notToEqualNull().toEqual(TextRef.stringRes(R.string.cause_connectivity))
     }
 
     @Test
     fun detailsHaveTheLimitingAndTheSelectedFactor() {
-        assertThat(map(LOADED, selectedFactor = null).factorDetails)
-            .isEqualTo(FactorDetailsState(limitingFactor = Factor.KP_INDEX, openFactor = null))
-        assertThat(map(LOADED, selectedFactor = Factor.WEATHER).factorDetails)
-            .isEqualTo(FactorDetailsState(limitingFactor = Factor.KP_INDEX, openFactor = Factor.WEATHER))
+        expect(map(LOADED, selectedFactor = null).factorDetails)
+            .toEqual(FactorDetailsState(limitingFactor = Factor.KP_INDEX, openFactor = null))
+        expect(map(LOADED, selectedFactor = Factor.WEATHER).factorDetails)
+            .toEqual(FactorDetailsState(limitingFactor = Factor.KP_INDEX, openFactor = Factor.WEATHER))
     }
 
     @Test
     fun nothingIsLimitingWhileLoading() {
-        assertThat(map(LOADED.copy(darkness = Loading)).factorDetails.limitingFactor).isNull()
+        expect(map(LOADED.copy(darkness = Loading)).factorDetails.limitingFactor).toEqual(null)
     }
 
     @Test
     fun combinedScoreIsSurfaced() {
-        assertThat(map(LOADED).score).isNotNull().isCloseTo(0.5, 0.0001)
+        expect(map(LOADED).score).notToEqualNull().toEqualWithErrorTolerance(0.5, 0.0001)
     }
 
     @Test
     fun timeTextIsRightNowWhenNoTimeIsSelected() {
-        assertThat(map(LOADED).timeText).isEqualTo(TextRef.stringRes(R.string.right_now))
+        expect(map(LOADED).timeText).toEqual(TextRef.stringRes(R.string.right_now))
     }
 
     @Test
     fun timeSliderOnlyHasNowWhileLoading() {
         val slider = map(LOADED.copy(darkness = Loading)).timeSlider
 
-        assertThat(slider.times).isEqualTo(listOf(null))
-        assertThat(slider.scores).isEqualTo(listOf(null))
+        expect(slider.times).toEqual(listOf(null))
+        expect(slider.scores).toEqual(listOf(null))
     }
 
     @Test
     fun timeSliderDirectionalCallbacksAreStableAndApplicable() {
         val slider = map(LOADED).timeSlider
 
-        assertThat(slider.onSelectEarlier).isNotNull()
-        assertThat(slider.onSelectLater).isNotNull()
-        assertThat(slider.onSelectNow).isNotNull()
-        assertThat(slider.onSelectEarlier === CALLBACKS.onSelectEarlier).isTrue()
-        assertThat(slider.onSelectLater === CALLBACKS.onSelectLater).isTrue()
-        assertThat(slider.onSelectNow === CALLBACKS.onSelectNow).isTrue()
+        expect(slider.onSelectEarlier).notToEqualNull()
+        expect(slider.onSelectLater).notToEqualNull()
+        expect(slider.onSelectNow).notToEqualNull()
+        expect(slider.onSelectEarlier === CALLBACKS.onSelectEarlier).toEqual(true)
+        expect(slider.onSelectLater === CALLBACKS.onSelectLater).toEqual(true)
+        expect(slider.onSelectNow === CALLBACKS.onSelectNow).toEqual(true)
     }
 
     @Test
     fun timeSliderDirectionalCallbacksAreNullAtTheEdges() {
         val slider = map(LOADED.copy(darkness = Loading)).timeSlider
 
-        assertThat(slider.onSelectEarlier).isNull()
-        assertThat(slider.onSelectLater).isNull()
-        assertThat(slider.onSelectNow).isNull()
+        expect(slider.onSelectEarlier).toEqual(null)
+        expect(slider.onSelectLater).toEqual(null)
+        expect(slider.onSelectNow).toEqual(null)
     }
 
     @Test
     fun weatherDetailsHaveTheCloudCover() {
         val item = map(LOADED).item(Factor.WEATHER)
 
-        assertThat(item.detailedValueText).isEqualTo(TextRef.stringRes(R.string.factor_weather_detailed_value, 10))
-        assertThat(item.valueContextText)
-            .isEqualTo(TextRef.stringRes(R.string.factor_weather_context, TextRef.stringRes(R.string.right_now)))
+        expect(item.detailedValueText).toEqual(TextRef.stringRes(R.string.factor_weather_detailed_value, 10))
+        expect(item.valueContextText)
+            .toEqual(TextRef.stringRes(R.string.factor_weather_context, TextRef.stringRes(R.string.right_now)))
     }
 
     @Test
     fun takeawayFollowsTheScore() {
-        assertThat(map(LOADED).item(Factor.KP_INDEX).takeaway)
-            .isEqualTo(Takeaway(TextRef.stringRes(R.string.factor_kp_index_takeaway_low)))
-        assertThat(map(LOADED).item(Factor.WEATHER).takeaway)
-            .isEqualTo(Takeaway(TextRef.stringRes(R.string.factor_weather_takeaway_high)))
+        expect(map(LOADED).item(Factor.KP_INDEX).takeaway)
+            .toEqual(Takeaway(TextRef.stringRes(R.string.factor_kp_index_takeaway_low)))
+        expect(map(LOADED).item(Factor.WEATHER).takeaway)
+            .toEqual(Takeaway(TextRef.stringRes(R.string.factor_weather_takeaway_high)))
     }
 
     @Test
     fun errorReplacesTheTakeaway() {
         val item = map(LOADED.copy(weather = Loaded(WeatherError.Connectivity.left()))).item(Factor.WEATHER)
 
-        assertThat(item.takeaway).isEqualTo(Takeaway(TextRef.stringRes(R.string.cause_connectivity)))
-        assertThat(item.valueContextText).isNull()
+        expect(item.takeaway).toEqual(Takeaway(TextRef.stringRes(R.string.cause_connectivity)))
+        expect(item.valueContextText).toEqual(null)
     }
 }
 

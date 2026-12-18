@@ -1,10 +1,9 @@
 package se.gustavkarlsson.skylight.android.service.darkness
 
-import assertk.assertThat
-import assertk.assertions.hasSize
-import assertk.assertions.isEqualTo
-import assertk.assertions.isNotNull
-import assertk.assertions.isNull
+import ch.tutteli.atrium.api.fluent.en_GB.notToEqualNull
+import ch.tutteli.atrium.api.fluent.en_GB.toEqual
+import ch.tutteli.atrium.api.fluent.en_GB.toHaveSize
+import ch.tutteli.atrium.api.verbs.expect
 import org.junit.Test
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
@@ -24,20 +23,20 @@ class DarknessOutlookTest {
     fun hasTheSunPathEveryThirtyMinutes() {
         val outlook = forecast.outlook(start)
 
-        assertThat(outlook?.elevations).isNotNull().hasSize(49)
+        expect(outlook?.elevations).notToEqualNull().toHaveSize(49)
     }
 
     @Test
     fun returnsNullWithoutAWholeDay() {
         val short = DarknessForecast(listOf(Darkness(90.0, start)))
 
-        assertThat(short.outlook(start)).isNull()
+        expect(short.outlook(start)).toEqual(null)
     }
 
     @Test
     fun detectsTheMidnightSun() {
         val outlook = forecast.outlook(start)
 
-        assertThat(outlook?.note).isNotNull().isEqualTo(DarknessOutlook.Note.MIDNIGHT_SUN)
+        expect(outlook?.note).notToEqualNull().toEqual(DarknessOutlook.Note.MIDNIGHT_SUN)
     }
 }

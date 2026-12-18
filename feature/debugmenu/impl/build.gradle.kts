@@ -27,7 +27,5 @@ dependencies {
     testImplementation(project(":core:time:fake"))
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.assertk) {
-        exclude("org.jetbrains.kotlin")
-    }
+    testImplementation(libs.atrium)
 }

@@ -1,9 +1,9 @@
 package se.gustavkarlsson.skylight.android.service.weather
 
-import assertk.assertThat
-import assertk.assertions.hasSize
-import assertk.assertions.isNotNull
-import assertk.assertions.isNull
+import ch.tutteli.atrium.api.fluent.en_GB.notToEqualNull
+import ch.tutteli.atrium.api.fluent.en_GB.toEqual
+import ch.tutteli.atrium.api.fluent.en_GB.toHaveSize
+import ch.tutteli.atrium.api.verbs.expect
 import org.junit.Test
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
@@ -23,13 +23,13 @@ class WeatherOutlookTest {
     fun hasOneBarPerHour() {
         val outlook = forecast.outlook(start)
 
-        assertThat(outlook?.hours).isNotNull().hasSize(12)
+        expect(outlook?.hours).notToEqualNull().toHaveSize(12)
     }
 
     @Test
     fun returnsNullWithoutForecastDataAhead() {
         val empty = WeatherForecast(emptyList())
 
-        assertThat(empty.outlook(start)).isNull()
+        expect(empty.outlook(start)).toEqual(null)
     }
 }

@@ -1,8 +1,8 @@
 package se.gustavkarlsson.skylight.android.feature.debugmenu.impl.time
 
-import assertk.assertThat
-import assertk.assertions.containsExactly
-import assertk.assertions.isEqualTo
+import ch.tutteli.atrium.api.fluent.en_GB.toContainExactly
+import ch.tutteli.atrium.api.fluent.en_GB.toEqual
+import ch.tutteli.atrium.api.verbs.expect
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -25,7 +25,7 @@ class TimeOverrideDecoratorTest {
 
     @Test
     fun nowIsRealWithoutOverride() {
-        assertThat(time.now()).isEqualTo(REAL_NOW)
+        expect(time.now()).toEqual(REAL_NOW)
     }
 
     @Test
@@ -33,7 +33,7 @@ class TimeOverrideDecoratorTest {
         timeOverride.set(FROZEN)
         realTime.set(REAL_NOW + 1.hours)
 
-        assertThat(time.now()).isEqualTo(FROZEN)
+        expect(time.now()).toEqual(FROZEN)
     }
 
     @Test
@@ -41,14 +41,14 @@ class TimeOverrideDecoratorTest {
         timeOverride.set(FROZEN)
         timeOverride.set(null)
 
-        assertThat(time.now()).isEqualTo(REAL_NOW)
+        expect(time.now()).toEqual(REAL_NOW)
     }
 
     @Test
     fun timeZoneIsReal() {
         timeOverride.set(FROZEN)
 
-        assertThat(time.timeZone()).isEqualTo(realTime.timeZone())
+        expect(time.timeZone()).toEqual(realTime.timeZone())
     }
 
     @Test
@@ -59,7 +59,7 @@ class TimeOverrideDecoratorTest {
         timeOverride.set(FROZEN + 1.hours)
         timeOverride.set(null)
 
-        assertThat(emitted).containsExactly(REAL_NOW, FROZEN, FROZEN + 1.hours, REAL_NOW)
+        expect(emitted).toContainExactly(REAL_NOW, FROZEN, FROZEN + 1.hours, REAL_NOW)
     }
 
     @Test
@@ -69,7 +69,7 @@ class TimeOverrideDecoratorTest {
 
         advanceTimeBy(INTERVAL * 2 + 1.seconds)
 
-        assertThat(emitted).containsExactly(FROZEN, FROZEN, FROZEN)
+        expect(emitted).toContainExactly(FROZEN, FROZEN, FROZEN)
     }
 
     @Test
@@ -81,7 +81,7 @@ class TimeOverrideDecoratorTest {
         timeOverride.set(FROZEN + 1.hours)
         advanceTimeBy(INTERVAL - 1.seconds)
 
-        assertThat(emitted).containsExactly(FROZEN, FROZEN + 1.hours)
+        expect(emitted).toContainExactly(FROZEN, FROZEN + 1.hours)
     }
 
     private fun TestScope.collectNowFlow(time: Time): List<Instant> {

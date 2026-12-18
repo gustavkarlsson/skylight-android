@@ -1,8 +1,9 @@
 package se.gustavkarlsson.skylight.android.service.kpindex
 
-import assertk.assertThat
-import assertk.assertions.isBetween
-import assertk.assertions.isEqualTo
+import ch.tutteli.atrium.api.fluent.en_GB.toBeGreaterThanOrEqualTo
+import ch.tutteli.atrium.api.fluent.en_GB.toBeLessThanOrEqualTo
+import ch.tutteli.atrium.api.fluent.en_GB.toEqual
+import ch.tutteli.atrium.api.verbs.expect
 import org.junit.Test
 import se.gustavkarlsson.skylight.android.service.chance.Score
 import se.gustavkarlsson.skylight.android.service.chance.Score.Companion.IMPOSSIBLE
@@ -15,26 +16,26 @@ class KpIndexScoreTest {
 
     @Test
     fun _0KpIndexEvaluatesToImpossible() {
-        assertThat(KpIndex(0.0, timestamp).score()).isEqualTo(IMPOSSIBLE)
+        expect(KpIndex(0.0, timestamp).score()).toEqual(IMPOSSIBLE)
     }
 
     @Test
     fun _9KpIndexEvaluatesToMax() {
-        assertThat(KpIndex(9.0, timestamp).score()).isEqualTo(MAX)
+        expect(KpIndex(9.0, timestamp).score()).toEqual(MAX)
     }
 
     @Test
     fun _4KpIndexEvaluatesToMediumScore() {
-        assertThat(KpIndex(4.0, timestamp).score()).isBetween(Score(0.4), Score(0.5))
+        expect(KpIndex(4.0, timestamp).score()).toBeGreaterThanOrEqualTo(Score(0.4)).toBeLessThanOrEqualTo(Score(0.5))
     }
 
     @Test
     fun minus1KpIndexIsClampedToImpossible() {
-        assertThat(KpIndex(-1.0, timestamp).score()).isEqualTo(IMPOSSIBLE)
+        expect(KpIndex(-1.0, timestamp).score()).toEqual(IMPOSSIBLE)
     }
 
     @Test
     fun _10KpIndexIsClampedToMax() {
-        assertThat(KpIndex(10.0, timestamp).score()).isEqualTo(MAX)
+        expect(KpIndex(10.0, timestamp).score()).toEqual(MAX)
     }
 }

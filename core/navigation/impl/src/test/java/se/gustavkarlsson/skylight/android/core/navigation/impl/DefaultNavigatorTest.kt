@@ -1,8 +1,9 @@
 package se.gustavkarlsson.skylight.android.core.navigation.impl
 
 import android.os.Parcel
-import assertk.assertThat
-import assertk.assertions.containsExactly
+import ch.tutteli.atrium.api.fluent.en_GB.toContainExactly
+import ch.tutteli.atrium.api.fluent.en_GB.toEqual
+import ch.tutteli.atrium.api.verbs.expect
 import org.junit.Test
 import se.gustavkarlsson.skylight.android.core.navigation.NavigationOverride
 import se.gustavkarlsson.skylight.android.core.navigation.Screen
@@ -18,7 +19,7 @@ class DefaultNavigatorTest {
     fun startsWithDefaultScreen() {
         val navigator = DefaultNavigator(A, emptySet())
 
-        assertThat(navigator.backstack.value).containsExactly(A)
+        expect(navigator.backstack.value).toContainExactly(A)
     }
 
     @Test
@@ -27,7 +28,7 @@ class DefaultNavigatorTest {
 
         navigator.goTo(B)
 
-        assertThat(navigator.backstack.value).containsExactly(A, B)
+        expect(navigator.backstack.value).toContainExactly(A, B)
     }
 
     @Test
@@ -37,7 +38,7 @@ class DefaultNavigatorTest {
         navigator.goTo(B)
         navigator.goTo(B)
 
-        assertThat(navigator.backstack.value).containsExactly(A, B)
+        expect(navigator.backstack.value).toContainExactly(A, B)
     }
 
     @Test
@@ -48,7 +49,7 @@ class DefaultNavigatorTest {
         navigator.goTo(B)
         navigator.goTo(b2)
 
-        assertThat(navigator.backstack.value).containsExactly(A, b2)
+        expect(navigator.backstack.value).toContainExactly(A, b2)
     }
 
     @Test
@@ -58,7 +59,7 @@ class DefaultNavigatorTest {
         navigator.goTo(B)
         navigator.goTo(A)
 
-        assertThat(navigator.backstack.value).containsExactly(A, B, A)
+        expect(navigator.backstack.value).toContainExactly(A, B, A)
     }
 
     @Test
@@ -69,7 +70,7 @@ class DefaultNavigatorTest {
 
         navigator.setBackstack(listOf(A, a2, B, ScreenB(), b2, C, A))
 
-        assertThat(navigator.backstack.value).containsExactly(a2, b2, C, A)
+        expect(navigator.backstack.value).toContainExactly(a2, b2, C, A)
     }
 
     @Test
@@ -79,7 +80,7 @@ class DefaultNavigatorTest {
 
         navigator.closeScreen()
 
-        assertThat(navigator.backstack.value).containsExactly(A)
+        expect(navigator.backstack.value).toContainExactly(A)
     }
 
     @Test
@@ -88,7 +89,7 @@ class DefaultNavigatorTest {
 
         navigator.closeScreen()
 
-        assertThat(navigator.backstack.value).containsExactly(A)
+        expect(navigator.backstack.value).toContainExactly(A)
     }
 
     @Test
@@ -98,7 +99,7 @@ class DefaultNavigatorTest {
 
         navigator.setBackstack(emptyList())
 
-        assertThat(navigator.backstack.value).containsExactly(A, B)
+        expect(navigator.backstack.value).toContainExactly(A, B)
     }
 
     @Test
@@ -108,7 +109,7 @@ class DefaultNavigatorTest {
 
         navigator.closeScreenAndGoTo(C)
 
-        assertThat(navigator.backstack.value).containsExactly(A, C)
+        expect(navigator.backstack.value).toContainExactly(A, C)
     }
 
     @Test
@@ -118,7 +119,7 @@ class DefaultNavigatorTest {
         val navigator = DefaultNavigator(A, setOf(override))
 
         val wrapper = navigator.backstack.value.single() as Wrapper
-        assertThat(wrapper.target).containsExactly(A)
+        expect(wrapper.target).toContainExactly(A)
     }
 
     @Test
@@ -128,7 +129,7 @@ class DefaultNavigatorTest {
 
         navigator.goTo(C)
 
-        assertThat(navigator.backstack.value).containsExactly(A, B)
+        expect(navigator.backstack.value).toContainExactly(A, B)
     }
 
     @Test
@@ -142,7 +143,7 @@ class DefaultNavigatorTest {
 
         navigator.goTo(B)
 
-        assertThat(calls.last()).containsExactlyPair(listOf(A), listOf(A, B))
+        expect(calls.last()).toEqual(listOf(A) to listOf(A, B))
     }
 
     @Test
@@ -152,7 +153,7 @@ class DefaultNavigatorTest {
 
         val navigator = DefaultNavigator(A, setOf(low, high))
 
-        assertThat(navigator.backstack.value).containsExactly(C)
+        expect(navigator.backstack.value).toContainExactly(C)
     }
 
     @Test
@@ -162,7 +163,7 @@ class DefaultNavigatorTest {
 
         val navigator = DefaultNavigator(A, setOf(low, high))
 
-        assertThat(navigator.backstack.value).containsExactly(B)
+        expect(navigator.backstack.value).toContainExactly(B)
     }
 
     @Test
@@ -173,7 +174,7 @@ class DefaultNavigatorTest {
 
         navigator.goTo(C)
 
-        assertThat(navigator.backstack.value).containsExactly(b2)
+        expect(navigator.backstack.value).toContainExactly(b2)
     }
 }
 
@@ -183,14 +184,6 @@ private fun override(
 ) = object : NavigationOverride {
     override val priority = priority
     override fun override(old: List<Screen>, target: List<Screen>) = block(old, target)
-}
-
-private fun assertk.Assert<Pair<List<Screen>, List<Screen>>>.containsExactlyPair(
-    old: List<Screen>,
-    target: List<Screen>,
-) = given { (actualOld, actualTarget) ->
-    assertThat(actualOld).containsExactly(*old.toTypedArray())
-    assertThat(actualTarget).containsExactly(*target.toTypedArray())
 }
 
 private abstract class TestScreen : Screen {

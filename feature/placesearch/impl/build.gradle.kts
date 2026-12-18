@@ -59,7 +59,5 @@ dependencies {
     implementation(libs.play.services.maps)
 
     testImplementation(libs.junit)
-    testImplementation(libs.assertk) {
-        exclude("org.jetbrains.kotlin")
-    }
+    testImplementation(libs.atrium)
 }

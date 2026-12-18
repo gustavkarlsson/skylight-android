@@ -1,10 +1,9 @@
 package se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel
 
-import assertk.assertThat
-import assertk.assertions.containsExactly
-import assertk.assertions.isEqualTo
-import assertk.assertions.isNotNull
-import assertk.assertions.isNull
+import ch.tutteli.atrium.api.fluent.en_GB.notToEqualNull
+import ch.tutteli.atrium.api.fluent.en_GB.toContainExactly
+import ch.tutteli.atrium.api.fluent.en_GB.toEqual
+import ch.tutteli.atrium.api.verbs.expect
 import com.ioki.textref.TextRef
 import kotlinx.datetime.TimeZone
 import org.junit.Test
@@ -16,8 +15,8 @@ import se.gustavkarlsson.skylight.android.service.aurora.AuroraOutlook
 import se.gustavkarlsson.skylight.android.service.aurora.CombinedScore
 import se.gustavkarlsson.skylight.android.service.aurora.FactorScores
 import se.gustavkarlsson.skylight.android.service.aurora.ScoreTimeline
-import se.gustavkarlsson.skylight.android.service.chance.Score
 import se.gustavkarlsson.skylight.android.service.chance.Formatter
+import se.gustavkarlsson.skylight.android.service.chance.Score
 import se.gustavkarlsson.skylight.android.service.darkness.DarknessOutlook
 import se.gustavkarlsson.skylight.android.service.geomaglocation.GeomagLocationOutlook
 import se.gustavkarlsson.skylight.android.service.kpindex.KpIndex
@@ -39,17 +38,17 @@ class FactorOutlookFormatterTest {
     fun formatsTheKpChart() {
         val chart = formatter.format(OUTLOOK, NOW, isCurrentLocation = false).kpIndex!!.chart as FactorChart.KpIndex
 
-        assertThat(chart.value).isEqualTo(3.3)
-        assertThat(chart.scale).containsExactly(0.0 to 0.1, 1.0 to 0.2)
-        assertThat(chart.sufficientValue).isEqualTo(4.0)
-        assertThat(chart.blocks).containsExactly(FactorChart.KpIndex.Block(value = 3.0, score = 0.5, isPast = false))
+        expect(chart.value).toEqual(3.3)
+        expect(chart.scale).toContainExactly(0.0 to 0.1, 1.0 to 0.2)
+        expect(chart.sufficientValue).toEqual(4.0)
+        expect(chart.blocks).toContainExactly(FactorChart.KpIndex.Block(value = 3.0, score = 0.5, isPast = false))
     }
 
     @Test
     fun saysWhenKpRises() {
         val outlook = formatter.format(OUTLOOK, NOW, isCurrentLocation = false).kpIndex!!
 
-        assertThat(outlook.takeaway).isNotNull()
+        expect(outlook.takeaway).notToEqualNull()
     }
 
     @Test
@@ -57,9 +56,9 @@ class FactorOutlookFormatterTest {
         val chart = formatter.format(OUTLOOK, NOW, isCurrentLocation = true)
             .geomagLocation!!.chart as FactorChart.Latitude
 
-        assertThat(chart.latitude).isEqualTo(65.0)
-        assertThat(chart.bestLatitude).isEqualTo(67)
-        assertThat(chart.isCurrentLocation).isEqualTo(true)
+        expect(chart.latitude).toEqual(65.0)
+        expect(chart.bestLatitude).toEqual(67)
+        expect(chart.isCurrentLocation).toEqual(true)
     }
 
     @Test
@@ -67,17 +66,17 @@ class FactorOutlookFormatterTest {
         val outlook = formatter.format(OUTLOOK, NOW, isCurrentLocation = false).darkness!!
         val chart = outlook.chart as FactorChart.SunPath
 
-        assertThat(chart.elevations).containsExactly(10.0)
-        assertThat(chart.darkEnoughElevation).isEqualTo(-8.0)
-        assertThat(chart.note).isEqualTo(TextRef.stringRes(R.string.factor_darkness_midnight_sun))
+        expect(chart.elevations).toContainExactly(10.0)
+        expect(chart.darkEnoughElevation).toEqual(-8.0)
+        expect(chart.note).toEqual(TextRef.stringRes(R.string.factor_darkness_midnight_sun))
     }
 
     @Test
     fun saysWhenSkiesClear() {
         val outlook = formatter.format(OUTLOOK, NOW, isCurrentLocation = false).weather!!
 
-        assertThat((outlook.chart as FactorChart.ClearSky).clearsAt).isEqualTo(1f)
-        assertThat(outlook.takeaway).isNotNull()
+        expect((outlook.chart as FactorChart.ClearSky).clearsAt).toEqual(1f)
+        expect(outlook.takeaway).notToEqualNull()
     }
 
     private companion object {

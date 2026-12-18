@@ -33,7 +33,5 @@ dependencies {
     implementation(libs.textref)
 
     testImplementation(libs.junit)
-    testImplementation(libs.assertk) {
-        exclude("org.jetbrains.kotlin")
-    }
+    testImplementation(libs.atrium)
 }

@@ -1,11 +1,9 @@
 package se.gustavkarlsson.skylight.android.service.aurora.impl
 
-import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraForecastReport
-
 import arrow.core.left
 import arrow.core.right
-import assertk.assertThat
-import assertk.assertions.isEqualTo
+import ch.tutteli.atrium.api.fluent.en_GB.toEqual
+import ch.tutteli.atrium.api.verbs.expect
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -15,6 +13,7 @@ import se.gustavkarlsson.skylight.android.core.common.entities.Loadable
 import se.gustavkarlsson.skylight.android.core.common.entities.Loaded
 import se.gustavkarlsson.skylight.android.core.common.entities.Loading
 import se.gustavkarlsson.skylight.android.core.location.Location
+import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraForecastReport
 import se.gustavkarlsson.skylight.android.service.darkness.Darkness
 import se.gustavkarlsson.skylight.android.service.darkness.DarknessForecast
 import se.gustavkarlsson.skylight.android.service.darkness.DarknessForecastProvider
@@ -44,7 +43,7 @@ class CombiningAuroraForecastReportProviderTest {
     fun mergesCurrentValuesIntoForecasts() = runTest {
         val report = provider().stream(LOCATION).first()
 
-        assertThat(report).isEqualTo(
+        expect(report).toEqual(
             LoadableAuroraForecastReport(
                 location = LOCATION,
                 kpIndex = Loaded(KpIndexForecast(listOf(CURRENT_KP_INDEX, FORECAST_KP_INDEX)).right()),
@@ -63,9 +62,9 @@ class CombiningAuroraForecastReportProviderTest {
             weather = Loaded(WeatherError.ServerResponse.left()),
         ).stream(LOCATION).first()
 
-        assertThat(report.kpIndex).isEqualTo(Loaded(KpIndexForecast(listOf(FORECAST_KP_INDEX)).right()))
-        assertThat(report.darkness).isEqualTo(Loaded(DarknessForecast(listOf(FORECAST_DARKNESS))))
-        assertThat(report.weather).isEqualTo(Loaded(WeatherForecast(listOf(FORECAST_WEATHER)).right()))
+        expect(report.kpIndex).toEqual(Loaded(KpIndexForecast(listOf(FORECAST_KP_INDEX)).right()))
+        expect(report.darkness).toEqual(Loaded(DarknessForecast(listOf(FORECAST_DARKNESS))))
+        expect(report.weather).toEqual(Loaded(WeatherForecast(listOf(FORECAST_WEATHER)).right()))
     }
 
     @Test
@@ -75,8 +74,8 @@ class CombiningAuroraForecastReportProviderTest {
             weatherForecast = Loading,
         ).stream(LOCATION).first()
 
-        assertThat(report.kpIndex).isEqualTo(Loaded(KpIndexError.ServerResponse.left()))
-        assertThat(report.weather).isEqualTo(Loading)
+        expect(report.kpIndex).toEqual(Loaded(KpIndexError.ServerResponse.left()))
+        expect(report.weather).toEqual(Loading)
     }
 
     private fun provider(

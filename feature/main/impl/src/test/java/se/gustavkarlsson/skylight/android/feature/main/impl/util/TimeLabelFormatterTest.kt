@@ -1,7 +1,7 @@
 package se.gustavkarlsson.skylight.android.feature.main.impl.util
 
-import assertk.assertThat
-import assertk.assertions.isEqualTo
+import ch.tutteli.atrium.api.fluent.en_GB.toEqual
+import ch.tutteli.atrium.api.verbs.expect
 import com.ioki.textref.TextRef
 import kotlinx.datetime.TimeZone
 import org.junit.Test
@@ -19,55 +19,55 @@ class TimeLabelFormatterTest {
 
     @Test
     fun nullIsRightNow() {
-        assertThat(formatter.format(null, now)).isEqualTo(TextRef.stringRes(R.string.right_now))
+        expect(formatter.format(null, now)).toEqual(TextRef.stringRes(R.string.right_now))
     }
 
     @Test
     fun laterTodayUsesLocalClockTime() {
-        assertThat(formatter.format(Instant.parse("2026-12-21T22:30:00Z"), now))
-            .isEqualTo(TextRef.stringRes(R.string.time_today, "23:30"))
+        expect(formatter.format(Instant.parse("2026-12-21T22:30:00Z"), now))
+            .toEqual(TextRef.stringRes(R.string.time_today, "23:30"))
     }
 
     @Test
     fun afterLocalMidnightIsTomorrow() {
-        assertThat(formatter.format(Instant.parse("2026-12-21T23:00:00Z"), now))
-            .isEqualTo(TextRef.stringRes(R.string.time_tomorrow, "00:00"))
+        expect(formatter.format(Instant.parse("2026-12-21T23:00:00Z"), now))
+            .toEqual(TextRef.stringRes(R.string.time_tomorrow, "00:00"))
     }
 
     @Test
     fun laterDaysUseWeekday() {
-        assertThat(formatter.format(Instant.parse("2026-12-23T20:00:00Z"), now))
-            .isEqualTo(TextRef.string("Wednesday 21:00"))
+        expect(formatter.format(Instant.parse("2026-12-23T20:00:00Z"), now))
+            .toEqual(TextRef.string("Wednesday 21:00"))
     }
 
     @Test
     fun shortFormSaysTodayAndNowLikeTheLongOne() {
-        assertThat(formatter.formatShort(null, now)).isEqualTo(TextRef.stringRes(R.string.right_now))
-        assertThat(formatter.formatShort(Instant.parse("2026-12-21T22:30:00Z"), now))
-            .isEqualTo(TextRef.stringRes(R.string.time_today, "23:30"))
+        expect(formatter.formatShort(null, now)).toEqual(TextRef.stringRes(R.string.right_now))
+        expect(formatter.formatShort(Instant.parse("2026-12-21T22:30:00Z"), now))
+            .toEqual(TextRef.stringRes(R.string.time_today, "23:30"))
     }
 
     @Test
     fun shortFormUsesShortWeekdayFromTomorrow() {
-        assertThat(formatter.formatShort(Instant.parse("2026-12-21T23:00:00Z"), now))
-            .isEqualTo(TextRef.string("Tue 00:00"))
+        expect(formatter.formatShort(Instant.parse("2026-12-21T23:00:00Z"), now))
+            .toEqual(TextRef.string("Tue 00:00"))
     }
 
     @Test
     fun dayIsTheLocalWeekday() {
-        assertThat(formatter.formatDay(Instant.parse("2026-12-21T23:00:00Z"))).isEqualTo(TextRef.string("Tue"))
+        expect(formatter.formatDay(Instant.parse("2026-12-21T23:00:00Z"))).toEqual(TextRef.string("Tue"))
     }
 
     @Test
     fun clockTimeHasNoDay() {
-        assertThat(formatter.formatClockTime(Instant.parse("2026-12-23T20:30:00Z"))).isEqualTo(TextRef.string("21:30"))
+        expect(formatter.formatClockTime(Instant.parse("2026-12-23T20:30:00Z"))).toEqual(TextRef.string("21:30"))
     }
 
     @Test
     fun hourFollowsTheLocalesClock() {
         val time = Instant.parse("2026-12-23T20:00:00Z")
 
-        assertThat(formatter.formatHour(time)).isEqualTo(TextRef.string("21"))
-        assertThat(TimeLabelFormatter(this.time, locale = { Locale.US }).formatHour(time)).isEqualTo(TextRef.string("9 PM"))
+        expect(formatter.formatHour(time)).toEqual(TextRef.string("21"))
+        expect(TimeLabelFormatter(this.time, locale = { Locale.US }).formatHour(time)).toEqual(TextRef.string("9 PM"))
     }
 }

@@ -8,8 +8,6 @@ dependencies {
     implementation(project(":service:chance"))
     implementation(project(":service:geomaglocation:api"))
     testImplementation(libs.junit)
-    testImplementation(libs.assertk) {
-        exclude("org.jetbrains.kotlin")
-    }
+    testImplementation(libs.atrium)
     implementation(libs.textref)
 }
