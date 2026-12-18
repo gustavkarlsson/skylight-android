@@ -9,7 +9,7 @@ import com.ioki.textref.TextRef
 import kotlinx.datetime.TimeZone
 import org.junit.Test
 import se.gustavkarlsson.skylight.android.core.common.Changes
-import se.gustavkarlsson.skylight.android.core.time.Time
+import se.gustavkarlsson.skylight.android.core.time.fake.FakeTime
 import se.gustavkarlsson.skylight.android.feature.main.impl.R
 import se.gustavkarlsson.skylight.android.feature.main.impl.util.TimeLabelFormatter
 import se.gustavkarlsson.skylight.android.service.aurora.AuroraOutlook
@@ -82,10 +82,7 @@ class FactorOutlookFormatterTest {
 
     private companion object {
         val NOW = Instant.parse("2026-12-21T21:00:00Z")
-        val time = object : Time {
-            override fun now(): Instant = NOW
-            override fun timeZone(): TimeZone = TimeZone.UTC
-        }
+        val time = FakeTime(NOW, TimeZone.UTC)
 
         val OUTLOOK = AuroraOutlook(
             combined = CombinedScore(Score(0.5), limitingFactor = null),

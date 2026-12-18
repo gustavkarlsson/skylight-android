@@ -31,6 +31,11 @@ internal sealed interface State {
     val selectedTime: Instant?
 
     /**
+     * The current time, kept up to date by [StreamNowAction].
+     */
+    val now: Instant
+
+    /**
      * The factor the user has picked to know more about, or null if none.
      */
     val selectedFactor: Factor?
@@ -47,6 +52,7 @@ internal sealed interface State {
         override val selectedAuroraReport: LoadableAuroraReport,
         override val selectedForecastReport: LoadableAuroraForecastReport?,
         override val selectedTime: Instant?,
+        override val now: Instant,
         override val selectedFactor: Factor?,
         override val places: NonEmptyList<Place>?,
         override val settings: Settings?,
@@ -61,6 +67,7 @@ internal sealed interface State {
         override val selectedAuroraReport: LoadableAuroraReport,
         override val selectedForecastReport: LoadableAuroraForecastReport?,
         override val selectedTime: Instant?,
+        override val now: Instant,
         override val selectedFactor: Factor?,
         override val places: NonEmptyList<Place>,
         override val settings: Settings,

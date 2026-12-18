@@ -5,7 +5,7 @@ import assertk.assertions.isEqualTo
 import assertk.tableOf
 import kotlinx.datetime.TimeZone
 import org.junit.Test
-import se.gustavkarlsson.skylight.android.core.time.Time
+import se.gustavkarlsson.skylight.android.core.time.fake.FakeTime
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
@@ -13,13 +13,7 @@ import kotlin.time.Instant
 
 internal class OutdatedEvaluatorTest {
 
-    private var now = Instant.DISTANT_PAST
-    private var timeZone = TimeZone.UTC
-
-    private val fakeTime = object : Time {
-        override fun now(): Instant = now
-        override fun timeZone(): TimeZone = timeZone
-    }
+    private val fakeTime = FakeTime(Instant.DISTANT_PAST, TimeZone.UTC)
 
     private val impl = OutdatedEvaluator(fakeTime)
 
@@ -39,7 +33,7 @@ internal class OutdatedEvaluatorTest {
             .row(AFTER_NOON - 1.days, BEFORE_NOON, true)
             .row(AFTER_NOON - 1.days, AFTER_NOON, true)
             .forAll { time, now, expected ->
-                this.now = now
+                fakeTime.set(now)
 
                 val actual = impl.isOutdated(time)
 

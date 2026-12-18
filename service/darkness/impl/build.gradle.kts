@@ -9,7 +9,9 @@ dependencies {
     implementation(project(":service:chance"))
     implementation(project(":service:darkness:api"))
     implementation(libs.solarpositioning)
+    testImplementation(project(":core:time:fake"))
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.assertk) {
         exclude("org.jetbrains.kotlin")
     }

@@ -26,14 +26,16 @@ internal class TimeLabelFormatter(
     constructor(time: Time) : this(time, Locale::getDefault)
 
     /**
-     * Formats a time as its day and clock time, such as "Tomorrow 22:30", or null as "Right now".
+     * Formats a time as its day and clock time relative to [now], such as "Tomorrow 22:30", or null as "Right now".
      */
-    fun format(time: Instant?): TextRef = format(time, weekdayStyle = TextStyle.FULL, useTomorrow = true)
+    fun format(time: Instant?, now: Instant): TextRef =
+        format(time, now, weekdayStyle = TextStyle.FULL, useTomorrow = true)
 
     /**
      * Like [format], but shorter: "Sun 22:30" for any day but today.
      */
-    fun formatShort(time: Instant?): TextRef = format(time, weekdayStyle = TextStyle.SHORT, useTomorrow = false)
+    fun formatShort(time: Instant?, now: Instant): TextRef =
+        format(time, now, weekdayStyle = TextStyle.SHORT, useTomorrow = false)
 
     /**
      * Formats the day of a time, such as "Sun".
@@ -61,12 +63,12 @@ internal class TimeLabelFormatter(
         return TextRef.string(DateTimeFormatter.ofPattern(hourPattern, locale).format(time.toLocal()))
     }
 
-    private fun format(selectedTime: Instant?, weekdayStyle: TextStyle, useTomorrow: Boolean): TextRef {
+    private fun format(selectedTime: Instant?, now: Instant, weekdayStyle: TextStyle, useTomorrow: Boolean): TextRef {
         if (selectedTime == null) return TextRef.stringRes(R.string.right_now)
         val locale = locale()
         val dateTime = selectedTime.toLocal()
         val clockTime = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).format(dateTime)
-        val days = dateTime.toLocalDate().toEpochDay() - time.now().toLocal().toLocalDate().toEpochDay()
+        val days = dateTime.toLocalDate().toEpochDay() - now.toLocal().toLocalDate().toEpochDay()
         return when {
             days == 0L -> TextRef.stringRes(R.string.time_today, clockTime)
             days == 1L && useTomorrow -> TextRef.stringRes(R.string.time_tomorrow, clockTime)

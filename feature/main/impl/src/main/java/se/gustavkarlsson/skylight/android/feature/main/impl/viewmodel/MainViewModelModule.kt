@@ -18,12 +18,14 @@ import se.gustavkarlsson.skylight.android.feature.main.impl.state.PermissionsAct
 import se.gustavkarlsson.skylight.android.feature.main.impl.state.State
 import se.gustavkarlsson.skylight.android.feature.main.impl.state.StreamCurrentLocationAction
 import se.gustavkarlsson.skylight.android.feature.main.impl.state.StreamCurrentLocationNameAction
+import se.gustavkarlsson.skylight.android.feature.main.impl.state.StreamNowAction
 import se.gustavkarlsson.skylight.android.feature.main.impl.state.StreamPlacesAction
 import se.gustavkarlsson.skylight.android.feature.main.impl.state.StreamReportsLiveAction
 import se.gustavkarlsson.skylight.android.feature.main.impl.state.StreamSelectedPlaceAction
 import se.gustavkarlsson.skylight.android.feature.main.impl.state.StreamTriggerLevelsAction
 import se.gustavkarlsson.skylight.android.service.aurora.LoadableAuroraReport
 import se.gustavkarlsson.skylight.android.core.permissions.PermissionChecker
+import se.gustavkarlsson.skylight.android.core.time.Time
 import javax.inject.Qualifier
 
 @Module
@@ -39,6 +41,7 @@ internal object MainViewModelModule {
         streamCurrentLocationAction: StreamCurrentLocationAction,
         streamReportsAction: StreamReportsLiveAction,
         streamCurrentLocationNameAction: StreamCurrentLocationNameAction,
+        streamNowAction: StreamNowAction,
         finishLoadingAction: FinishLoadingAction,
     ): List<Action<State>> = listOf(
         permissionsAction,
@@ -49,12 +52,14 @@ internal object MainViewModelModule {
         streamReportsAction,
         streamTriggerLevelsAction,
         streamCurrentLocationNameAction,
+        streamNowAction,
         finishLoadingAction,
     )
 
     @Provides
     fun initialState(
         permissionChecker: PermissionChecker,
+        time: Time,
     ): State = State.Loading(
         permissions = permissionChecker.permissions.value,
         locationServiceStatus = null,
@@ -64,6 +69,7 @@ internal object MainViewModelModule {
         selectedAuroraReport = LoadableAuroraReport.LOADING,
         selectedForecastReport = null,
         selectedTime = null,
+        now = time.now(),
         selectedFactor = null,
         places = null,
         settings = null,

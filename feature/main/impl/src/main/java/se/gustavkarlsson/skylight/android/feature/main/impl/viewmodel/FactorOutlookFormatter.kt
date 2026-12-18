@@ -70,7 +70,7 @@ internal class FactorOutlookFormatter @Inject constructor(
                 createTakeaway(
                     R.string.factor_kp_index_takeaway_rising,
                     formatKpIndex(KpIndex(it.value, now)),
-                    timeLabelFormatter.formatShort(it.time),
+                    timeLabelFormatter.formatShort(it.time, now),
                 )
             },
         )

@@ -124,14 +124,14 @@ internal class MainViewStateMapper @Inject constructor(
     }
 
     private fun createSelectedPlaceContent(state: State.Ready, callbacks: ViewStateCallbacks): ContentState.PlaceSelected {
-        val now = time.now()
+        val now = state.now
         val forecast = state.selectedForecastReport?.toAuroraForecastReport()
         val current = state.selectedAuroraReport.toCompleteAuroraReport()
         val outlook = current?.let { auroraEvaluator.outlook(it, forecast, state.selectedTime, now) }
         val selectedTime = outlook?.selectedTime
         val report = selectedTime?.let { forecast?.atTime(it) }?.toLoadable()
             ?: state.selectedAuroraReport
-        val timeText = timeLabelFormatter.format(selectedTime)
+        val timeText = timeLabelFormatter.format(selectedTime, now)
         return ContentState.PlaceSelected(
             chanceText = createChanceText(outlook?.combined),
             score = outlook?.combined?.score?.value,

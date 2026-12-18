@@ -61,6 +61,7 @@ include(
     ":core:runversion:api",
     ":core:runversion:impl",
     ":core:time:api",
+    ":core:time:fake",
     ":core:time:impl",
     ":core:ui",
     ":core:ui-compose",

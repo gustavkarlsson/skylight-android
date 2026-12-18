@@ -6,7 +6,7 @@ import assertk.assertions.isCloseTo
 import kotlinx.datetime.TimeZone
 import org.junit.Test
 import se.gustavkarlsson.skylight.android.core.location.Location
-import se.gustavkarlsson.skylight.android.core.time.Time
+import se.gustavkarlsson.skylight.android.core.time.fake.FakeTime
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
@@ -14,10 +14,7 @@ import kotlin.time.Instant
 class KlausBrunnerDarknessForecastProviderTest {
 
     private val provider = KlausBrunnerDarknessForecastProvider(
-        time = object : Time {
-            override fun now(): Instant = NOW
-            override fun timeZone(): TimeZone = TimeZone.UTC
-        },
+        time = FakeTime(NOW, TimeZone.UTC),
         step = 30.minutes,
         length = 2.hours,
         pollingInterval = 10.minutes,

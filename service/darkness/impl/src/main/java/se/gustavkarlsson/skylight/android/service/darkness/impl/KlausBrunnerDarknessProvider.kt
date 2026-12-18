@@ -3,10 +3,9 @@ package se.gustavkarlsson.skylight.android.service.darkness.impl
 import se.gustavkarlsson.skylight.android.service.darkness.Darkness
 import se.gustavkarlsson.skylight.android.service.darkness.DarknessProvider
 
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toJavaZoneId
@@ -43,17 +42,10 @@ internal class KlausBrunnerDarknessProvider(
     }
 
     override fun stream(location: Location): Flow<Loadable<Darkness>> =
-        pollDarkness(location)
+        time.nowFlow(pollingInterval)
+            .map { now -> Loaded(getDarkness(location, now, time.timeZone())) }
             .distinctUntilChanged()
             .onEach { logInfo { "Streamed darkness: $it" } }
-
-    private fun pollDarkness(location: Location) = flow {
-        while (true) {
-            val darknessReport = getDarkness(location, time.now(), time.timeZone())
-            this.emit(Loaded(darknessReport))
-            delay(pollingInterval)
-        }
-    }
 }
 
 internal fun getDarkness(location: Location, timestamp: Instant, timeZone: TimeZone): Darkness {
