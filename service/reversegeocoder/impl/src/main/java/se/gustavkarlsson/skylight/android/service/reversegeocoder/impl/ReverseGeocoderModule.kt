@@ -17,6 +17,7 @@ import se.gustavkarlsson.skylight.android.core.common.Io
 import java.util.Locale
 import java.util.Optional
 import javax.inject.Singleton
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 @Module
@@ -44,7 +45,12 @@ internal abstract class ReverseGeocoderModule {
             val fetcher = createAndroidReverseGeocoderFetcher(getGeocoder, dispatcher)
             val store = StoreBuilder.from(fetcher)
                 .build()
-            val real = StoreReverseGeocoder(store, retryDelay = 10.seconds, approximationMeters = 100.0)
+            val real = StoreReverseGeocoder(
+                store = store,
+                ioErrorRetryDelay = 10.seconds,
+                otherErrorRetryDelay = 1.minutes,
+                approximationMeters = 100.0,
+            )
             return decorator.map { it.decorate(real) }.orElse(real)
         }
     }
