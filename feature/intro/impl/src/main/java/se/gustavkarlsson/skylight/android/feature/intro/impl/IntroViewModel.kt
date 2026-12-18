@@ -2,6 +2,8 @@ package se.gustavkarlsson.skylight.android.feature.intro.impl
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
+import se.gustavkarlsson.skylight.android.core.common.VM
+import kotlinx.coroutines.CoroutineScope
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -19,7 +21,8 @@ internal class IntroViewModel @AssistedInject constructor(
     @Assisted private val screen: IntroScreen,
     private val versionManager: RunVersionManager,
     private val navigator: Navigator,
-) : ViewModel() {
+    @VM scope: CoroutineScope,
+) : ViewModel(scope) {
 
     @AssistedFactory
     internal interface Factory {

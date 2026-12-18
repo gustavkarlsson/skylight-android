@@ -32,6 +32,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:common"))
     implementation(project(":core:location:api"))
     implementation(project(":core:navigation:api"))
     implementation(project(":core:permissions:api"))

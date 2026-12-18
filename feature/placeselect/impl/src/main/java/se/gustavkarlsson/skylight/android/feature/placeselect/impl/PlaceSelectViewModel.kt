@@ -2,6 +2,8 @@ package se.gustavkarlsson.skylight.android.feature.placeselect.impl
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
+import se.gustavkarlsson.skylight.android.core.common.VM
+import kotlinx.coroutines.CoroutineScope
 import androidx.lifecycle.viewModelScope
 import com.ioki.textref.TextRef
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -51,7 +53,8 @@ internal class PlaceSelectViewModel @Inject constructor(
     reverseGeocoder: ReverseGeocoder,
     private val navigator: Navigator,
     private val chanceFormatter: Formatter<Chance>,
-) : ViewModel() {
+    @VM scope: CoroutineScope,
+) : ViewModel(scope) {
 
     private val placeToEdit = MutableStateFlow<Place?>(null)
 

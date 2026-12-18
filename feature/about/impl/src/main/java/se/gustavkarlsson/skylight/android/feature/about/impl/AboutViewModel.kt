@@ -2,6 +2,8 @@ package se.gustavkarlsson.skylight.android.feature.about.impl
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
+import se.gustavkarlsson.skylight.android.core.common.VM
+import kotlinx.coroutines.CoroutineScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.common.VersionCode
@@ -14,7 +16,8 @@ internal class AboutViewModel @Inject constructor(
     @VersionCode versionCode: Int,
     @VersionName versionName: String,
     private val navigator: Navigator,
-) : ViewModel() {
+    @VM scope: CoroutineScope,
+) : ViewModel(scope) {
 
     val state = ViewState(
         versionName = versionName,

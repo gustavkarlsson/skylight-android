@@ -24,4 +24,11 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.textref)
+
+    testImplementation(project(":service:places:api"))
+    testImplementation(libs.junit)
+    testImplementation(libs.assertk) {
+        exclude("org.jetbrains.kotlin")
+    }
+    testImplementation(libs.kotlinx.coroutines.test)
 }

@@ -2,6 +2,8 @@ package se.gustavkarlsson.skylight.android.feature.settings.impl
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
+import se.gustavkarlsson.skylight.android.core.common.VM
+import kotlinx.coroutines.CoroutineScope
 import androidx.lifecycle.viewModelScope
 import com.ioki.textref.TextRef
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -24,7 +26,8 @@ import se.gustavkarlsson.skylight.android.service.settings.SettingsRepository
 internal class SettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val navigator: Navigator,
-) : ViewModel() {
+    @VM scope: CoroutineScope,
+) : ViewModel(scope) {
 
     val state: StateFlow<ViewState> = settingsRepository.stream()
         .map { settings ->

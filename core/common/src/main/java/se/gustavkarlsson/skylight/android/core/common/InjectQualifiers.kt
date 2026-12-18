@@ -21,3 +21,7 @@ public annotation class VersionCode
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 public annotation class VersionName
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+public annotation class VM

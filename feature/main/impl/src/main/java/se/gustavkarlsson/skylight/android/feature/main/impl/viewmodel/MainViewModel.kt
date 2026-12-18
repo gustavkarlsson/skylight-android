@@ -3,6 +3,8 @@ package se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel
 import android.app.Activity
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModel
+import se.gustavkarlsson.skylight.android.core.common.VM
+import kotlinx.coroutines.CoroutineScope
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.StateFlow
@@ -38,7 +40,8 @@ internal class MainViewModel @Inject constructor(
     private val locationSettingsResolver: LocationSettingsResolver,
     private val selectedPlaceRepository: SelectedPlaceRepository,
     private val navigator: Navigator,
-) : ViewModel() {
+    @VM scope: CoroutineScope,
+) : ViewModel(scope) {
 
     init {
         store.start(viewModelScope)
