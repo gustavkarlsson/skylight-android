@@ -6,7 +6,8 @@ How a screen's view model is written. What a *screen* is — its key, renderer, 
 
 The view model **prepares presentable state**, and the renderer is a **dumb wiring layer**:
 
-- The view model owns **formatting** and **navigation**. Everything the renderer shows is already a display value (a `TextRef`, a `Boolean`, a list), never a domain entity or a raw value that needs formatting.
+- The view model owns **formatting** and **navigation**. Everything the renderer shows is already a display value (a `TextRef`, a `Boolean`, a list), never a raw value that needs formatting.
+- The view state holds what the renderer needs and nothing redundant. A domain value may reach the renderer when the renderer uses it as it is, such as a value it hands back to a callback (`onTriggerLevelChanged: (TriggerLevel) -> Unit`, with each option carrying its `TriggerLevel`). It may not reach the renderer when the renderer would derive something from it, such as a label, a colour or a visibility.
 - The renderer owns nothing but **wiring**: it obtains the view model, collects its state, and forwards every user action — navigation included — to the view model. It holds no state, builds no user-facing strings, and contains no business logic.
 
 A renderer that decides *what* to show or *where* to navigate is doing the view model's job.
