@@ -1,8 +1,7 @@
 package se.gustavkarlsson.skylight.android.core.common
 
-import assertk.assertThat
-import assertk.assertions.isEqualTo
-import assertk.assertions.isNull
+import ch.tutteli.atrium.api.fluent.en_GB.toEqual
+import ch.tutteli.atrium.api.verbs.expect
 import org.junit.Test
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
@@ -20,39 +19,39 @@ class InterpolationTest {
 
     @Test
     fun returnsExactValueAtTimestamp() {
-        assertThat(interpolateAt(T0 + 2.hours)).isEqualTo(3.0)
+        expect(interpolateAt(T0 + 2.hours)).toEqual(3.0)
     }
 
     @Test
     fun interpolatesBetweenTimestamps() {
-        assertThat(interpolateAt(T0 + 1.hours)).isEqualTo(2.0)
+        expect(interpolateAt(T0 + 1.hours)).toEqual(2.0)
     }
 
     @Test
     fun returnsFirstValueAtStart() {
-        assertThat(interpolateAt(T0)).isEqualTo(1.0)
+        expect(interpolateAt(T0)).toEqual(1.0)
     }
 
     @Test
     fun returnsLastValueAtEnd() {
-        assertThat(interpolateAt(T0 + 3.hours)).isEqualTo(0.0)
+        expect(interpolateAt(T0 + 3.hours)).toEqual(0.0)
     }
 
     @Test
     fun returnsNullBeforeFirst() {
-        assertThat(interpolateAt(T0 - 1.hours)).isNull()
+        expect(interpolateAt(T0 - 1.hours)).toEqual(null)
     }
 
     @Test
     fun returnsNullAfterLast() {
-        assertThat(interpolateAt(T0 + 4.hours)).isNull()
+        expect(interpolateAt(T0 + 4.hours)).toEqual(null)
     }
 
     @Test
     fun returnsNullForEmptyList() {
         val empty = emptyList<Pair<Instant, Double>>()
 
-        assertThat(empty.interpolateAt(T0, { it.first }, { it.second })).isNull()
+        expect(empty.interpolateAt(T0, { it.first }, { it.second })).toEqual(null)
     }
 
     private companion object {

@@ -1,8 +1,7 @@
 package se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel
 
-import assertk.assertThat
-import assertk.assertions.isFalse
-import assertk.assertions.isTrue
+import ch.tutteli.atrium.api.fluent.en_GB.toEqual
+import ch.tutteli.atrium.api.verbs.expect
 import org.junit.Test
 import se.gustavkarlsson.skylight.android.service.aurora.Factor
 
@@ -12,13 +11,13 @@ class FactorDetailsStateTest {
     fun hiddenWhenNoFactorIsOpen() {
         val state = FactorDetailsState(limitingFactor = Factor.WEATHER, openFactor = null)
 
-        assertThat(state.isOpen).isFalse()
+        expect(state.isOpen).toEqual(false)
     }
 
     @Test
     fun openWhenAFactorIsSelected() {
         val state = FactorDetailsState(limitingFactor = null, openFactor = Factor.DARKNESS)
 
-        assertThat(state.isOpen).isTrue()
+        expect(state.isOpen).toEqual(true)
     }
 }

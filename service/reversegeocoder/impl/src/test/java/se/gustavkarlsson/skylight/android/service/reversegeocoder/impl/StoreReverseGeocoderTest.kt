@@ -5,9 +5,9 @@ import arrow.core.Option
 import arrow.core.left
 import arrow.core.right
 import arrow.core.toOption
-import assertk.assertThat
-import assertk.assertions.containsExactly
-import assertk.assertions.isEqualTo
+import ch.tutteli.atrium.api.fluent.en_GB.toContainExactly
+import ch.tutteli.atrium.api.fluent.en_GB.toEqual
+import ch.tutteli.atrium.api.verbs.expect
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.TestScope
@@ -31,14 +31,14 @@ class StoreReverseGeocoderTest {
     fun ioExceptionIsIoError() = runTest {
         val geocoder = createGeocoder(failure(IOException()))
 
-        assertThat(geocoder.get(LOCATION)).isEqualTo(ReverseGeocodingError.Io.left())
+        expect(geocoder.get(LOCATION)).toEqual(ReverseGeocodingError.Io.left())
     }
 
     @Test
     fun otherExceptionIsUnknownError() = runTest {
         val geocoder = createGeocoder(failure(RuntimeException("Timed out")))
 
-        assertThat(geocoder.get(LOCATION)).isEqualTo(ReverseGeocodingError.Unknown.left())
+        expect(geocoder.get(LOCATION)).toEqual(ReverseGeocodingError.Unknown.left())
     }
 
     @Test
@@ -54,13 +54,13 @@ class StoreReverseGeocoderTest {
             .map { emitTimes += currentTime; it }
             .toList()
 
-        assertThat(results).containsExactly(
+        expect(results).toContainExactly(
             Loading,
             Loaded(ReverseGeocodingError.Io.left()),
             Loaded(ReverseGeocodingError.Unknown.left()),
             Loaded("Kiruna".right()),
         )
-        assertThat(emitTimes).containsExactly(0L, 0L, 10L, 110L)
+        expect(emitTimes).toContainExactly(0L, 0L, 10L, 110L)
     }
 
     @Test
@@ -69,7 +69,7 @@ class StoreReverseGeocoderTest {
 
         val results = geocoder.stream(LOCATION).toList()
 
-        assertThat(results).containsExactly(
+        expect(results).toContainExactly(
             Loading,
             Loaded(ReverseGeocodingError.NotFound.left()),
         )

@@ -1,8 +1,8 @@
 package se.gustavkarlsson.skylight.android.core.common
 
-import assertk.assertThat
-import assertk.assertions.containsExactly
-import assertk.assertions.isEqualTo
+import ch.tutteli.atrium.api.fluent.en_GB.toContainExactly
+import ch.tutteli.atrium.api.fluent.en_GB.toEqual
+import ch.tutteli.atrium.api.verbs.expect
 import org.junit.Test
 import kotlin.time.Instant
 
@@ -17,20 +17,20 @@ class ForecastTest {
     fun rejectsUnsortedValues() {
         val result = runCatching { Forecast(listOf(Value(t1), Value(t0))) }
 
-        assertThat(result.isFailure).isEqualTo(true)
+        expect(result.isFailure).toEqual(true)
     }
 
     @Test
     fun sortedOrdersValues() {
         val forecast = Forecast.sorted(listOf(Value(t1), Value(t0)))
 
-        assertThat(forecast.values).containsExactly(Value(t0), Value(t1))
+        expect(forecast.values).toContainExactly(Value(t0), Value(t1))
     }
 
     @Test
     fun plusAddsAndKeepsSorted() {
         val forecast = Forecast(listOf(Value(t1))) + Value(t0)
 
-        assertThat(forecast.values).containsExactly(Value(t0), Value(t1))
+        expect(forecast.values).toContainExactly(Value(t0), Value(t1))
     }
 }

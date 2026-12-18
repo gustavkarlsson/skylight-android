@@ -12,7 +12,5 @@ dependencies {
     implementation(libs.arrow.core)
 
     testImplementation(libs.junit)
-    testImplementation(libs.assertk) {
-        exclude("org.jetbrains.kotlin")
-    }
+    testImplementation(libs.atrium)
 }

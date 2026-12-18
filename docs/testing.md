@@ -1,6 +1,6 @@
 # Testing
 
-Unit tests run on the JVM (`src/test`) with JUnit 4, assertk and `kotlinx-coroutines-test`. `./gradlew check` runs them.
+Unit tests run on the JVM (`src/test`) with JUnit 4, [Atrium](https://github.com/robstoll/atrium) (`atrium-fluent`) and `kotlinx-coroutines-test`. `./gradlew check` runs them.
 
 ## What to test
 
@@ -19,7 +19,8 @@ Use fakes, never a mocking library.
 
 - **Name**: a backtick sentence that states the behavior, e.g. `` `changing the trigger level saves it and updates the state` ``.
 - **One behavior per test.** That can take several assertions, as long as together they check one outcome.
-- **Arrange, Act, Assert**: three sections, separated by single blank lines, with no blank lines inside a section and no `// Arrange` comments. Long setup moves into helper functions (`createGeocoder(...)`) so Arrange stays one block. Act always has its own section: write `val result = f(x)`, then assert on `result`, rather than calling `f(x)` inside `assertThat(...)`. A test with nothing to arrange has just Act and Assert.
+- **Assertions** use Atrium's fluent API: `expect(result).toEqual(expected)`. To check that code throws, use `expect { f(x) }.toThrow<IOException>()`; that lambda can't suspend, so for suspending code use `expect(runCatching { f(x) }).toBeAFailure<IOException>()`.
+- **Arrange, Act, Assert**: three sections, separated by single blank lines, with no blank lines inside a section and no `// Arrange` comments. Long setup moves into helper functions (`createGeocoder(...)`) so Arrange stays one block. Act always has its own section: write `val result = f(x)`, then assert on `result`, rather than calling `f(x)` inside `expect(...)`. A test with nothing to arrange has just Act and Assert.
 
 ## Coroutines and view models
 
@@ -37,8 +38,8 @@ fun `changing the trigger level saves it and updates the state`() = runTest {
     viewModel.state.value.onTriggerLevelChanged(TriggerLevel.HIGH)
     runCurrent()
 
-    assertThat(settingsRepository.current.notificationTriggerLevel).isEqualTo(TriggerLevel.HIGH)
+    expect(settingsRepository.current.notificationTriggerLevel).toEqual(TriggerLevel.HIGH)
     val selected = viewModel.state.value.triggerLevelItems.single { it.selected }.triggerLevel
-    assertThat(selected).isEqualTo(TriggerLevel.HIGH)
+    expect(selected).toEqual(TriggerLevel.HIGH)
 }
 ```

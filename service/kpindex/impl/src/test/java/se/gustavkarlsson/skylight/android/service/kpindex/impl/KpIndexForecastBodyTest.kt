@@ -1,11 +1,10 @@
 package se.gustavkarlsson.skylight.android.service.kpindex.impl
 
-import se.gustavkarlsson.skylight.android.service.kpindex.KpIndex
-
-import assertk.assertThat
-import assertk.assertions.containsExactly
+import ch.tutteli.atrium.api.fluent.en_GB.toContainExactly
+import ch.tutteli.atrium.api.verbs.expect
 import kotlinx.serialization.json.Json
 import org.junit.Test
+import se.gustavkarlsson.skylight.android.service.kpindex.KpIndex
 import kotlin.time.Instant
 
 class KpIndexForecastBodyTest {
@@ -23,7 +22,7 @@ class KpIndexForecastBodyTest {
             .decodeFromString<KpIndexForecastBody>(json)
             .toKpIndexForecast()
 
-        assertThat(forecast.values).containsExactly(
+        expect(forecast.values).toContainExactly(
             KpIndex(2.33, Instant.fromEpochMilliseconds(1796952600000)),
             KpIndex(3.0, Instant.fromEpochMilliseconds(1796963400000)),
         )

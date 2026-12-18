@@ -1,8 +1,9 @@
 package se.gustavkarlsson.skylight.android.feature.background.impl.notifications
 
-import assertk.assertThat
-import assertk.assertions.isEqualTo
-import assertk.tableOf
+import ch.tutteli.atrium.api.fluent.en_GB.group
+import ch.tutteli.atrium.api.fluent.en_GB.toEqual
+import ch.tutteli.atrium.api.verbs.expect
+import ch.tutteli.atrium.api.verbs.expectGrouped
 import kotlinx.datetime.TimeZone
 import org.junit.Test
 import se.gustavkarlsson.skylight.android.core.time.fake.FakeTime
@@ -19,26 +20,32 @@ internal class OutdatedEvaluatorTest {
 
     @Test
     fun testMultiple() {
-        tableOf("time", "now", "expected")
-            .row(BEFORE_MIDNIGHT, AFTER_MIDNIGHT, false)
-            .row(BEFORE_MIDNIGHT, MIDNIGHT, false)
-            .row(MIDNIGHT, AFTER_MIDNIGHT, false)
-            .row(BEFORE_MIDNIGHT, BEFORE_NOON, false)
-            .row(AFTER_MIDNIGHT, BEFORE_NOON, false)
-            .row(BEFORE_MIDNIGHT, AFTER_NOON, true)
-            .row(AFTER_MIDNIGHT, AFTER_NOON, true)
-            .row(BEFORE_NOON, AFTER_NOON, true)
-            .row(BEFORE_NOON - 1.days, BEFORE_NOON, true)
-            .row(BEFORE_NOON - 1.days, AFTER_NOON, true)
-            .row(AFTER_NOON - 1.days, BEFORE_NOON, true)
-            .row(AFTER_NOON - 1.days, AFTER_NOON, true)
-            .forAll { time, now, expected ->
-                fakeTime.set(now)
+        val rows = listOf(
+            Triple(BEFORE_MIDNIGHT, AFTER_MIDNIGHT, false),
+            Triple(BEFORE_MIDNIGHT, MIDNIGHT, false),
+            Triple(MIDNIGHT, AFTER_MIDNIGHT, false),
+            Triple(BEFORE_MIDNIGHT, BEFORE_NOON, false),
+            Triple(AFTER_MIDNIGHT, BEFORE_NOON, false),
+            Triple(BEFORE_MIDNIGHT, AFTER_NOON, true),
+            Triple(AFTER_MIDNIGHT, AFTER_NOON, true),
+            Triple(BEFORE_NOON, AFTER_NOON, true),
+            Triple(BEFORE_NOON - 1.days, BEFORE_NOON, true),
+            Triple(BEFORE_NOON - 1.days, AFTER_NOON, true),
+            Triple(AFTER_NOON - 1.days, BEFORE_NOON, true),
+            Triple(AFTER_NOON - 1.days, AFTER_NOON, true),
+        )
 
-                val actual = impl.isOutdated(time)
+        expectGrouped {
+            rows.forEach { (time, now, expected) ->
+                group("time=$time, now=$now") {
+                    fakeTime.set(now)
 
-                assertThat(actual).isEqualTo(expected)
+                    val actual = impl.isOutdated(time)
+
+                    expect(actual).toEqual(expected)
+                }
             }
+        }
     }
 
     companion object {

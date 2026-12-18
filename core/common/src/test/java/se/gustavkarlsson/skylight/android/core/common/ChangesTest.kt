@@ -1,10 +1,9 @@
 package se.gustavkarlsson.skylight.android.core.common
 
-import assertk.assertThat
-import assertk.assertions.containsExactly
-import assertk.assertions.isEmpty
-import assertk.assertions.isEqualTo
-import assertk.assertions.isNull
+import ch.tutteli.atrium.api.fluent.en_GB.toBeEmpty
+import ch.tutteli.atrium.api.fluent.en_GB.toContainExactly
+import ch.tutteli.atrium.api.fluent.en_GB.toEqual
+import ch.tutteli.atrium.api.verbs.expect
 import org.junit.Test
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -19,33 +18,33 @@ class ChangesTest {
     fun findsEachChange() {
         val changes = findChanges(times) { it == times[0] || it >= times[3] }
 
-        assertThat(changes.isTrueAtStart).isEqualTo(true)
-        assertThat(changes.times).containsExactly(times[1], times[3])
+        expect(changes.isTrueAtStart).toEqual(true)
+        expect(changes.times).toContainExactly(times[1], times[3])
     }
 
     @Test
     fun hasNoTimesWhenNothingChanges() {
         val changes = findChanges(times) { false }
 
-        assertThat(changes.isTrueAtStart).isEqualTo(false)
-        assertThat(changes.times).isEmpty()
+        expect(changes.isTrueAtStart).toEqual(false)
+        expect(changes.times).toBeEmpty()
     }
 
     @Test
     fun stopsAtTheFirstUnknown() {
         val changes = findChanges(times) { if (it == times[2]) null else it >= times[1] }
 
-        assertThat(changes.times).containsExactly(times[1])
+        expect(changes.times).toContainExactly(times[1])
     }
 
     @Test
     fun startIsUnknown() {
-        assertThat(findChanges(times) { null }.isTrueAtStart).isNull()
+        expect(findChanges(times) { null }.isTrueAtStart).toEqual(null)
     }
 
     @Test
     fun timesAreTheStartAndWholeSteps() {
-        assertThat(timesFrom(start, length = 1.hours, step = 30.minutes)).containsExactly(
+        expect(timesFrom(start, length = 1.hours, step = 30.minutes)).toContainExactly(
             start,
             Instant.parse("2026-12-12T22:30:00Z"),
             Instant.parse("2026-12-12T23:00:00Z"),

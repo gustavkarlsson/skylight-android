@@ -1,8 +1,8 @@
 package se.gustavkarlsson.skylight.android.service.darkness.impl
 
-import assertk.assertThat
-import assertk.assertions.containsExactly
-import assertk.assertions.isCloseTo
+import ch.tutteli.atrium.api.fluent.en_GB.toContainExactly
+import ch.tutteli.atrium.api.fluent.en_GB.toEqualWithErrorTolerance
+import ch.tutteli.atrium.api.verbs.expect
 import kotlinx.datetime.TimeZone
 import org.junit.Test
 import se.gustavkarlsson.skylight.android.core.location.Location
@@ -24,7 +24,7 @@ class KlausBrunnerDarknessForecastProviderTest {
     fun coversLengthFromNowInSteps() {
         val forecast = provider.get(KIRUNA)
 
-        assertThat(forecast.values.map { it.timestamp }).containsExactly(
+        expect(forecast.values.map { it.timestamp }).toContainExactly(
             NOW,
             NOW + 30.minutes,
             NOW + 60.minutes,
@@ -37,7 +37,7 @@ class KlausBrunnerDarknessForecastProviderTest {
     fun firstValueMatchesCurrentDarkness() {
         val forecast = provider.get(KIRUNA)
 
-        assertThat(forecast.values.first().sunZenithAngle).isCloseTo(EXPECTED_ZENITH_ANGLE_NOW, TOLERANCE)
+        expect(forecast.values.first().sunZenithAngle).toEqualWithErrorTolerance(EXPECTED_ZENITH_ANGLE_NOW, TOLERANCE)
     }
 
     private companion object {

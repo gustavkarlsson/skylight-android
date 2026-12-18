@@ -1,8 +1,8 @@
 package se.gustavkarlsson.skylight.android.service.darkness.impl
 
-import assertk.assertThat
-import assertk.assertions.containsExactly
-import assertk.assertions.isCloseTo
+import ch.tutteli.atrium.api.fluent.en_GB.toContainExactly
+import ch.tutteli.atrium.api.fluent.en_GB.toEqualWithErrorTolerance
+import ch.tutteli.atrium.api.verbs.expect
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -25,14 +25,14 @@ class KlausBrunnerDarknessProviderTest {
     fun sunZenithAngleIsPinnedInUtc() {
         val darkness = provider(TimeZone.UTC).get(KIRUNA)
 
-        assertThat(darkness.sunZenithAngle).isCloseTo(EXPECTED_ZENITH_ANGLE, TOLERANCE)
+        expect(darkness.sunZenithAngle).toEqualWithErrorTolerance(EXPECTED_ZENITH_ANGLE, TOLERANCE)
     }
 
     @Test
     fun sunZenithAngleDoesNotDependOnTimeZone() {
         val darkness = provider(TimeZone.of("Pacific/Kiritimati")).get(KIRUNA)
 
-        assertThat(darkness.sunZenithAngle).isCloseTo(EXPECTED_ZENITH_ANGLE, TOLERANCE)
+        expect(darkness.sunZenithAngle).toEqualWithErrorTolerance(EXPECTED_ZENITH_ANGLE, TOLERANCE)
     }
 
     @Test
@@ -45,7 +45,7 @@ class KlausBrunnerDarknessProviderTest {
 
         time.set(NOW + 12.hours)
 
-        assertThat(emitted).containsExactly(
+        expect(emitted).toContainExactly(
             Loaded(getDarkness(KIRUNA, NOW, TimeZone.UTC)),
             Loaded(getDarkness(KIRUNA, NOW + 12.hours, TimeZone.UTC)),
         )

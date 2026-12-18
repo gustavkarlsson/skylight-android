@@ -1,8 +1,9 @@
 package se.gustavkarlsson.skylight.android.service.geomaglocation
 
-import assertk.assertThat
-import assertk.assertions.isBetween
-import assertk.assertions.isEqualTo
+import ch.tutteli.atrium.api.fluent.en_GB.toBeGreaterThanOrEqualTo
+import ch.tutteli.atrium.api.fluent.en_GB.toBeLessThanOrEqualTo
+import ch.tutteli.atrium.api.fluent.en_GB.toEqual
+import ch.tutteli.atrium.api.verbs.expect
 import org.junit.Test
 import se.gustavkarlsson.skylight.android.service.chance.Score
 import se.gustavkarlsson.skylight.android.service.chance.Score.Companion.IMPOSSIBLE
@@ -12,36 +13,36 @@ class GeomagLocationScoreTest {
 
     @Test
     fun _0LatitudeEvaluatesToImpossible() {
-        assertThat(GeomagLocation(0.0).score()).isEqualTo(IMPOSSIBLE)
+        expect(GeomagLocation(0.0).score()).toEqual(IMPOSSIBLE)
     }
 
     @Test
     fun _90LatitudeEvaluatesToImpossible() {
-        assertThat(GeomagLocation(90.0).score()).isEqualTo(IMPOSSIBLE)
+        expect(GeomagLocation(90.0).score()).toEqual(IMPOSSIBLE)
     }
 
     @Test
     fun minus90LatitudeEvaluatesToImpossible() {
-        assertThat(GeomagLocation(-90.0).score()).isEqualTo(IMPOSSIBLE)
+        expect(GeomagLocation(-90.0).score()).toEqual(IMPOSSIBLE)
     }
 
     @Test
     fun bestLatitudeEvaluatesToMax() {
-        assertThat(GeomagLocation(67.0).score()).isEqualTo(MAX)
+        expect(GeomagLocation(67.0).score()).toEqual(MAX)
     }
 
     @Test
     fun minusBestLatitudeEvaluatesToMax() {
-        assertThat(GeomagLocation(-67.0).score()).isEqualTo(MAX)
+        expect(GeomagLocation(-67.0).score()).toEqual(MAX)
     }
 
     @Test
     fun _60LatitudeEvaluatesToMediumScore() {
-        assertThat(GeomagLocation(60.0).score()).isBetween(Score(0.4), Score(0.6))
+        expect(GeomagLocation(60.0).score()).toBeGreaterThanOrEqualTo(Score(0.4)).toBeLessThanOrEqualTo(Score(0.6))
     }
 
     @Test
     fun minus60LatitudeEvaluatesToMediumScore() {
-        assertThat(GeomagLocation(-60.0).score()).isBetween(Score(0.4), Score(0.6))
+        expect(GeomagLocation(-60.0).score()).toBeGreaterThanOrEqualTo(Score(0.4)).toBeLessThanOrEqualTo(Score(0.6))
     }
 }

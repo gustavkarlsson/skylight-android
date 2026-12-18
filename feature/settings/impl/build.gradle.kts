@@ -28,8 +28,6 @@ dependencies {
     testImplementation(project(":core:navigation:fake"))
     testImplementation(project(":service:settings:fake"))
     testImplementation(libs.junit)
-    testImplementation(libs.assertk) {
-        exclude("org.jetbrains.kotlin")
-    }
+    testImplementation(libs.atrium)
     testImplementation(libs.kotlinx.coroutines.test)
 }

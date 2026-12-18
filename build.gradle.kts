@@ -71,6 +71,11 @@ dependencyAnalysis {
             primary("com.afollestad.assent:coroutines")
             includeGroup("com.afollestad.assent")
         }
+        bundle("atrium") {
+            primary("ch.tutteli.atrium:atrium-fluent")
+            includeGroup("ch.tutteli.atrium")
+            include("org\\.jetbrains\\.kotlin:kotlin-reflect")
+        }
         bundle("work") {
             primary("androidx.work:work-runtime-ktx")
             includeGroup("androidx.work")
