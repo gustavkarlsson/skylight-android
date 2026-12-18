@@ -20,7 +20,7 @@ import se.gustavkarlsson.skylight.android.core.location.LocationServiceStatus
 import se.gustavkarlsson.skylight.android.core.permissions.Access
 import se.gustavkarlsson.skylight.android.core.permissions.Permission
 import se.gustavkarlsson.skylight.android.core.permissions.Permissions
-import se.gustavkarlsson.skylight.android.core.time.Time
+import se.gustavkarlsson.skylight.android.core.time.fake.FakeTime
 import se.gustavkarlsson.skylight.android.feature.main.impl.R
 import se.gustavkarlsson.skylight.android.feature.main.impl.state.State
 import se.gustavkarlsson.skylight.android.feature.main.impl.util.TimeLabelFormatter
@@ -210,6 +210,7 @@ private fun map(report: LoadableAuroraReport, selectedFactor: Factor? = null): C
         selectedAuroraReport = report,
         selectedForecastReport = null,
         selectedTime = null,
+        now = NOW,
         selectedFactor = selectedFactor,
         places = nonEmptyListOf(place),
         settings = Settings(TriggerLevel.MEDIUM, emptySet()),
@@ -217,10 +218,7 @@ private fun map(report: LoadableAuroraReport, selectedFactor: Factor? = null): C
     return (mapper.map(state, CALLBACKS) as ViewState.Ready).content as ContentState.PlaceSelected
 }
 
-private object FakeTime : Time {
-    override fun now(): Instant = NOW
-    override fun timeZone(): TimeZone = TimeZone.UTC
-}
+private val fakeTime = FakeTime(NOW, TimeZone.UTC)
 
 private object FakeAuroraEvaluator : AuroraEvaluator {
     override fun combine(report: CompleteAuroraReport): CombinedScore =
@@ -260,7 +258,7 @@ private val STUB_OUTLOOK = AuroraOutlook(
 )
 
 private val kpIndexFormatter = Formatter<KpIndex> { TextRef.string("3+") }
-private val timeLabelFormatter = TimeLabelFormatter(FakeTime)
+private val timeLabelFormatter = TimeLabelFormatter(fakeTime)
 
 private val mapper = MainViewStateMapper(
     auroraEvaluator = FakeAuroraEvaluator,
@@ -270,11 +268,11 @@ private val mapper = MainViewStateMapper(
     kpIndexFormatter = kpIndexFormatter,
     weatherFormatter = { TextRef.string("Clear") },
     backgroundLocationName = "",
-    time = FakeTime,
+    time = fakeTime,
     timeLabelFormatter = timeLabelFormatter,
     factorOutlookFormatter = FactorOutlookFormatter(
         kpIndexFormatter = kpIndexFormatter,
-        time = FakeTime,
+        time = fakeTime,
         timeLabelFormatter = timeLabelFormatter,
     ),
 )

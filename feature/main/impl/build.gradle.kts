@@ -42,6 +42,7 @@ dependencies {
     implementation(libs.kotlinx.datetime)
     implementation(libs.textref)
 
+    testImplementation(project(":core:time:fake"))
     testImplementation(libs.junit)
     testImplementation(libs.assertk) {
         exclude("org.jetbrains.kotlin")

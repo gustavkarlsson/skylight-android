@@ -12,6 +12,7 @@ dependencies {
     implementation(project(":service:settings:api"))
     implementation(libs.androidx.workmanager.runtime.ktx)
     implementation(libs.androidx.datastore.preferences)
+    testImplementation(project(":core:time:fake"))
     testImplementation(libs.junit)
     testImplementation(libs.assertk) {
         exclude("org.jetbrains.kotlin")

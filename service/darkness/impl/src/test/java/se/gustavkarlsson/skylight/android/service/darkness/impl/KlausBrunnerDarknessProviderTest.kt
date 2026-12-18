@@ -1,20 +1,24 @@
 package se.gustavkarlsson.skylight.android.service.darkness.impl
 
 import assertk.assertThat
+import assertk.assertions.containsExactly
 import assertk.assertions.isCloseTo
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.TimeZone
 import org.junit.Test
+import se.gustavkarlsson.skylight.android.core.common.entities.Loaded
 import se.gustavkarlsson.skylight.android.core.location.Location
-import se.gustavkarlsson.skylight.android.core.time.Time
+import se.gustavkarlsson.skylight.android.core.time.fake.FakeTime
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
 class KlausBrunnerDarknessProviderTest {
 
     private fun provider(timeZone: TimeZone) = KlausBrunnerDarknessProvider(
-        time = object : Time {
-            override fun now(): Instant = NOW
-            override fun timeZone(): TimeZone = timeZone
-        },
+        time = FakeTime(NOW, timeZone),
     )
 
     @Test
@@ -29,6 +33,22 @@ class KlausBrunnerDarknessProviderTest {
         val darkness = provider(TimeZone.of("Pacific/Kiritimati")).get(KIRUNA)
 
         assertThat(darkness.sunZenithAngle).isCloseTo(EXPECTED_ZENITH_ANGLE, TOLERANCE)
+    }
+
+    @Test
+    fun streamRecalculatesAsSoonAsTheClockChanges() = runTest {
+        val time = FakeTime(NOW)
+        val emitted = mutableListOf<Any>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            KlausBrunnerDarknessProvider(time).stream(KIRUNA).toList(emitted)
+        }
+
+        time.set(NOW + 12.hours)
+
+        assertThat(emitted).containsExactly(
+            Loaded(getDarkness(KIRUNA, NOW, TimeZone.UTC)),
+            Loaded(getDarkness(KIRUNA, NOW + 12.hours, TimeZone.UTC)),
+        )
     }
 
     private companion object {
