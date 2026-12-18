@@ -28,7 +28,8 @@ import kotlin.time.Duration
 
 internal class StoreReverseGeocoder(
     private val store: Store<ApproximatedLocation, Option<String>>,
-    private val retryDelay: Duration,
+    private val ioErrorRetryDelay: Duration,
+    private val otherErrorRetryDelay: Duration,
     private val approximationMeters: Double,
 ) : ReverseGeocoder {
 
@@ -49,15 +50,22 @@ internal class StoreReverseGeocoder(
         do {
             val result = getResult(location)
             emit(Loaded(result))
-            val shouldRetry = result.fold(
-                ifLeft = { error -> error == ReverseGeocodingError.Io },
-                ifRight = { false },
+            val retryDelay = result.fold(
+                ifLeft = { error -> error.retryDelay },
+                ifRight = { null },
             )
-            if (shouldRetry) {
+            if (retryDelay != null) {
                 delay(retryDelay)
             }
-        } while (shouldRetry)
+        } while (retryDelay != null)
     }
+
+    private val ReverseGeocodingError.retryDelay: Duration?
+        get() = when (this) {
+            ReverseGeocodingError.Io -> ioErrorRetryDelay
+            ReverseGeocodingError.Unknown -> otherErrorRetryDelay
+            ReverseGeocodingError.NotFound -> null // Same location gives the same answer
+        }
 
     private suspend fun getResult(location: Location): ReverseGeocodingResult = Either
         .catch {
