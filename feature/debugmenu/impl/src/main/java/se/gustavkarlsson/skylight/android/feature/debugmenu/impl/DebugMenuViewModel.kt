@@ -24,6 +24,8 @@ import kotlinx.datetime.toLocalDateTime
 import se.gustavkarlsson.skylight.android.core.navigation.Navigator
 import se.gustavkarlsson.skylight.android.core.navigation.closeScreen
 import se.gustavkarlsson.skylight.android.core.time.Time
+import se.gustavkarlsson.skylight.android.feature.debugmenu.impl.location.LocationMode
+import se.gustavkarlsson.skylight.android.feature.debugmenu.impl.location.LocationOverride
 import se.gustavkarlsson.skylight.android.feature.debugmenu.impl.time.TimeOverride
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -36,24 +38,30 @@ internal class DebugMenuViewModel @Inject constructor(
     private val navigator: Navigator,
     private val time: Time,
     private val timeOverride: TimeOverride,
+    private val locationOverride: LocationOverride,
     @VM scope: CoroutineScope,
 ) : ViewModel(scope) {
 
     private val pickerStep = MutableStateFlow<PickerStep?>(null)
 
-    val state: StateFlow<ViewState> = combine(timeOverride.instant, pickerStep, ::buildViewState)
-        .stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(),
-            buildViewState(timeOverride.instant.value, pickerStep.value),
-        )
+    val state: StateFlow<ViewState> =
+        combine(timeOverride.instant, pickerStep, locationOverride.mode, ::buildViewState)
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(),
+                buildViewState(timeOverride.instant.value, pickerStep.value, locationOverride.mode.value),
+            )
 
-    private fun buildViewState(overrideInstant: Instant?, step: PickerStep?) = ViewState(
+    private fun buildViewState(overrideInstant: Instant?, step: PickerStep?, locationMode: LocationMode) = ViewState(
         timeOverrideEnabled = overrideInstant != null,
         timeOverrideText = formatTimeOverride(overrideInstant),
         timePicker = step?.toTimePickerState(),
         onTimeOverrideToggled = ::onTimeOverrideToggled,
         onSetTimeOverrideClicked = if (overrideInstant != null) ::onSetTimeOverrideClicked else null,
+        locationModeOptions = LocationMode.entries.map { mode ->
+            LocationModeOption(mode = mode, label = mode.label(), selected = mode == locationMode)
+        },
+        onLocationModeSelected = ::onLocationModeSelected,
         onBackClicked = ::onBackClicked,
     )
 
@@ -63,6 +71,12 @@ internal class DebugMenuViewModel @Inject constructor(
             .withLocale(Locale.getDefault())
         val dateTime = instant.toJavaInstant().atZone(time.timeZone().toJavaZoneId())
         return TextRef.string(formatter.format(dateTime))
+    }
+
+    private fun LocationMode.label(): TextRef = when (this) {
+        LocationMode.Real -> TextRef.stringRes(R.string.debug_menu_location_real)
+        LocationMode.Slow -> TextRef.stringRes(R.string.debug_menu_location_slow)
+        LocationMode.Failing -> TextRef.stringRes(R.string.debug_menu_location_failing)
     }
 
     private fun PickerStep.toTimePickerState(): TimePickerState = when (this) {
@@ -105,6 +119,10 @@ internal class DebugMenuViewModel @Inject constructor(
         pickerStep.value = null
     }
 
+    private fun onLocationModeSelected(mode: LocationMode) {
+        locationOverride.set(mode)
+    }
+
     private fun onBackClicked() = navigator.closeScreen()
 }
 
@@ -120,7 +138,16 @@ internal data class ViewState(
     val timePicker: TimePickerState?,
     val onTimeOverrideToggled: (enabled: Boolean) -> Unit,
     val onSetTimeOverrideClicked: (() -> Unit)?,
+    val locationModeOptions: List<LocationModeOption>,
+    val onLocationModeSelected: (LocationMode) -> Unit,
     val onBackClicked: () -> Unit,
+)
+
+@Immutable
+internal data class LocationModeOption(
+    val mode: LocationMode,
+    val label: TextRef,
+    val selected: Boolean,
 )
 
 /**

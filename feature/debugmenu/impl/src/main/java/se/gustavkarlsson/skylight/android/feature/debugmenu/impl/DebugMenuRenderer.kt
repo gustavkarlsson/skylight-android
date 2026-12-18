@@ -3,6 +3,7 @@ package se.gustavkarlsson.skylight.android.feature.debugmenu.impl
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -13,6 +14,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -27,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.ioki.textref.TextRef
 import javax.inject.Inject
 import se.gustavkarlsson.skylight.android.core.navigation.ScreenRenderer
 import se.gustavkarlsson.skylight.android.core.ui.compose.Colors
@@ -35,6 +40,7 @@ import se.gustavkarlsson.skylight.android.core.ui.compose.PreviewScreenSizes
 import se.gustavkarlsson.skylight.android.core.ui.compose.SkylightPreview
 import se.gustavkarlsson.skylight.android.core.ui.compose.collectAsLifecycleAwareState
 import se.gustavkarlsson.skylight.android.core.ui.compose.textRef
+import se.gustavkarlsson.skylight.android.feature.debugmenu.impl.location.LocationMode
 
 internal class DebugMenuRenderer @Inject constructor() : ScreenRenderer<DebugMenuScreen> {
 
@@ -48,6 +54,8 @@ internal class DebugMenuRenderer @Inject constructor() : ScreenRenderer<DebugMen
             timePicker = viewState.timePicker,
             onTimeOverrideToggled = viewState.onTimeOverrideToggled,
             onSetTimeOverrideClicked = viewState.onSetTimeOverrideClicked,
+            locationModeOptions = viewState.locationModeOptions,
+            onLocationModeSelected = viewState.onLocationModeSelected,
             onBackClicked = viewState.onBackClicked,
         )
     }
@@ -63,6 +71,8 @@ private fun PreviewRealTime() {
             timePicker = null,
             onTimeOverrideToggled = {},
             onSetTimeOverrideClicked = null,
+            locationModeOptions = previewLocationModeOptions(LocationMode.Real),
+            onLocationModeSelected = {},
             onBackClicked = {},
         )
     }
@@ -78,9 +88,15 @@ private fun PreviewTimeOverridden() {
             timePicker = null,
             onTimeOverrideToggled = {},
             onSetTimeOverrideClicked = {},
+            locationModeOptions = previewLocationModeOptions(LocationMode.Slow),
+            onLocationModeSelected = {},
             onBackClicked = {},
         )
     }
+}
+
+private fun previewLocationModeOptions(selected: LocationMode) = LocationMode.entries.map { mode ->
+    LocationModeOption(mode = mode, label = TextRef.string(mode.name), selected = mode == selected)
 }
 
 @Composable
@@ -90,6 +106,8 @@ private fun Content(
     timePicker: TimePickerState?,
     onTimeOverrideToggled: (Boolean) -> Unit,
     onSetTimeOverrideClicked: (() -> Unit)?,
+    locationModeOptions: List<LocationModeOption>,
+    onLocationModeSelected: (LocationMode) -> Unit,
     onBackClicked: () -> Unit,
 ) {
     FullScreenScaffold(
@@ -122,6 +140,7 @@ private fun Content(
                 },
                 colors = ListItemDefaults.colors(containerColor = Colors.background),
             )
+            LocationModeItem(locationModeOptions, onLocationModeSelected)
         }
     }
     when (timePicker) {
@@ -175,4 +194,32 @@ private fun TimePickerStep(step: TimePickerState.PickTime) {
     ) {
         TimePicker(state = state)
     }
+}
+
+@Composable
+private fun LocationModeItem(
+    options: List<LocationModeOption>,
+    onSelected: (LocationMode) -> Unit,
+) {
+    ListItem(
+        headlineContent = { Text(stringResource(R.string.debug_menu_location)) },
+        supportingContent = {
+            SingleChoiceSegmentedButtonRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+            ) {
+                options.forEachIndexed { index, option ->
+                    SegmentedButton(
+                        selected = option.selected,
+                        onClick = { onSelected(option.mode) },
+                        shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+                    ) {
+                        Text(textRef(option.label))
+                    }
+                }
+            }
+        },
+        colors = ListItemDefaults.colors(containerColor = Colors.background),
+    )
 }

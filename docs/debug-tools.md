@@ -69,6 +69,7 @@ Each override has a row in the debug menu. Its state is a `@Singleton` held in m
 | Override | Service | State | Behavior |
 |---|---|---|---|
 | Time | `Time` | `TimeOverride` | Freezes the clock at a picked date and time in the device zone. `nowFlow` emits the frozen instant immediately on every change, then keeps ticking it. |
+| My location | `LocationProvider` | `LocationOverride` | **Real**, **Slow** or **Failing**. Slow: `get()` returns the real result after 7 s; `stream()` emits `Loading` for 7 s, then the real stream's latest value and every update after it; it stays subscribed to the real stream throughout, so location updates don't stop and restart. Failing: both give `LocationError.Unknown`. `stream()` re-emits on every change. Permission and location-services-disabled states aren't covered: system settings already trigger them. |
 
 To add one, put its state, decorator and `SingletonComponent` module in a package of `:feature:debugmenu:impl`, add its row to the menu, and add a row here.
 

@@ -6,4 +6,8 @@
     <string name="debug_menu_time">Time override</string>
     <string name="debug_menu_time_real">Real time</string>
     <string name="debug_menu_select_time">Select time</string>
+    <string name="debug_menu_location">My location</string>
+    <string name="debug_menu_location_real">Real</string>
+    <string name="debug_menu_location_slow">Slow</string>
+    <string name="debug_menu_location_failing">Failing</string>
 </resources>
