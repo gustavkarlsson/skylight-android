@@ -25,7 +25,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.textref)
 
-    testImplementation(project(":service:places:api"))
+    testImplementation(project(":core:navigation:fake"))
+    testImplementation(project(":service:settings:fake"))
     testImplementation(libs.junit)
     testImplementation(libs.assertk) {
         exclude("org.jetbrains.kotlin")

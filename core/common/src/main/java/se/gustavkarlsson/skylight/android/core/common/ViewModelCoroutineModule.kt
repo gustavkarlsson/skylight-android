@@ -13,7 +13,7 @@ import kotlinx.coroutines.SupervisorJob
 @InstallIn(ViewModelComponent::class)
 internal object ViewModelCoroutineModule {
     /**
-     * Passed to the `ViewModel(viewModelScope)` constructor, which makes it the view model's
+     * Passed to the `ViewModel(scope)` constructor, which makes it the view model's
      * `viewModelScope` and cancels it when the view model is cleared.
      */
     @Provides
