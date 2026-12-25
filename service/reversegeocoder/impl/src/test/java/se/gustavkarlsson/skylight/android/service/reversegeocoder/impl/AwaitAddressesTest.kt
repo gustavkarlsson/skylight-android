@@ -1,14 +1,12 @@
 package se.gustavkarlsson.skylight.android.service.reversegeocoder.impl
 
 import android.location.Address
-import assertk.all
-import assertk.assertFailure
-import assertk.assertThat
-import assertk.assertions.containsExactly
-import assertk.assertions.hasClass
-import assertk.assertions.hasMessage
-import assertk.assertions.isEqualTo
-import assertk.assertions.isInstanceOf
+import ch.tutteli.atrium.api.fluent.en_GB.its
+import ch.tutteli.atrium.api.fluent.en_GB.message
+import ch.tutteli.atrium.api.fluent.en_GB.toBeAFailure
+import ch.tutteli.atrium.api.fluent.en_GB.toContainExactly
+import ch.tutteli.atrium.api.fluent.en_GB.toEqual
+import ch.tutteli.atrium.api.verbs.expect
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -23,24 +21,26 @@ class AwaitAddressesTest {
 
         val addresses = awaitAddresses { listener -> listener.onGeocode(mutableListOf(address)) }
 
-        assertThat(addresses).containsExactly(address)
+        expect(addresses).toContainExactly(address)
     }
 
     @Test
     fun errorBecomesIoException() = runTest {
-        assertFailure {
-            awaitAddresses { listener -> listener.onError("Network down") }
-        }.isInstanceOf<IOException>().hasMessage("Network down")
+        val result = runCatching { awaitAddresses { listener -> listener.onError("Network down") } }
+
+        expect(result).toBeAFailure<IOException> {
+            message.toEqual("Network down")
+        }
     }
 
     @Test
     fun missingCallbackTimesOutWithGenericError() = runTest {
-        assertFailure {
-            awaitAddresses { }
-        }.all {
-            hasClass(RuntimeException::class)
-            hasMessage("Timed out")
+        val result = runCatching { awaitAddresses { } }
+
+        expect(result).toBeAFailure<RuntimeException> {
+            its { this::class }.toEqual(RuntimeException::class)
+            message.toEqual("Timed out")
         }
-        assertThat(currentTime).isEqualTo(60_000L)
+        expect(currentTime).toEqual(60_000L)
     }
 }

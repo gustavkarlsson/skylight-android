@@ -1,10 +1,9 @@
 package se.gustavkarlsson.skylight.android.service.aurora.impl
 
-import assertk.assertThat
-import assertk.assertions.hasSize
-import assertk.assertions.isEqualTo
-import assertk.assertions.isNotNull
-import assertk.assertions.isNull
+import ch.tutteli.atrium.api.fluent.en_GB.notToEqualNull
+import ch.tutteli.atrium.api.fluent.en_GB.toEqual
+import ch.tutteli.atrium.api.fluent.en_GB.toHaveSize
+import ch.tutteli.atrium.api.verbs.expect
 import org.junit.Test
 import se.gustavkarlsson.skylight.android.core.location.Location
 import se.gustavkarlsson.skylight.android.service.aurora.AuroraForecastReport
@@ -33,21 +32,21 @@ class CombiningAuroraEvaluatorTest {
     fun scoreIsLowestOfWeatherDarknessAndActivityTimesLocation() {
         val result = evaluate(kpIndex = 0.8, geomagLocation = 0.5, darkness = 0.6, weather = 0.7)
 
-        assertThat(result.score).isEqualTo(Score(0.4))
+        expect(result.score).toEqual(Score(0.4))
     }
 
     @Test
     fun weatherIsLimitingWhenLowest() {
         val result = evaluate(kpIndex = 1.0, geomagLocation = 1.0, darkness = 1.0, weather = 0.3)
 
-        assertThat(result.limitingFactor).isEqualTo(Factor.WEATHER)
+        expect(result.limitingFactor).toEqual(Factor.WEATHER)
     }
 
     @Test
     fun darknessIsLimitingWhenLowest() {
         val result = evaluate(kpIndex = 1.0, geomagLocation = 1.0, darkness = 0.2, weather = 0.5)
 
-        assertThat(result.limitingFactor).isEqualTo(Factor.DARKNESS)
+        expect(result.limitingFactor).toEqual(Factor.DARKNESS)
     }
 
     @Test
@@ -55,108 +54,108 @@ class CombiningAuroraEvaluatorTest {
         // 0.9 × 0.5 = 0.45 is lower than the weather's 0.6, though both factors on their own are higher
         val result = evaluate(kpIndex = 0.9, geomagLocation = 0.5, darkness = 1.0, weather = 0.6)
 
-        assertThat(result.limitingFactor).isEqualTo(Factor.GEOMAG_LOCATION)
+        expect(result.limitingFactor).toEqual(Factor.GEOMAG_LOCATION)
     }
 
     @Test
     fun kpIndexIsLimitingWhenLowerThanLocation() {
         val result = evaluate(kpIndex = 0.3, geomagLocation = 0.9, darkness = 1.0, weather = 1.0)
 
-        assertThat(result.limitingFactor).isEqualTo(Factor.KP_INDEX)
+        expect(result.limitingFactor).toEqual(Factor.KP_INDEX)
     }
 
     @Test
     fun tieBetweenDarknessAndWeatherGoesToDarkness() {
         val result = evaluate(kpIndex = 1.0, geomagLocation = 1.0, darkness = 0.4, weather = 0.4)
 
-        assertThat(result.limitingFactor).isEqualTo(Factor.DARKNESS)
+        expect(result.limitingFactor).toEqual(Factor.DARKNESS)
     }
 
     @Test
     fun tieBetweenKpIndexAndLocationGoesToLocation() {
         val result = evaluate(kpIndex = 0.5, geomagLocation = 0.5, darkness = 1.0, weather = 1.0)
 
-        assertThat(result.limitingFactor).isEqualTo(Factor.GEOMAG_LOCATION)
+        expect(result.limitingFactor).toEqual(Factor.GEOMAG_LOCATION)
     }
 
     @Test
     fun tieBetweenLocationAndDarknessGoesToLocation() {
         val result = evaluate(kpIndex = 1.0, geomagLocation = 0.4, darkness = 0.4, weather = 1.0)
 
-        assertThat(result.limitingFactor).isEqualTo(Factor.GEOMAG_LOCATION)
+        expect(result.limitingFactor).toEqual(Factor.GEOMAG_LOCATION)
     }
 
     @Test
     fun tieBetweenDarknessAndKpIndexGoesToDarkness() {
         val result = evaluate(kpIndex = 0.4, geomagLocation = 1.0, darkness = 0.4, weather = 1.0)
 
-        assertThat(result.limitingFactor).isEqualTo(Factor.DARKNESS)
+        expect(result.limitingFactor).toEqual(Factor.DARKNESS)
     }
 
     @Test
     fun tieBetweenKpIndexAndWeatherGoesToKpIndex() {
         val result = evaluate(kpIndex = 0.4, geomagLocation = 1.0, darkness = 1.0, weather = 0.4)
 
-        assertThat(result.limitingFactor).isEqualTo(Factor.KP_INDEX)
+        expect(result.limitingFactor).toEqual(Factor.KP_INDEX)
     }
 
     @Test
     fun nothingIsLimitingWhenScoreIsHigh() {
         val result = evaluate(kpIndex = 1.0, geomagLocation = 0.9, darkness = 0.8, weather = 0.7)
 
-        assertThat(result.limitingFactor).isNull()
+        expect(result.limitingFactor).toEqual(null)
     }
 
     @Test
     fun somethingIsLimitingWhenScoreIsJustBelowHigh() {
         val result = evaluate(kpIndex = 1.0, geomagLocation = 1.0, darkness = 1.0, weather = 0.66)
 
-        assertThat(result.limitingFactor).isEqualTo(Factor.WEATHER)
+        expect(result.limitingFactor).toEqual(Factor.WEATHER)
     }
 
     @Test
     fun combinesReportUsingEachFactorsScore() {
         val result = CombiningAuroraEvaluator.combine(report())
 
-        assertThat(result.score).isEqualTo(report().kpIndex.score())
-        assertThat(result.limitingFactor).isEqualTo(Factor.KP_INDEX)
+        expect(result.score).toEqual(report().kpIndex.score())
+        expect(result.limitingFactor).toEqual(Factor.KP_INDEX)
     }
 
     @Test
     fun outlookHasNowAndFutureSteps() {
         val outlook = CombiningAuroraEvaluator.outlook(report(), forecast(), selectedTime = null, now = NOW)
 
-        assertThat(outlook?.timeline?.entries?.first()?.time).isNull()
-        assertThat(outlook?.timeline?.entries?.first()?.score).isNotNull()
-        assertThat(outlook?.timeline?.entries).isNotNull().hasSize(7)
+        expect(outlook?.timeline?.entries?.first()?.time).toEqual(null)
+        expect(outlook?.timeline?.entries?.first()?.score).notToEqualNull()
+        expect(outlook?.timeline?.entries).notToEqualNull().toHaveSize(7)
     }
 
     @Test
     fun outlookReturnsNullWhenFutureSelectedWithoutForecast() {
         val outlook = CombiningAuroraEvaluator.outlook(report(), null, selectedTime = NOW + 1.hours, now = NOW)
 
-        assertThat(outlook).isNull()
+        expect(outlook).toEqual(null)
     }
 
     @Test
     fun outlookFindsTheSufficientKp() {
         val outlook = CombiningAuroraEvaluator.outlook(report(), forecast(), selectedTime = null, now = NOW)
 
-        assertThat(outlook?.sufficientKp).isNotNull()
+        expect(outlook?.sufficientKp).notToEqualNull()
     }
 
     @Test
     fun outlookHasNoSelectedTimeForNow() {
         val outlook = CombiningAuroraEvaluator.outlook(report(), forecast(), selectedTime = null, now = NOW)
 
-        assertThat(outlook?.selectedTime).isNull()
+        expect(outlook?.selectedTime).toEqual(null)
     }
 
     @Test
     fun outlookSnapsTheSelectedTimeToTheGrid() {
         val outlook = CombiningAuroraEvaluator.outlook(report(), forecast(), selectedTime = NOW + 40.minutes, now = NOW)
 
-        assertThat(outlook?.selectedTime).isEqualTo(NOW + 1.hours)
+        expect(outlook?.selectedTime).toEqual(NOW + 1.hours)
     }
 
     private fun evaluate(kpIndex: Double, geomagLocation: Double, darkness: Double, weather: Double) =

@@ -1,7 +1,7 @@
 package se.gustavkarlsson.skylight.android.core.common.utils
 
-import assertk.assertThat
-import assertk.assertions.containsExactly
+import ch.tutteli.atrium.api.fluent.en_GB.toContainExactly
+import ch.tutteli.atrium.api.verbs.expect
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
@@ -37,8 +37,8 @@ class PollingFlowTest {
             .take(4)
             .toList()
 
-        assertThat(results).containsExactly("a", "IOException", "IllegalStateException", "b")
-        assertThat(emitTimes).containsExactly(0L, 10L, 30L, 130L)
+        expect(results).toContainExactly("a", "IOException", "IllegalStateException", "b")
+        expect(emitTimes).toContainExactly(0L, 10L, 30L, 130L)
     }
 
     private companion object {

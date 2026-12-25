@@ -1,8 +1,7 @@
 package se.gustavkarlsson.skylight.android.service.aurora
 
-import assertk.assertThat
-import assertk.assertions.isEqualTo
-import assertk.assertions.isNull
+import ch.tutteli.atrium.api.fluent.en_GB.toEqual
+import ch.tutteli.atrium.api.verbs.expect
 import org.junit.Test
 import se.gustavkarlsson.skylight.android.core.location.Location
 import se.gustavkarlsson.skylight.android.service.darkness.Darkness
@@ -31,7 +30,7 @@ class AuroraForecastReportTest {
 
         val result = report.atTime(time)
 
-        assertThat(result).isEqualTo(
+        expect(result).toEqual(
             CompleteAuroraReport(
                 location = LOCATION,
                 kpIndex = KpIndex(3.0, time),
@@ -46,7 +45,7 @@ class AuroraForecastReportTest {
     fun returnsNullOutsideAnyForecast() {
         val shortWeather = report.copy(weather = WeatherForecast(listOf(Weather(10, T0))))
 
-        assertThat(shortWeather.atTime(T0 + 1.hours)).isNull()
+        expect(shortWeather.atTime(T0 + 1.hours)).toEqual(null)
     }
 
     @Test
@@ -55,14 +54,14 @@ class AuroraForecastReportTest {
             weather = WeatherForecast(listOf(Weather(10, T0 + 1.hours), Weather(15, T0 + 3.hours))),
         )
 
-        assertThat(laterWeather.timeRange).isEqualTo((T0 + 1.hours)..(T0 + 2.hours))
+        expect(laterWeather.timeRange).toEqual((T0 + 1.hours)..(T0 + 2.hours))
     }
 
     @Test
     fun timeRangeIsNullWithoutOverlap() {
         val disjointWeather = report.copy(weather = WeatherForecast(listOf(Weather(10, T0 + 3.hours))))
 
-        assertThat(disjointWeather.timeRange).isNull()
+        expect(disjointWeather.timeRange).toEqual(null)
     }
 
     private companion object {

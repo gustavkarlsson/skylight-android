@@ -1,11 +1,10 @@
 package se.gustavkarlsson.skylight.android.service.weather.impl
 
-import se.gustavkarlsson.skylight.android.service.weather.Weather
-
-import assertk.assertThat
-import assertk.assertions.containsExactly
+import ch.tutteli.atrium.api.fluent.en_GB.toContainExactly
+import ch.tutteli.atrium.api.verbs.expect
 import kotlinx.serialization.json.Json
 import org.junit.Test
+import se.gustavkarlsson.skylight.android.service.weather.Weather
 import kotlin.time.Instant
 
 class OpenWeatherMapForecastTest {
@@ -23,7 +22,7 @@ class OpenWeatherMapForecastTest {
             .decodeFromString<OpenWeatherMapForecast>(json)
             .toWeatherForecast()
 
-        assertThat(forecast.values).containsExactly(
+        expect(forecast.values).toContainExactly(
             Weather(20, Instant.fromEpochSeconds(1796952600)),
             Weather(75, Instant.fromEpochSeconds(1796963400)),
         )

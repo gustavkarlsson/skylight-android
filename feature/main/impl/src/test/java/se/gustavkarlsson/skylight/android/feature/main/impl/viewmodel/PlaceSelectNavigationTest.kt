@@ -1,8 +1,7 @@
 package se.gustavkarlsson.skylight.android.feature.main.impl.viewmodel
 
-import assertk.assertThat
-import assertk.assertions.isFalse
-import assertk.assertions.isTrue
+import ch.tutteli.atrium.api.fluent.en_GB.toEqual
+import ch.tutteli.atrium.api.verbs.expect
 import org.junit.Test
 import se.gustavkarlsson.skylight.android.core.location.Location
 import se.gustavkarlsson.skylight.android.core.permissions.Access
@@ -17,26 +16,26 @@ class PlaceSelectNavigationTest {
 
     @Test
     fun `stays on main when your location has permission`() {
-        assertThat(shouldOpenPlaceSelectOnStart(Place.Current, withSaved, Access.Granted)).isFalse()
+        expect(shouldOpenPlaceSelectOnStart(Place.Current, withSaved, Access.Granted)).toEqual(false)
     }
 
     @Test
     fun `stays on main when a saved place is selected`() {
-        assertThat(shouldOpenPlaceSelectOnStart(saved, withSaved, Access.DeniedForever)).isFalse()
+        expect(shouldOpenPlaceSelectOnStart(saved, withSaved, Access.DeniedForever)).toEqual(false)
     }
 
     @Test
     fun `opens place select when permission is missing and there are saved places`() {
-        assertThat(shouldOpenPlaceSelectOnStart(Place.Current, withSaved, Access.Denied)).isTrue()
+        expect(shouldOpenPlaceSelectOnStart(Place.Current, withSaved, Access.Denied)).toEqual(true)
     }
 
     @Test
     fun `stays on main to ask for permission when there are no saved places`() {
-        assertThat(shouldOpenPlaceSelectOnStart(Place.Current, onlyCurrent, Access.Denied)).isFalse()
+        expect(shouldOpenPlaceSelectOnStart(Place.Current, onlyCurrent, Access.Denied)).toEqual(false)
     }
 
     @Test
     fun `opens place select when permission was denied for good and there are no saved places`() {
-        assertThat(shouldOpenPlaceSelectOnStart(Place.Current, onlyCurrent, Access.DeniedForever)).isTrue()
+        expect(shouldOpenPlaceSelectOnStart(Place.Current, onlyCurrent, Access.DeniedForever)).toEqual(true)
     }
 }

@@ -1,15 +1,14 @@
 package se.gustavkarlsson.skylight.android.feature.placeselect.impl
 
-import assertk.assertThat
-import assertk.assertions.containsExactly
-import assertk.assertions.isEqualTo
-import assertk.assertions.isNull
+import ch.tutteli.atrium.api.fluent.en_GB.toContainExactly
+import ch.tutteli.atrium.api.fluent.en_GB.toEqual
+import ch.tutteli.atrium.api.verbs.expect
 import com.ioki.textref.TextRef
 import org.junit.Test
-import se.gustavkarlsson.skylight.android.core.common.R as CoreR
 import se.gustavkarlsson.skylight.android.core.location.Location
 import se.gustavkarlsson.skylight.android.service.places.Place
 import se.gustavkarlsson.skylight.android.service.places.PlaceId
+import se.gustavkarlsson.skylight.android.core.common.R as CoreR
 
 class PlaceItemsTest {
 
@@ -25,7 +24,7 @@ class PlaceItemsTest {
             currentLocationName = null,
         )
 
-        assertThat(items.map { it.place }).containsExactly(Place.Current, first, second)
+        expect(items.map { it.place }).toContainExactly(Place.Current, first, second)
     }
 
     @Test
@@ -37,8 +36,8 @@ class PlaceItemsTest {
             currentLocationName = null,
         )
 
-        assertThat(items.map { it.selected }).containsExactly(false, true, false)
-        assertThat(items.map { it.notifications }).containsExactly(true, false, true)
+        expect(items.map { it.selected }).toContainExactly(false, true, false)
+        expect(items.map { it.notifications }).toContainExactly(true, false, true)
     }
 
     @Test
@@ -52,8 +51,8 @@ class PlaceItemsTest {
             chances = mapOf(first.id to chance),
         )
 
-        assertThat(items[0].chance).isNull()
-        assertThat(items[1].chance).isEqualTo(chance)
+        expect(items[0].chance).toEqual(null)
+        expect(items[1].chance).toEqual(chance)
     }
 
     @Test
@@ -65,8 +64,8 @@ class PlaceItemsTest {
             currentLocationName = null,
         ).single()
 
-        assertThat(current.title).isEqualTo(TextRef.stringRes(CoreR.string.your_location))
-        assertThat(current.subtitle).isNull()
+        expect(current.title).toEqual(TextRef.stringRes(CoreR.string.your_location))
+        expect(current.subtitle).toEqual(null)
     }
 
     @Test
@@ -78,8 +77,8 @@ class PlaceItemsTest {
             currentLocationName = "Umeå",
         ).single()
 
-        assertThat(current.title).isEqualTo(TextRef.string("Umeå"))
-        assertThat(current.subtitle).isEqualTo(TextRef.stringRes(CoreR.string.your_location))
+        expect(current.title).toEqual(TextRef.string("Umeå"))
+        expect(current.subtitle).toEqual(TextRef.stringRes(CoreR.string.your_location))
     }
 }
 

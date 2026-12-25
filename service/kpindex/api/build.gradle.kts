@@ -11,7 +11,5 @@ dependencies {
     api(project(":core:common"))
 
     testImplementation(libs.junit)
-    testImplementation(libs.assertk) {
-        exclude("org.jetbrains.kotlin")
-    }
+    testImplementation(libs.atrium)
 }

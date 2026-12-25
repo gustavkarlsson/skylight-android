@@ -40,9 +40,7 @@ dependencies {
     implementation(libs.bundles.retrofit)
     implementation(libs.bundles.store)
     testImplementation(libs.junit)
-    testImplementation(libs.assertk) {
-        exclude("org.jetbrains.kotlin")
-    }
+    testImplementation(libs.atrium)
     implementation(libs.textref)
     implementation(libs.okhttp)
     implementation(libs.arrow.core)

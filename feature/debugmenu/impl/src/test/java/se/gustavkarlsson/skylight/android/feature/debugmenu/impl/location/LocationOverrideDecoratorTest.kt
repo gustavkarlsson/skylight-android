@@ -2,9 +2,9 @@ package se.gustavkarlsson.skylight.android.feature.debugmenu.impl.location
 
 import arrow.core.left
 import arrow.core.right
-import assertk.assertThat
-import assertk.assertions.containsExactly
-import assertk.assertions.isEqualTo
+import ch.tutteli.atrium.api.fluent.en_GB.toContainExactly
+import ch.tutteli.atrium.api.fluent.en_GB.toEqual
+import ch.tutteli.atrium.api.verbs.expect
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,8 +34,8 @@ class LocationOverrideDecoratorTest {
 
     @Test
     fun getIsRealByDefault() = runTest {
-        assertThat(provider.get()).isEqualTo(REAL)
-        assertThat(currentTime).isEqualTo(0)
+        expect(provider.get()).toEqual(REAL)
+        expect(currentTime).toEqual(0)
     }
 
     @Test
@@ -44,24 +44,24 @@ class LocationOverrideDecoratorTest {
 
         val result = async { provider.get() }
         advanceTimeBy(SLOW_LOCATION_DELAY - 1.milliseconds)
-        assertThat(result.isCompleted).isEqualTo(false)
+        expect(result.isCompleted).toEqual(false)
         advanceTimeBy(2.milliseconds)
 
-        assertThat(result.await()).isEqualTo(REAL)
+        expect(result.await()).toEqual(REAL)
     }
 
     @Test
     fun getFailsWhenFailing() = runTest {
         locationOverride.set(LocationMode.Failing)
 
-        assertThat(provider.get()).isEqualTo(LocationError.Unknown.left())
+        expect(provider.get()).toEqual(LocationError.Unknown.left())
     }
 
     @Test
     fun streamIsRealByDefault() = runTest {
         val emitted = collect(provider.stream())
 
-        assertThat(emitted).containsExactly(Loaded(REAL))
+        expect(emitted).toContainExactly(Loaded(REAL))
     }
 
     @Test
@@ -70,10 +70,10 @@ class LocationOverrideDecoratorTest {
         val emitted = collect(provider.stream())
 
         advanceTimeBy(SLOW_LOCATION_DELAY - 1.milliseconds)
-        assertThat(emitted).containsExactly(Loading)
+        expect(emitted).toContainExactly(Loading)
         advanceTimeBy(2.milliseconds)
 
-        assertThat(emitted).containsExactly(Loading, Loaded(REAL))
+        expect(emitted).toContainExactly(Loading, Loaded(REAL))
     }
 
     @Test
@@ -85,7 +85,7 @@ class LocationOverrideDecoratorTest {
         realProvider.stream.value = Loaded(OTHER)
         runCurrent()
 
-        assertThat(emitted).containsExactly(Loading, Loaded(REAL), Loaded(OTHER))
+        expect(emitted).toContainExactly(Loading, Loaded(REAL), Loaded(OTHER))
     }
 
     @Test
@@ -95,7 +95,7 @@ class LocationOverrideDecoratorTest {
 
         advanceTimeBy(SLOW_LOCATION_DELAY / 2)
 
-        assertThat(realProvider.stream.subscriptionCount.value).isEqualTo(1)
+        expect(realProvider.stream.subscriptionCount.value).toEqual(1)
     }
 
     @Test
@@ -107,7 +107,7 @@ class LocationOverrideDecoratorTest {
         realProvider.stream.value = Loaded(OTHER)
         advanceTimeBy(SLOW_LOCATION_DELAY)
 
-        assertThat(emitted).containsExactly(Loading, Loaded(OTHER))
+        expect(emitted).toContainExactly(Loading, Loaded(OTHER))
     }
 
     @Test
@@ -116,10 +116,10 @@ class LocationOverrideDecoratorTest {
 
         locationOverride.set(LocationMode.Slow)
         advanceTimeBy(SLOW_LOCATION_DELAY - 1.milliseconds)
-        assertThat(emitted).containsExactly(Loaded(REAL), Loading)
+        expect(emitted).toContainExactly(Loaded(REAL), Loading)
         advanceTimeBy(2.milliseconds)
 
-        assertThat(emitted).containsExactly(Loaded(REAL), Loading, Loaded(REAL))
+        expect(emitted).toContainExactly(Loaded(REAL), Loading, Loaded(REAL))
     }
 
     @Test
@@ -130,7 +130,7 @@ class LocationOverrideDecoratorTest {
         advanceTimeBy(SLOW_LOCATION_DELAY / 2)
         locationOverride.set(LocationMode.Real)
 
-        assertThat(emitted).containsExactly(Loading, Loaded(REAL))
+        expect(emitted).toContainExactly(Loading, Loaded(REAL))
     }
 
     @Test
@@ -140,7 +140,7 @@ class LocationOverrideDecoratorTest {
         locationOverride.set(LocationMode.Failing)
         locationOverride.set(LocationMode.Real)
 
-        assertThat(emitted).containsExactly(Loaded(REAL), Loaded(LocationError.Unknown.left()), Loaded(REAL))
+        expect(emitted).toContainExactly(Loaded(REAL), Loaded(LocationError.Unknown.left()), Loaded(REAL))
     }
 
     private fun TestScope.collect(flow: Flow<Loadable<LocationResult>>): List<Loadable<LocationResult>> {

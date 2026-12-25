@@ -1,8 +1,9 @@
 package se.gustavkarlsson.skylight.android.service.darkness
 
-import assertk.assertThat
-import assertk.assertions.isBetween
-import assertk.assertions.isEqualTo
+import ch.tutteli.atrium.api.fluent.en_GB.toBeGreaterThanOrEqualTo
+import ch.tutteli.atrium.api.fluent.en_GB.toBeLessThanOrEqualTo
+import ch.tutteli.atrium.api.fluent.en_GB.toEqual
+import ch.tutteli.atrium.api.verbs.expect
 import org.junit.Test
 import se.gustavkarlsson.skylight.android.service.chance.Score
 import se.gustavkarlsson.skylight.android.service.chance.Score.Companion.IMPOSSIBLE
@@ -15,31 +16,31 @@ class DarknessScoreTest {
 
     @Test
     fun _0ZenithAngleEvaluatesToImpossible() {
-        assertThat(Darkness(0.0, timestamp).score()).isEqualTo(IMPOSSIBLE)
+        expect(Darkness(0.0, timestamp).score()).toEqual(IMPOSSIBLE)
     }
 
     @Test
     fun _90ZenithAngleEvaluatesToImpossible() {
-        assertThat(Darkness(90.0, timestamp).score()).isEqualTo(IMPOSSIBLE)
+        expect(Darkness(90.0, timestamp).score()).toEqual(IMPOSSIBLE)
     }
 
     @Test
     fun _180ZenithAngleEvaluatesToMax() {
-        assertThat(Darkness(180.0, timestamp).score()).isEqualTo(MAX)
+        expect(Darkness(180.0, timestamp).score()).toEqual(MAX)
     }
 
     @Test
     fun minus180ZenithAngleEvaluatesToMax() {
-        assertThat(Darkness(-180.0, timestamp).score()).isEqualTo(MAX)
+        expect(Darkness(-180.0, timestamp).score()).toEqual(MAX)
     }
 
     @Test
     fun minus360ZenithAngleEvaluatesToMax() {
-        assertThat(Darkness(-360.0, timestamp).score()).isEqualTo(MAX)
+        expect(Darkness(-360.0, timestamp).score()).toEqual(MAX)
     }
 
     @Test
     fun _100ZenithAngleEvaluatesToMediumScore() {
-        assertThat(Darkness(100.0, timestamp).score()).isBetween(Score(0.2), Score(0.4))
+        expect(Darkness(100.0, timestamp).score()).toBeGreaterThanOrEqualTo(Score(0.2)).toBeLessThanOrEqualTo(Score(0.4))
     }
 }

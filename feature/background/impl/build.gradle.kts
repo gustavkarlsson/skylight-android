@@ -14,9 +14,7 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     testImplementation(project(":core:time:fake"))
     testImplementation(libs.junit)
-    testImplementation(libs.assertk) {
-        exclude("org.jetbrains.kotlin")
-    }
+    testImplementation(libs.atrium)
     implementation(libs.androidx.core.ktx)
     implementation(libs.textref)
     implementation(libs.arrow.core)

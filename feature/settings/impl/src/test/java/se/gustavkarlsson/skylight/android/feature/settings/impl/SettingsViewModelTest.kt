@@ -1,7 +1,7 @@
 package se.gustavkarlsson.skylight.android.feature.settings.impl
 
-import assertk.assertThat
-import assertk.assertions.isEqualTo
+import ch.tutteli.atrium.api.fluent.en_GB.toEqual
+import ch.tutteli.atrium.api.verbs.expect
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
@@ -27,8 +27,8 @@ class SettingsViewModelTest {
         viewModel.state.value.onTriggerLevelChanged(TriggerLevel.HIGH)
         runCurrent()
 
-        assertThat(settingsRepository.current.notificationTriggerLevel).isEqualTo(TriggerLevel.HIGH)
+        expect(settingsRepository.current.notificationTriggerLevel).toEqual(TriggerLevel.HIGH)
         val selected = viewModel.state.value.triggerLevelItems.single { it.selected }.triggerLevel
-        assertThat(selected).isEqualTo(TriggerLevel.HIGH)
+        expect(selected).toEqual(TriggerLevel.HIGH)
     }
 }

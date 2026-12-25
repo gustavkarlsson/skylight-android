@@ -1,8 +1,7 @@
 package se.gustavkarlsson.skylight.android.feature.placesearch.impl
 
-import assertk.assertThat
-import assertk.assertions.isEqualTo
-import assertk.assertions.isNull
+import ch.tutteli.atrium.api.fluent.en_GB.toEqual
+import ch.tutteli.atrium.api.verbs.expect
 import org.junit.Test
 import se.gustavkarlsson.skylight.android.core.location.Location
 import se.gustavkarlsson.skylight.android.service.geocoder.PlaceSuggestion
@@ -17,7 +16,7 @@ class ViewStateTest {
     fun `name is prefilled with the suggestion name`() {
         val state = initial.selectSuggestion(PlaceSuggestion(kiruna, "Kiruna, Norrbotten, Sweden", "Kiruna"))
 
-        assertThat(state.name).isEqualTo("Kiruna")
+        expect(state.name).toEqual("Kiruna")
     }
 
     @Test
@@ -26,7 +25,7 @@ class ViewStateTest {
             .copy(query = "Kiruna")
             .selectSuggestion(PlaceSuggestion(kiruna, "Kiruna, Norrbotten, Sweden", "Kiruna"))
 
-        assertThat(state.query).isEqualTo("")
+        expect(state.query).toEqual("")
     }
 
     @Test
@@ -35,7 +34,7 @@ class ViewStateTest {
             .selectMapLocation(kiruna)
             .withReverseGeocodedName(kiruna, "Kiruna")
 
-        assertThat(state.name).isEqualTo("Kiruna")
+        expect(state.name).toEqual("Kiruna")
     }
 
     @Test
@@ -44,7 +43,7 @@ class ViewStateTest {
             .selectSuggestion(PlaceSuggestion(kiruna, "Kiruna, Norrbotten, Sweden", "Kiruna"))
             .selectMapLocation(abisko)
 
-        assertThat(state.name).isEqualTo("Kiruna")
+        expect(state.name).toEqual("Kiruna")
     }
 
     @Test
@@ -54,7 +53,7 @@ class ViewStateTest {
             .copy(name = "Home", nameEdited = true)
             .withReverseGeocodedName(kiruna, "Kiruna")
 
-        assertThat(state.name).isEqualTo("Home")
+        expect(state.name).toEqual("Home")
     }
 
     @Test
@@ -64,7 +63,7 @@ class ViewStateTest {
             .selectMapLocation(abisko)
             .withReverseGeocodedName(kiruna, "Kiruna")
 
-        assertThat(state.selectedLocationName).isNull()
+        expect(state.selectedLocationName).toEqual(null)
     }
 
     @Test
@@ -73,7 +72,7 @@ class ViewStateTest {
             .selectSuggestion(PlaceSuggestion(kiruna, "Kiruna, Norrbotten, Sweden", "Kiruna"))
             .withReverseGeocodedName(kiruna, "Kiruna C")
 
-        assertThat(state.selectedLocationName).isEqualTo("Kiruna")
+        expect(state.selectedLocationName).toEqual("Kiruna")
     }
 
     @Test
@@ -82,6 +81,6 @@ class ViewStateTest {
             .copy(myLocation = kiruna)
             .selectMyLocation()
 
-        assertThat(state.selectedLocation).isEqualTo(kiruna)
+        expect(state.selectedLocation).toEqual(kiruna)
     }
 }
